@@ -7,8 +7,11 @@ import { ownHonorAvatarTeam } from "@/pages/honors/honorState";
 import type { AvatarItem } from "@/components/ui/avatarTypes";
 import AppTabHeader from "@/components/AppTabHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
+// #ifndef MP-WEIXIN
 import AppSurface from "@/components/ui/AppSurface.vue";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
+import MatchIndividualRegistration from "./components/MatchIndividualRegistration.vue";
+// #endif
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import MatchSignupCountSheet from "./components/MatchSignupCountSheet.vue";
 import RunningLoader from "@/components/ui/RunningLoader.vue";
@@ -17,14 +20,23 @@ import MatchFinishCard from "./components/MatchFinishCard.vue";
 import MatchFinishDialog from "./components/MatchFinishDialog.vue";
 import MatchShareBgSheet from "./components/MatchShareBgSheet.vue";
 import TeamVipSheet from "./components/TeamVipSheet.vue";
+import MatchDetailHero from "./components/MatchDetailHero.vue";
+import MatchDetailTabs from "./components/MatchDetailTabs.vue";
+import MatchSignupTab from "./components/MatchSignupTab.vue";
+import MatchLineupTab from "./components/MatchLineupTab.vue";
+import MatchInfoTab from "./components/MatchInfoTab.vue";
+import MatchManageTab from "./components/MatchManageTab.vue";
+import MatchDetailStickyBar from "./components/MatchDetailStickyBar.vue";
+import MatchRosterSheet from "./components/MatchRosterSheet.vue";
+import MatchPosterModal from "./components/MatchPosterModal.vue";
 import { useMatchShareBg } from "./useMatchShareBg";
+import { useMatchDetailRedesign } from "./useMatchDetailRedesign";
 // #endif
 import MatchCaptainContact from "./components/MatchCaptainContact.vue";
 import MatchScoreCard from "./components/MatchScoreCard.vue";
 import MatchScoreDialog from "./components/MatchScoreDialog.vue";
 import MatchJoinTeamSheet from "./components/MatchJoinTeamSheet.vue";
 import MatchVenueSides from "./components/MatchVenueSides.vue";
-import MatchIndividualRegistration from "./components/MatchIndividualRegistration.vue";
 import { useShareCover } from "@/composables/useShareCover";
 
 import { useMatchCaptainContact } from "./useMatchCaptainContact";
@@ -79,6 +91,8 @@ const {
   individualCtaLabel,
   canSubmitIndividualRegistration,
   isGuestMode,
+  needsTeamToRegister,
+  registrationGroupId,
   isPickupMatch,
   usesSignupSheet,
   isVenueMatch,
@@ -188,8 +202,10 @@ const shareCardRegistration = computed<MatchShareRegistrationInput | null>(() =>
   };
 });
 
+const pageInstance = getCurrentInstance();
+
 const { shareCardImageUrl, refreshShareCard } = useMatchShareCard({
-  pageInstance: getCurrentInstance(),
+  pageInstance,
   match,
   matchKindLabel,
   homeTeamLabel,
@@ -264,6 +280,47 @@ const captainContactCaptain = computed(() => {
   return isHostManager ? null : source.host_captain;
 });
 
+// #ifdef MP-WEIXIN
+const mpRedesign = useMatchDetailRedesign({
+  pageInstance,
+  match,
+  sourceMatch,
+  matchTeamGroups,
+  registrationGroupId,
+  homeTeamLabel,
+  displayOpponentLabel,
+  homeTeamLogoUrl,
+  awayTeamLogoUrl,
+  homeTeamColor,
+  awayTeamColor,
+  matchClockLabel,
+  matchLocation,
+  matchFeeLabel,
+  isPickupMatch,
+  usesSignupSheet,
+  isVenueMatch,
+  venueSideCards,
+  participantPreview,
+  teamMemberCounts: computed(() => ({
+    joined: teamMemberRegistrationGroups.value.joined.length,
+    leave: teamMemberRegistrationGroups.value.leave.length,
+    pending: teamMemberRegistrationGroups.value.pending.length,
+  })),
+  savedLineup,
+  matchApplications,
+  canEditMatch,
+  canManageApplications,
+  canRecordScore: matchScore.canRecordScore,
+  recordedScore: matchScore.recordedScore,
+  canManageShareBg: shareBg.canManageShareBg,
+  canFinishMatch,
+  canCancelMatch,
+  confirmRegistrationAction,
+  handleSelectTeamMemberStand,
+  handleSignupSheetCancelRegistration,
+});
+// #endif
+
 const shareTitle = computed(() => {
   if (!match.value) return "邀请你参加比赛报名";
   return `邀请你报名：${match.value.name}`;
@@ -285,7 +342,12 @@ function openAvatarPreview(avatar: AvatarItem) {
   previewAvatar.value = { ...avatar };
   avatarPreviewVisible.value = true;
 }
-onHide(() => { avatarPreviewVisible.value = false; });
+onHide(() => {
+  avatarPreviewVisible.value = false;
+  // #ifdef MP-WEIXIN
+  mpRedesign.closeOverlays();
+  // #endif
+});
 
 function captainIsEmbedded(hasRoster: boolean) {
   // #ifdef MP-WEIXIN
@@ -297,7 +359,17 @@ function captainIsEmbedded(hasRoster: boolean) {
 }
 
 function openMatchHall() {
+  // #ifdef MP-WEIXIN
+  uni.navigateTo({
+    url: "/pages/activities/index",
+    fail: () => {
+      uni.switchTab({ url: "/pages/activities/index" });
+    },
+  });
+  // #endif
+  // #ifndef MP-WEIXIN
   uni.switchTab({ url: "/pages/activities/index" });
+  // #endif
 }
 
 function handleTeamMemberDialogVisibilityChange(visible: boolean) {
@@ -307,6 +379,9 @@ function handleTeamMemberDialogVisibilityChange(visible: boolean) {
 // 加入球队弹框里点「联系队长」：收起加入弹框，打开给队长留言的弹窗。
 function handleJoinSheetContactCaptain() {
   joinTeamSheet.requestContactCaptain();
+  // #ifdef MP-WEIXIN
+  mpRedesign.activeTab.value = "info";
+  // #endif
   captainContact.open();
 }
 
@@ -325,13 +400,25 @@ onShareTimeline(() => ({
 // page-meta：主题变量覆盖 + 任一弹层打开时锁定滚动。
 const { themePageStyle } = useAccentTheme();
 const metaPageStyle = computed(() => {
-  let shareBgLocked = false;
+  let mpOverlayLocked = false;
   // #ifdef MP-WEIXIN
-  shareBgLocked = shareBg.anySheetVisible.value;
+  mpOverlayLocked =
+    shareBg.anySheetVisible.value ||
+    mpRedesign.rosterSheetVisible.value ||
+    mpRedesign.fullPoster.modalVisible.value;
   // #endif
   return [
     themePageStyle.value,
-    avatarPreviewRendered.value || teamMemberDialogVisible.value || confirmDialogVisible.value || finishDialogVisible.value || cancelDialogVisible.value || signupSheetVisible.value || captainContact.popupVisible.value || joinTeamSheet.sheetVisible.value || matchScore.dialogVisible.value || shareBgLocked
+    avatarPreviewRendered.value ||
+    teamMemberDialogVisible.value ||
+    confirmDialogVisible.value ||
+    finishDialogVisible.value ||
+    cancelDialogVisible.value ||
+    signupSheetVisible.value ||
+    captainContact.popupVisible.value ||
+    joinTeamSheet.sheetVisible.value ||
+    matchScore.dialogVisible.value ||
+    mpOverlayLocked
       ? "overflow: hidden;"
       : "",
   ].filter(Boolean).join(";");
@@ -341,6 +428,246 @@ const metaPageStyle = computed(() => {
 <template>
   <page-meta :page-style="metaPageStyle" />
   <view class="app-theme-scope ui-card-page registration-page" :style="[themePageStyle, pageStyle]">
+    <!-- #ifdef MP-WEIXIN -->
+    <view class="mp-detail-page">
+      <template v-if="errorMessage">
+        <AppTabHeader title="比赛详情" showBack />
+        <view class="registration-content" :style="contentStyle">
+          <view class="registration-empty">
+            <text>{{ errorMessage }}</text>
+            <AppButton @click="openMatchHall">返回约球大厅</AppButton>
+          </view>
+        </view>
+      </template>
+
+      <template v-else-if="isLoading">
+        <AppTabHeader title="比赛详情" showBack />
+        <view class="registration-content" :style="contentStyle">
+          <RunningLoader text="正在前往比赛" />
+        </view>
+      </template>
+
+      <template v-else-if="match">
+        <MatchDetailHero
+          :match="match"
+          :publication-mode="sourceMatch?.publication_mode"
+          :match-kind-label="matchKindLabel"
+          :home-team-label="homeTeamLabel"
+          :display-opponent-label="displayOpponentLabel"
+          :home-team-color="homeTeamColor"
+          :away-team-color="awayTeamColor"
+          :home-shorts-color="sourceMatch?.host_shorts_color"
+          :home-socks-color="sourceMatch?.host_socks_color"
+          :away-shorts-color="sourceMatch?.away_shorts_color"
+          :away-socks-color="sourceMatch?.away_socks_color"
+          :home-team-logo-url="homeTeamLogoUrl"
+          :away-team-logo-url="awayTeamLogoUrl"
+          :match-clock-label="matchClockLabel"
+          :match-location="matchLocation"
+          :fee-label="matchFeeLabel"
+          :is-pickup-match="isPickupMatch"
+          :is-venue-match="isVenueMatch"
+          :venue-left-label="venueSideCards[0]?.title"
+          :venue-left-caption="venueSideCards[0]?.caption"
+          :venue-left-empty="venueSideCards[0]?.title === '虚位以待'"
+          :venue-right-label="venueSideCards[1]?.title"
+          :venue-right-caption="venueSideCards[1]?.caption"
+          :venue-right-empty="venueSideCards[1]?.title === '虚位以待'"
+          :recorded-score="matchScore.recordedScore.value"
+          @back="mpRedesign.handleHeroBack"
+          @open-location="openMatchLocation"
+          @open-roster="mpRedesign.openRosterSheet()"
+        />
+
+        <MatchDetailTabs
+          :tabs="mpRedesign.tabs.value"
+          :active-tab="mpRedesign.activeTab.value"
+          @select="mpRedesign.activeTab.value = $event"
+        />
+
+        <view class="mp-detail-body">
+          <MatchSignupTab
+            v-if="mpRedesign.activeTab.value === 'signup'"
+            :publication-mode="sourceMatch?.publication_mode"
+            :home-team-label="homeTeamLabel"
+            :my-team-label="mpRedesign.myRegistrationTeamLabel.value"
+            :selected-group-id="registrationGroupId"
+            :is-pickup-match="usesSignupSheet"
+            :is-venue-match="isVenueMatch"
+            :registration-closed="isRegistrationReadOnly"
+            :current-status="currentStatus"
+            :my-registration-count="myRegistrationCount"
+            :my-registration-paid="myRegistrationPaid"
+            :pending-payment-fee-label="pendingPaymentFeeLabel"
+            :countdown-text="countdownText"
+            :joined-count="joinedCount"
+            :required-players="selectedGroupMinPlayers ?? 0"
+            :max-players="selectedGroupMaxPlayers ?? 0"
+            :participant-preview="participantPreview"
+            :team-progress="teamProgressItems"
+            :team-member-groups="teamMemberRegistrationGroups"
+            @avatar-select="openAvatarPreview"
+            @open-roster="mpRedesign.openRosterSheet"
+          >
+            <template #venue-sides>
+              <MatchVenueSides
+                v-if="isVenueMatch"
+                :sides="venueSideCards"
+                :can-claim="canClaimSide"
+                :busy="venueSideBusy"
+                @claim="handleClaimSide"
+                @release="handleReleaseSide"
+              />
+            </template>
+          </MatchSignupTab>
+
+          <MatchLineupTab
+            v-else-if="mpRedesign.activeTab.value === 'lineup'"
+            :saved-lineup="savedLineup"
+            :lineup-summary-text="lineupSummaryText"
+            :my-lineup-role-text="myLineupRoleText"
+            :can-edit-lineup="canEditMatch"
+            :current-user-id="currentUser?.id"
+            @open-lineup="openMatchLineup"
+          />
+
+          <MatchInfoTab
+            v-else-if="mpRedesign.activeTab.value === 'info'"
+            :match="match"
+            :match-kind-label="matchKindLabel"
+            :match-clock-label="matchClockLabel"
+            :match-location="matchLocation"
+            :fee-label="matchFeeLabel"
+            :countdown-text="countdownText"
+            :is-pickup-match="isPickupMatch"
+            :home-team-label="homeTeamLabel"
+            :display-opponent-label="displayOpponentLabel"
+            :home-team-color="homeTeamColor"
+            :away-team-color="awayTeamColor"
+            :home-shorts-color="sourceMatch?.host_shorts_color"
+            :home-socks-color="sourceMatch?.host_socks_color"
+            :away-shorts-color="sourceMatch?.away_shorts_color"
+            :away-socks-color="sourceMatch?.away_socks_color"
+            @open-location="openMatchLocation"
+          >
+            <template #captain>
+              <MatchCaptainContact
+                v-if="captainContactCaptain && matchId"
+                :captain="captainContactCaptain"
+                :embedded="false"
+                :match-id="matchId"
+                :popup-visible="captainContact.popupVisible.value"
+                :content="captainContact.content.value"
+                :is-submitting="captainContact.isSubmitting.value"
+                @avatar-select="openAvatarPreview"
+                @open="captainContact.open"
+                @close="captainContact.close"
+                @update:content="captainContact.content.value = $event"
+                @submit="void captainContact.submit(matchId)"
+              />
+            </template>
+          </MatchInfoTab>
+
+          <MatchManageTab
+            v-else-if="mpRedesign.activeTab.value === 'manage'"
+            :can-edit-match="canEditMatch"
+            :can-manage-share-bg="shareBg.canManageShareBg.value"
+            :share-bg-busy="shareBg.isBusy.value"
+            :can-record-score="matchScore.canRecordScore.value"
+            :has-recorded-score="!!matchScore.recordedScore.value"
+            :can-finish-match="canFinishMatch"
+            :can-cancel-match="canCancelMatch && !!sourceMatch"
+            :submitting-status="submittingStatus"
+            @open-lineup="openMatchLineup"
+            @open-poster="void mpRedesign.fullPoster.openPosterModal()"
+            @open-share-bg="shareBg.openShareBgManager"
+            @open-editor="openMatchEditor"
+            @open-score="matchScore.open"
+            @open-finish="handleOpenFinishDialog"
+            @cancel-match="handleCancelMatch"
+          >
+            <template #applications>
+              <MatchTeamApplications
+                v-if="canManageApplications"
+                :applications="matchApplications"
+                :is-loading="applicationsLoading"
+                :is-selecting="applicationSelecting"
+                :load-error-message="applicationsError"
+                @select-opponent="selectMatchOpponent"
+              />
+            </template>
+            <template #finish>
+              <MatchFinishCard
+                v-if="canFinishMatch && !canCancelMatch && sourceMatch"
+                :match="sourceMatch"
+                :submitting-status="submittingStatus"
+                :can-cancel="false"
+                @open-finish-dialog="handleOpenFinishDialog"
+                @cancel-match="handleCancelMatch"
+              />
+            </template>
+            <template #score>
+              <MatchScoreCard
+                v-if="(matchScore.recordedScore.value || matchScore.canRecordScore.value) && sourceMatch"
+                :match="sourceMatch"
+                :recorded-score="matchScore.recordedScore.value"
+                :can-record="matchScore.canRecordScore.value"
+                @open-score-dialog="matchScore.open"
+              />
+            </template>
+          </MatchManageTab>
+        </view>
+
+        <MatchDetailStickyBar
+          :registration-closed="isRegistrationReadOnly"
+          :is-guest-mode="isGuestMode"
+          :needs-team-to-register="needsTeamToRegister"
+          :is-pickup-match="usesSignupSheet"
+          :has-team-roster="mpRedesign.hasTeamRoster.value"
+          :current-status="currentStatus"
+          :my-registration-count="myRegistrationCount"
+          :my-registration-paid="myRegistrationPaid"
+          :pending-payment-fee-label="pendingPaymentFeeLabel"
+          :can-submit-individual-registration="canSubmitIndividualRegistration"
+          :submitting-status="submittingStatus"
+          :submitting-payment="submittingPayment"
+          :has-recorded-score="!!matchScore.recordedScore.value"
+          @open-poster="void mpRedesign.fullPoster.openPosterModal()"
+          @pay-registration="handlePayRegistration"
+          @select-individual-signup="handleSelectIndividualSignup"
+          @cancel-pickup="void mpRedesign.handleCancelPickupFromBar()"
+          @join-team-match="void handleSelectTeamMemberStand(1)"
+          @leave-team-match="void handleSelectTeamMemberStand(2)"
+          @switch-to-leave="void mpRedesign.handleSwitchTeamToLeave()"
+        />
+      </template>
+
+      <MatchRosterSheet
+        :visible="mpRedesign.rosterSheetVisible.value"
+        :title="mpRedesign.rosterSheetTitle.value"
+        :initial-tab="mpRedesign.rosterSheetTab.value"
+        :has-team-tabs="mpRedesign.rosterSheetHasTeamTabs.value"
+        :team-groups="teamMemberRegistrationGroups"
+        :simple-list="mpRedesign.rosterSheetSimpleList.value"
+        @close="mpRedesign.closeRosterSheet"
+        @avatar-select="openAvatarPreview"
+      />
+
+      <MatchPosterModal
+        :visible="mpRedesign.fullPoster.modalVisible.value"
+        :image-path="mpRedesign.fullPoster.posterImagePath.value"
+        :is-generating="mpRedesign.fullPoster.isGenerating.value"
+        :error-message="mpRedesign.fullPoster.errorMessage.value"
+        @close="mpRedesign.fullPoster.closePosterModal"
+        @retry="void mpRedesign.fullPoster.openPosterModal()"
+        @preview="mpRedesign.fullPoster.previewPosterImage"
+        @share-friends="mpRedesign.fullPoster.sharePosterToFriends"
+        @save-album="void mpRedesign.fullPoster.savePosterToAlbum()"
+      />
+    </view>
+    <!-- #endif -->
+
+    <!-- #ifndef MP-WEIXIN -->
     <!-- 导航标题用比赛名（加载前回落通用标题），页面卡片内不再重复大标题。 -->
     <AppTabHeader :title="match?.name || '比赛报名'" showBack />
 
@@ -418,25 +745,6 @@ const metaPageStyle = computed(() => {
         </template>
       </MatchIndividualRegistration>
 
-
-
-      <!-- #ifdef MP-WEIXIN -->
-      <!-- 已保存本场阵型时：队员/替补可直达只读查看，队长可快捷进入调整。 -->
-      <AppSurface v-if="savedLineup" variant="outlined">
-        <view class="match-lineup-entry" @tap="openMatchLineup">
-          <view class="match-lineup-entry__body">
-            <view class="match-lineup-entry__head">
-              <text class="match-lineup-entry__title">本场阵型</text>
-              <text class="match-lineup-entry__badge">{{ lineupSummaryText }}</text>
-            </view>
-            <text v-if="myLineupRoleText" class="match-lineup-entry__role">{{ myLineupRoleText }}</text>
-            <text v-else class="match-lineup-entry__hint">查看本场首发站位与替补安排</text>
-          </view>
-          <text class="match-lineup-entry__cta">{{ canEditMatch ? '调整阵型 ›' : '查看阵型 ›' }}</text>
-        </view>
-      </AppSurface>
-      <!-- #endif -->
-
       <!-- 管理区收拢：编辑/接约申请/收尾集中在同一「比赛管理」分区，各功能保留原角色门控。 -->
       <view
         v-if="canEditMatch || canManageApplications || ((canFinishMatch || canCancelMatch) && sourceMatch)"
@@ -445,14 +753,6 @@ const metaPageStyle = computed(() => {
         <SectionHeader title="比赛管理" />
         <AppSurface v-if="canEditMatch || (canCancelMatch && sourceMatch)" variant="outlined">
           <view class="match-manage-actions">
-            <!-- #ifdef MP-WEIXIN -->
-            <button v-if="canEditMatch" class="match-manage-action match-manage-action--lineup" hover-class="match-manage-action--pressed" :disabled="submittingStatus" @tap="openMatchLineup">
-              排阵型
-            </button>
-            <button v-if="shareBg.canManageShareBg.value" class="match-manage-action" hover-class="match-manage-action--pressed" :disabled="submittingStatus || shareBg.isBusy.value" @tap="shareBg.openShareBgManager">
-              分享背景
-            </button>
-            <!-- #endif -->
             <button v-if="canEditMatch" class="match-manage-action" hover-class="match-manage-action--pressed" :disabled="submittingStatus" @tap="openMatchEditor">
               修改比赛
             </button>
@@ -491,148 +791,149 @@ const metaPageStyle = computed(() => {
       />
       </view>
     </view>
-
-
-    <ConfirmDialog
-      :visible="confirmDialogVisible"
-      :title="confirmDialogState.title"
-      :message="confirmDialogState.message"
-      :highlight="confirmDialogState.highlight"
-      :primary-icon="confirmDialogState.primaryIcon"
-      :secondary-icon="confirmDialogState.secondaryIcon"
-      :primary-text="confirmDialogState.primaryText"
-      :secondary-text="confirmDialogState.secondaryText"
-      :primary-tone="confirmDialogState.primaryTone"
-      :loading="submittingStatus"
-      @primary="handleConfirmPrimary"
-      @secondary="handleConfirmSecondary"
-      @close="handleConfirmClose"
-    />
-
-    <!-- 结束比赛：主按钮=正常结束（微信端支持选填比分），次按钮=取消比赛，遮罩/× 只是关闭不改动状态。
-         赛前支付的比赛不支持取消（后端同样拦截），只保留正常结束。 -->
-    <!-- #ifdef MP-WEIXIN -->
-    <MatchFinishDialog
-      :visible="finishDialogVisible"
-      :host-team-label="sourceMatch?.host_team_name || '主队'"
-      :away-team-label="sourceMatch?.away_team_name || sourceMatch?.opponent_name || '客队'"
-      :host-score="finishHostScore"
-      :away-score="finishAwayScore"
-      :can-cancel="sourceMatch?.payment_mode !== 'prepaid'"
-      :submitting="submittingStatus"
-      @update:host-score="finishHostScore = $event"
-      @update:away-score="finishAwayScore = $event"
-      @finish="handleFinishMatch('ended')"
-      @cancel-match="handleFinishMatch('cancelled')"
-      @close="handleCloseFinishDialog"
-    />
-    <!-- #endif -->
-    <!-- #ifndef MP-WEIXIN -->
-    <ConfirmDialog
-      :visible="finishDialogVisible"
-      title="结束比赛"
-      message="比赛时间已过，请选择本场比赛的最终结果。"
-      primary-text="比赛结束"
-      :secondary-text="sourceMatch?.payment_mode === 'prepaid' ? '' : '比赛取消'"
-      :loading="submittingStatus"
-      @primary="handleFinishMatch('ended')"
-      @secondary="handleFinishMatch('cancelled')"
-      @close="handleCloseFinishDialog"
-    />
     <!-- #endif -->
 
-    <!-- 赛前取消比赛：创建者二次确认（danger），确认后提交 cancelled。 -->
-    <ConfirmDialog
-      :visible="cancelDialogVisible"
-      :title="cancelDialogState.title"
-      :message="cancelDialogState.message"
-      :highlight="cancelDialogState.highlight"
-      :primary-text="cancelDialogState.primaryText"
-      :secondary-text="cancelDialogState.secondaryText"
-      :primary-tone="cancelDialogState.primaryTone"
-      :loading="submittingStatus"
-      @primary="handleCancelPrimary"
-      @secondary="handleCancelSecondary"
-      @close="handleCancelClose"
-    />
+  <ConfirmDialog
+    :visible="confirmDialogVisible"
+    :title="confirmDialogState.title"
+    :message="confirmDialogState.message"
+    :highlight="confirmDialogState.highlight"
+    :primary-icon="confirmDialogState.primaryIcon"
+    :secondary-icon="confirmDialogState.secondaryIcon"
+    :primary-text="confirmDialogState.primaryText"
+    :secondary-text="confirmDialogState.secondaryText"
+    :primary-tone="confirmDialogState.primaryTone"
+    :loading="submittingStatus"
+    @primary="handleConfirmPrimary"
+    @secondary="handleConfirmSecondary"
+    @close="handleConfirmClose"
+  />
 
-    <!-- 录入比分：比赛管理员专用。 -->
-    <MatchScoreDialog
-      :visible="matchScore.dialogVisible.value"
-      :host-team-label="sourceMatch?.host_team_name || '主队'"
-      :away-team-label="sourceMatch?.away_team_name || sourceMatch?.opponent_name || '客队'"
-      :host-score="matchScore.hostScore.value"
-      :away-score="matchScore.awayScore.value"
-      :submitting="matchScore.isSubmitting.value"
-      @close="matchScore.close"
-      @update:host-score="matchScore.hostScore.value = $event"
-      @update:away-score="matchScore.awayScore.value = $event"
-      @submit="void matchScore.submit()"
-    />
+  <!-- 结束比赛：主按钮=正常结束（微信端支持选填比分），次按钮=取消比赛，遮罩/× 只是关闭不改动状态。
+       赛前支付的比赛不支持取消（后端同样拦截），只保留正常结束。 -->
+  <!-- #ifdef MP-WEIXIN -->
+  <MatchFinishDialog
+    :visible="finishDialogVisible"
+    :host-team-label="sourceMatch?.host_team_name || '主队'"
+    :away-team-label="sourceMatch?.away_team_name || sourceMatch?.opponent_name || '客队'"
+    :host-score="finishHostScore"
+    :away-score="finishAwayScore"
+    :can-cancel="sourceMatch?.payment_mode !== 'prepaid'"
+    :submitting="submittingStatus"
+    @update:host-score="finishHostScore = $event"
+    @update:away-score="finishAwayScore = $event"
+    @finish="handleFinishMatch('ended')"
+    @cancel-match="handleFinishMatch('cancelled')"
+    @close="handleCloseFinishDialog"
+  />
+  <!-- #endif -->
+  <!-- #ifndef MP-WEIXIN -->
+  <ConfirmDialog
+    :visible="finishDialogVisible"
+    title="结束比赛"
+    message="比赛时间已过，请选择本场比赛的最终结果。"
+    primary-text="比赛结束"
+    :secondary-text="sourceMatch?.payment_mode === 'prepaid' ? '' : '比赛取消'"
+    :loading="submittingStatus"
+    @primary="handleFinishMatch('ended')"
+    @secondary="handleFinishMatch('cancelled')"
+    @close="handleCloseFinishDialog"
+  />
+  <!-- #endif -->
 
-    <!-- 非比赛球队成员：加入主队球队（无密码直接加入，有密码可输入或转联系队长）。 -->
-    <MatchJoinTeamSheet
-      :visible="joinTeamSheet.sheetVisible.value"
-      :match="sourceMatch"
-      :needs-password="joinTeamSheet.needsPassword.value"
-      :password="joinTeamSheet.password.value"
-      :is-submitting="joinTeamSheet.isSubmitting.value"
-      @close="joinTeamSheet.close"
-      @confirm="void joinTeamSheet.confirmJoin()"
-      @update:password="joinTeamSheet.password.value = $event"
-      @contact-captain="handleJoinSheetContactCaptain"
-    />
+  <!-- 赛前取消比赛：创建者二次确认（danger），确认后提交 cancelled。 -->
+  <ConfirmDialog
+    :visible="cancelDialogVisible"
+    :title="cancelDialogState.title"
+    :message="cancelDialogState.message"
+    :highlight="cancelDialogState.highlight"
+    :primary-text="cancelDialogState.primaryText"
+    :secondary-text="cancelDialogState.secondaryText"
+    :primary-tone="cancelDialogState.primaryTone"
+    :loading="submittingStatus"
+    @primary="handleCancelPrimary"
+    @secondary="handleCancelSecondary"
+    @close="handleCancelClose"
+  />
 
-    <!-- 散人约球：报名人数选择（一人可代朋友报名，费用按人数合计）。 -->
-    <MatchSignupCountSheet
-      :visible="signupSheetVisible"
-      :max-count="signupMaxCount"
-      :current-count="currentStatus === '参加' ? myRegistrationCount : 1"
-      :fee-per-person-label="feePerPersonLabel"
-      :fee-type="sourceMatch?.fee_type"
-      :submitting="submittingStatus"
-      :can-cancel="currentStatus === '参加' && !myRegistrationPaid"
-      @close="closeSignupSheet"
-      @confirm="handleSignupSheetConfirm"
-      @cancel-registration="handleSignupSheetCancelRegistration"
-    />
-    <AvatarPreviewDialog
-      :visible="avatarPreviewVisible"
-      :avatar="previewAvatar"
-      :can-share="canSharePreviewAvatar"
-      @share="sharePreviewAvatar"
-      @close="avatarPreviewVisible = false"
-      @presence="avatarPreviewRendered = $event"
-    />
-    <!-- #ifdef MP-WEIXIN -->
-    <MatchShareBgSheet
-      :visible="shareBg.shareBgSheetVisible.value"
-      :team-name="shareBg.hostTeamName.value"
-      :current-bg-url="shareBg.currentBgUrl.value"
-      :backgrounds="shareBg.teamBackgrounds.value"
-      :loading="shareBg.isLoadingMeta.value"
-      :busy="shareBg.isBusy.value"
-      :has-access="shareBg.hasCustomShareBgAccess.value"
-      :vip-summary-text="shareBg.vipSummaryText.value"
-      @close="shareBg.closeShareBgSheet"
-      @select-default="void shareBg.handleSelectDefault()"
-      @select-background="void shareBg.handleSelectBackground($event)"
-      @upload-new="shareBg.handleUploadNew"
-      @open-vip="shareBg.openVipSheet()"
-    />
-    <TeamVipSheet
-      :visible="shareBg.vipSheetVisible.value"
-      :team-id="shareBg.hostTeamId.value"
-      :team-name="shareBg.hostTeamName.value"
-      :vip-status="shareBg.teamVipStatus.value"
-      :is-vip="currentTeam?.isVip"
-      :vip-until="currentTeam?.vipUntil"
-      :vip-credits="currentTeam?.vipCredits"
-      @close="shareBg.closeVipSheet"
-      @purchased="void shareBg.handleVipPurchased()"
-    />
-    <canvas id="match-share-card-canvas" type="2d" class="match-share-canvas" />
-    <!-- #endif -->
+  <!-- 录入比分：比赛管理员专用。 -->
+  <MatchScoreDialog
+    :visible="matchScore.dialogVisible.value"
+    :host-team-label="sourceMatch?.host_team_name || '主队'"
+    :away-team-label="sourceMatch?.away_team_name || sourceMatch?.opponent_name || '客队'"
+    :host-score="matchScore.hostScore.value"
+    :away-score="matchScore.awayScore.value"
+    :submitting="matchScore.isSubmitting.value"
+    @close="matchScore.close"
+    @update:host-score="matchScore.hostScore.value = $event"
+    @update:away-score="matchScore.awayScore.value = $event"
+    @submit="void matchScore.submit()"
+  />
+
+  <!-- 非比赛球队成员：加入主队球队（无密码直接加入，有密码可输入或转联系队长）。 -->
+  <MatchJoinTeamSheet
+    :visible="joinTeamSheet.sheetVisible.value"
+    :match="sourceMatch"
+    :needs-password="joinTeamSheet.needsPassword.value"
+    :password="joinTeamSheet.password.value"
+    :is-submitting="joinTeamSheet.isSubmitting.value"
+    @close="joinTeamSheet.close"
+    @confirm="void joinTeamSheet.confirmJoin()"
+    @update:password="joinTeamSheet.password.value = $event"
+    @contact-captain="handleJoinSheetContactCaptain"
+  />
+
+  <!-- 散人约球：报名人数选择（一人可代朋友报名，费用按人数合计）。 -->
+  <MatchSignupCountSheet
+    :visible="signupSheetVisible"
+    :max-count="signupMaxCount"
+    :current-count="currentStatus === '参加' ? myRegistrationCount : 1"
+    :fee-per-person-label="feePerPersonLabel"
+    :fee-type="sourceMatch?.fee_type"
+    :submitting="submittingStatus"
+    :can-cancel="currentStatus === '参加' && !myRegistrationPaid"
+    @close="closeSignupSheet"
+    @confirm="handleSignupSheetConfirm"
+    @cancel-registration="handleSignupSheetCancelRegistration"
+  />
+  <AvatarPreviewDialog
+    :visible="avatarPreviewVisible"
+    :avatar="previewAvatar"
+    :can-share="canSharePreviewAvatar"
+    @share="sharePreviewAvatar"
+    @close="avatarPreviewVisible = false"
+    @presence="avatarPreviewRendered = $event"
+  />
+  <!-- #ifdef MP-WEIXIN -->
+  <MatchShareBgSheet
+    :visible="shareBg.shareBgSheetVisible.value"
+    :team-name="shareBg.hostTeamName.value"
+    :current-bg-url="shareBg.currentBgUrl.value"
+    :backgrounds="shareBg.teamBackgrounds.value"
+    :loading="shareBg.isLoadingMeta.value"
+    :busy="shareBg.isBusy.value"
+    :has-access="shareBg.hasCustomShareBgAccess.value"
+    :vip-summary-text="shareBg.vipSummaryText.value"
+    @close="shareBg.closeShareBgSheet"
+    @select-default="void shareBg.handleSelectDefault()"
+    @select-background="void shareBg.handleSelectBackground($event)"
+    @upload-new="shareBg.handleUploadNew"
+    @open-vip="shareBg.openVipSheet()"
+  />
+  <TeamVipSheet
+    :visible="shareBg.vipSheetVisible.value"
+    :team-id="shareBg.hostTeamId.value"
+    :team-name="shareBg.hostTeamName.value"
+    :vip-status="shareBg.teamVipStatus.value"
+    :is-vip="currentTeam?.isVip"
+    :vip-until="currentTeam?.vipUntil"
+    :vip-credits="currentTeam?.vipCredits"
+    @close="shareBg.closeVipSheet"
+    @purchased="void shareBg.handleVipPurchased()"
+  />
+  <canvas id="match-share-card-canvas" type="2d" class="match-share-canvas" />
+  <canvas id="match-full-poster-canvas" type="2d" class="match-poster-canvas" />
+  <!-- #endif -->
   </view>
 </template>
 
@@ -682,10 +983,6 @@ const metaPageStyle = computed(() => {
 .match-manage-action--pressed { box-shadow: var(--ui-shadow-control-pressed); }
 .match-manage-action[disabled] { opacity: 0.5; }
 
-.registration-segment {
-  width: 100%;
-}
-
 .registration-empty {
   display: flex;
   flex-direction: column;
@@ -714,23 +1011,41 @@ const metaPageStyle = computed(() => {
 }
 /* #endif */
 
-
 /* #ifdef MP-WEIXIN */
-.registration-page { background: var(--ui-color-page-muted); padding-left: var(--ui-page-padding-inline); padding-right: var(--ui-page-padding-inline); }
-.registration-shell {
-  gap: var(--ui-card-gap);
+.registration-page {
+  padding-left: 0;
+  padding-right: 0;
+  padding-bottom: 0 !important;
+  background: #f5f7fb;
 }
-.match-manage-action { border: 0; background: var(--ui-color-neutral-bg); color: var(--ui-color-text); min-height: var(--ui-control-min-height); padding: var(--ui-space-3) var(--ui-space-4); font-size: var(--ui-text-label); font-weight: var(--ui-font-weight-heading); }
-.match-manage-action--lineup { background: var(--ui-color-neutral-bg); color: var(--ui-color-text); }
-.match-manage-action--cancel { border: 0; background: var(--ui-color-danger-bg); color: var(--ui-color-danger-fg); font-weight: var(--ui-font-weight-heading); }
-.match-lineup-entry { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-4); }
-.match-lineup-entry__body { display: flex; flex-direction: column; gap: var(--ui-space-2); min-width: 0; flex: 1; }
-.match-lineup-entry__head { display: flex; align-items: center; gap: var(--ui-space-2); flex-wrap: wrap; }
-.match-lineup-entry__title { font-size: var(--ui-text-title); font-weight: var(--ui-font-weight-heading); color: var(--ui-color-text); line-height: 1.3; }
-.match-lineup-entry__badge { padding: 4rpx var(--ui-space-3); border-radius: var(--ui-radius-round); background: var(--ui-color-accent-soft); color: var(--ui-color-text); font-size: var(--ui-text-sm); font-weight: var(--ui-font-weight-heading); }
-.match-lineup-entry__role { font-size: var(--ui-text-body); font-weight: var(--ui-font-weight-heading); color: var(--ui-color-success-fg); line-height: 1.45; }
-.match-lineup-entry__hint { font-size: var(--ui-text-body); color: var(--ui-color-text-secondary); line-height: 1.45; }
-.match-lineup-entry__cta { flex-shrink: 0; font-size: var(--ui-text-label); font-weight: var(--ui-font-weight-heading); color: var(--ui-color-text); }
-.match-share-canvas { position: fixed; left: -4000px; top: 0; width: 1000px; height: 800px; pointer-events: none; }
+
+.mp-detail-page {
+  min-height: 100vh;
+  background: #f5f7fb;
+  box-sizing: border-box;
+}
+
+.mp-detail-body {
+  padding: 28rpx 24rpx calc(204rpx + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+}
+
+.match-share-canvas {
+  position: fixed;
+  left: -4000px;
+  top: 0;
+  width: 1000px;
+  height: 800px;
+  pointer-events: none;
+}
+
+.match-poster-canvas {
+  position: fixed;
+  left: -4000px;
+  top: 900px;
+  width: 750px;
+  height: 680px;
+  pointer-events: none;
+}
 /* #endif */
 </style>

@@ -6,6 +6,8 @@ const { describe, test, expect, mock, afterAll }: any = await import("bun:test")
 const requests: Array<{ url: string; method: string; data?: unknown }> = [];
 let requestFails = false;
 mock.module("@/utils/request", () => ({
+  ApiRequestError: Error,
+  uploadThroughAppApi: async () => ({}),
   requestApi: async (options: { url: string; method: string; data?: unknown }) => {
     requests.push(options);
     if (requestFails) throw new Error("报名人数已满");

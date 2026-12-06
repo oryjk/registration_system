@@ -505,6 +505,8 @@ export function useMatchDetailPage() {
     handleConfirmClose,
     individualCtaLabel,
     isGuestMode,
+    needsTeamToRegister,
+    registrationGroupId,
     isPickupMatch,
     usesSignupSheet,
     ...venueSides,
