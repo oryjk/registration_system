@@ -36,8 +36,8 @@ function handleTap(action: "browse" | "venueMap" | "teamCenter") {
       aria-label="约球大厅，找野球或约对手"
       @tap="handleTap('browse')"
     >
-      <image class="quick-card__bg" :src="HOME_REDESIGN_ASSETS.quickBgPurple" webp mode="scaleToFill" aria-hidden="true" />
-      <image class="quick-card__img quick-card__img--ball" :src="HOME_REDESIGN_ASSETS.findGame" webp mode="aspectFit" aria-hidden="true" />
+      <image class="quick-card__bg" :src="HOME_REDESIGN_ASSETS.quickBgPurple" mode="scaleToFill" aria-hidden="true" />
+      <image class="quick-card__img quick-card__img--ball" :src="HOME_REDESIGN_ASSETS.findGame" mode="aspectFit" aria-hidden="true" />
       <text class="quick-card__title">约球大厅</text>
       <text class="quick-card__sub">找野球 · 约对手</text>
     </view>
@@ -51,8 +51,8 @@ function handleTap(action: "browse" | "venueMap" | "teamCenter") {
       aria-label="球场地图，发现周边好球场"
       @tap="handleTap('venueMap')"
     >
-      <image class="quick-card__bg" :src="HOME_REDESIGN_ASSETS.quickBgBlue" webp mode="scaleToFill" aria-hidden="true" />
-      <image class="quick-card__img quick-card__img--map" :src="HOME_REDESIGN_ASSETS.venueMap" webp mode="aspectFit" aria-hidden="true" />
+      <image class="quick-card__bg" :src="HOME_REDESIGN_ASSETS.quickBgBlue" mode="scaleToFill" aria-hidden="true" />
+      <image class="quick-card__img quick-card__img--map" :src="HOME_REDESIGN_ASSETS.venueMap" mode="aspectFit" aria-hidden="true" />
       <text class="quick-card__title">球场地图</text>
       <text class="quick-card__sub">发现周边好球场</text>
     </view>
@@ -66,8 +66,8 @@ function handleTap(action: "browse" | "venueMap" | "teamCenter") {
       aria-label="球队中心，建队或加入战队"
       @tap="handleTap('teamCenter')"
     >
-      <image class="quick-card__bg" :src="HOME_REDESIGN_ASSETS.quickBgGreen" webp mode="scaleToFill" aria-hidden="true" />
-      <image class="quick-card__img quick-card__img--shield" :src="HOME_REDESIGN_ASSETS.createTeam" webp mode="aspectFit" aria-hidden="true" />
+      <image class="quick-card__bg" :src="HOME_REDESIGN_ASSETS.quickBgGreen" mode="scaleToFill" aria-hidden="true" />
+      <image class="quick-card__img quick-card__img--shield" :src="HOME_REDESIGN_ASSETS.createTeam" mode="aspectFit" aria-hidden="true" />
       <text class="quick-card__title">球队中心</text>
       <text class="quick-card__sub">{{ creationAllowed ? "建队或加入战队" : "加入已有战队" }}</text>
     </view>

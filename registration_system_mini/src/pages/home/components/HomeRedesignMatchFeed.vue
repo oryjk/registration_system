@@ -120,7 +120,6 @@ function emptyCopy(): string {
             <image
               class="match-thumb__img"
               :src="coverSrc(item)"
-              webp
               mode="aspectFill"
               lazy-load
               @error="handleCoverError(item)"

@@ -402,9 +402,12 @@ const rightKitDots = computed(() => (props.isVenueMatch ? [] : awayKit.value.dot
 }
 
 .team-crest__img {
-  width: 140rpx;
-  height: 140rpx;
-  border-radius: 28rpx;
+  width: 132rpx;
+  height: 132rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.96);
+  border: 4rpx solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 8rpx 22rpx rgba(0, 0, 0, 0.36);
   flex-shrink: 0;
 }
 

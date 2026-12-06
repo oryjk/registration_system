@@ -96,17 +96,12 @@ async function main() {
       "static/home-icons/home.png",
       "static/home-icons/home-active.png",
       "static/home-icons/stats.png",
-      "static/home-icons/user.png",
       "static/icons/lucide/circle-check.png",
       "static/icons/lucide/circle-help.png",
       "static/icons/lucide/circle-x.png",
-      "static/icons/lucide/clock.png",
       "static/icons/lucide/member-crown.png",
-      "static/icons/lucide/trophy.png",
       "static/icons/lucide/user-round-minus.png",
       "static/icons/lucide/user-round.png",
-      "static/icons/lucide/users.png",
-      "static/icons/lucide/wallet.png",
     ],
   });
 

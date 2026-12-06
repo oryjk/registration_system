@@ -11,9 +11,16 @@ const emit = defineEmits<{
   (event: "select", key: string): void;
 }>();
 
+function isChipActive(day: HomeRedesignDateOption, idx: number): boolean {
+  if (props.selectedKey === "all") return idx === 0;
+  return props.selectedKey === day.key;
+}
+
 const thumbStyle = computed(() => {
   const total = Math.max(props.days.length, 1);
-  const idx = Math.max(0, props.days.findIndex((item) => item.key === props.selectedKey));
+  const idx = props.selectedKey === "all"
+    ? 0
+    : Math.max(0, props.days.findIndex((item) => item.key === props.selectedKey));
   const maxOffset = 66; // 100% - 34% thumb width
   const left = total > 1 ? Math.round((idx / (total - 1)) * maxOffset) : 0;
   return { marginLeft: `${left}%` };
@@ -25,10 +32,10 @@ const thumbStyle = computed(() => {
     <scroll-view class="date-rail-scroll" scroll-x :show-scrollbar="false" enhanced>
       <view class="date-rail">
         <view
-          v-for="day in days"
+          v-for="(day, idx) in days"
           :key="day.key"
           class="date-chip"
-          :class="{ 'date-chip--active': selectedKey === day.key }"
+          :class="{ 'date-chip--active': isChipActive(day, idx) }"
           hover-class="date-chip--pressed"
           :hover-stay-time="100"
           role="button"
@@ -41,7 +48,7 @@ const thumbStyle = computed(() => {
             class="date-chip__dot"
             :class="{
               'date-chip__dot--empty': !day.hasMatch,
-              'date-chip__dot--active': selectedKey === day.key,
+              'date-chip__dot--active': isChipActive(day, idx),
             }"
           />
         </view>
