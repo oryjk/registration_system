@@ -1,10 +1,12 @@
 <script setup lang="ts">
 // #ifdef MP-WEIXIN
+import ActivityTrophyIcon from "@/components/ui/ActivityTrophyIcon.vue";
 import AppIcon from "@/components/ui/AppIcon.vue";
 // #endif
 import { useMinioImages } from "@/composables/useMinioImages";
 import { computed, ref, watch } from "vue";
 import type { BackendUser } from "@/types/backend";
+import type { MineAttendanceTierBadge } from "../mineAttendanceState";
 import AppButton from "@/components/ui/AppButton.vue";
 import { needsProfileCompletion } from "@/utils/profileCompletion";
 
@@ -14,6 +16,9 @@ const props = defineProps<{
   currentUser: BackendUser | null;
   displayName: string;
   teamJoinedDaysLabel?: string;
+  currentTeamName?: string;
+  currentTeamRoleLabel?: string;
+  tierBadge?: MineAttendanceTierBadge | null;
 }>();
 
 const avatarLoadFailed = ref(false);
@@ -23,51 +28,104 @@ watch(() => props.currentUser?.avatar_url, () => {
 });
 
 const showProfileCompletionHint = computed(() => needsProfileCompletion(props.currentUser));
+const userInitial = computed(() => (props.displayName || "我").slice(0, 1));
+const mpProfileSubtitle = computed(() => {
+  if (!props.currentUser) return "登录后查看比赛与球队";
+  if (props.currentTeamName) {
+    return props.currentTeamRoleLabel
+      ? `当前球队：${props.currentTeamName} · ${props.currentTeamRoleLabel}`
+      : `当前球队：${props.currentTeamName}`;
+  }
+  return props.teamJoinedDaysLabel ? `加入球队 ${props.teamJoinedDaysLabel}` : "暂未加入球队 · 记录每一次上场";
+});
 
 const emit = defineEmits<{
   (event: "editProfile"): void;
   (event: "completeProfile"): void;
   (event: "login"): void;
   (event: "logout"): void;
+  (event: "openHonor"): void;
 }>();
 </script>
 
 <template>
   <view class="mine-profile-hero ui-card-panel">
+    <!-- #ifdef MP-WEIXIN -->
+    <view class="profile-row">
+      <view :class="['profile-avatar', currentUser ? 'profile-avatar--signed' : '']">
+        <image
+          v-if="currentUser?.avatar_url && !avatarLoadFailed"
+          :src="minioImageSrc(currentUser.avatar_url)"
+          mode="aspectFill"
+          @error="minioImageSrc(currentUser.avatar_url) && (avatarLoadFailed = true)"
+        />
+        <text v-else-if="currentUser" class="profile-avatar-initial">{{ userInitial }}</text>
+        <AppIcon v-else name="user-round" size="44rpx" />
+      </view>
+      <view class="profile-copy">
+        <view class="profile-name-row">
+          <text class="profile-name">{{ currentUser ? displayName : '欢迎来到约球开踢' }}</text>
+          <view
+            v-if="currentUser && tierBadge"
+            class="profile-tier-pill"
+            :style="{
+              color: `var(--ui-avatar-tier-${tierBadge.tone})`,
+              backgroundColor: `var(--ui-avatar-tier-${tierBadge.tone}-bg)`,
+            }"
+            @tap="emit('openHonor')"
+          >
+            <ActivityTrophyIcon size="22rpx" />
+            <text class="profile-tier-pill__text">{{ tierBadge.label }}</text>
+          </view>
+        </view>
+        <text class="profile-meta">{{ mpProfileSubtitle }}</text>
+      </view>
+      <button
+        v-if="currentUser"
+        class="profile-edit"
+        hover-class="profile-edit--pressed"
+        :hover-stay-time="100"
+        @tap="emit('editProfile')"
+        aria-label="编辑资料"
+      >
+        <text>编辑</text>
+        <text class="profile-edit-chevron">›</text>
+      </button>
+      <AppButton v-else size="sm" @click="emit('login')">登录</AppButton>
+    </view>
+    <button
+      v-if="currentUser && showProfileCompletionHint"
+      class="profile-complete"
+      hover-class="profile-complete--pressed"
+      :hover-stay-time="100"
+      @tap="emit('completeProfile')"
+    >
+      <text>完善头像和昵称</text>
+      <AppIcon name="chevron-right" size="var(--ui-icon-sm)" tone="muted" />
+    </button>
+    <!-- #endif -->
+
+    <!-- #ifndef MP-WEIXIN -->
     <view class="profile-row">
       <view class="profile-avatar">
         <image v-if="currentUser?.avatar_url && !avatarLoadFailed" :src="minioImageSrc(currentUser.avatar_url)" mode="aspectFill" @error="minioImageSrc(currentUser.avatar_url) && (avatarLoadFailed = true)" />
-        <!-- #ifdef MP-WEIXIN -->
-        <AppIcon v-else name="user-round" size="var(--ui-icon-md)" />
-        <!-- #endif -->
-        <!-- #ifndef MP-WEIXIN -->
         <wd-icon v-else name="user" size="48rpx" color="var(--ui-color-text-muted)" />
-        <!-- #endif -->
       </view>
       <view class="profile-copy">
         <text class="profile-name">{{ currentUser ? displayName : '欢迎来到约球开踢' }}</text>
         <text class="profile-meta">{{ currentUser ? (teamJoinedDaysLabel ? '加入球队 ' + teamJoinedDaysLabel : '记录每一次上场') : '登录后查看比赛与球队' }}</text>
       </view>
       <button v-if="currentUser" class="profile-edit ui-subtle-control" @tap="emit('editProfile')" aria-label="编辑资料">
-        <!-- #ifdef MP-WEIXIN -->
-        <AppIcon name="pencil" size="var(--ui-icon-md)" />
-        <!-- #endif -->
-        <!-- #ifndef MP-WEIXIN -->
         <wd-icon name="edit" size="28rpx" />
-        <!-- #endif -->
         <text>编辑</text>
       </button>
       <AppButton v-else size="sm" @click="emit('login')">登录</AppButton>
     </view>
     <button v-if="currentUser && showProfileCompletionHint" class="profile-complete" @tap="emit('completeProfile')">
       <text>完善头像和昵称</text>
-      <!-- #ifdef MP-WEIXIN -->
-      <AppIcon name="chevron-right" size="var(--ui-icon-sm)" tone="muted" />
-      <!-- #endif -->
-      <!-- #ifndef MP-WEIXIN -->
       <wd-icon name="arrow-right" size="24rpx" />
-      <!-- #endif -->
     </button>
+    <!-- #endif -->
   </view>
 </template>
 <style scoped>
@@ -86,12 +144,115 @@ const emit = defineEmits<{
 
 
 /* #ifdef MP-WEIXIN */
-.mine-profile-hero { padding: var(--ui-card-padding); border: var(--ui-panel-border); border-radius: var(--ui-card-radius); background: var(--ui-card-bg); }
-.profile-row { gap: var(--ui-space-5); }
-.profile-avatar { border-radius: 28rpx; }
-.profile-name { font-size: var(--ui-text-heading); font-weight: var(--ui-font-weight-heading); }
-.profile-meta { margin-top: var(--ui-space-2); color: var(--ui-color-text-secondary); font-size: var(--ui-text-sm); line-height: var(--ui-line-height-body); }
-.profile-edit { gap: var(--ui-space-2); min-height: 64rpx; padding: 0 var(--ui-space-4); border: var(--ui-button-outline-border); border-radius: var(--ui-radius-round); background: var(--ui-button-outline-bg); color: var(--ui-color-text); font-size: var(--ui-text-body); font-weight: var(--ui-font-weight-heading); }
-.profile-complete { display: flex; align-items: center; min-height: var(--ui-control-min-height); gap: var(--ui-space-3); margin-top: var(--ui-space-5); padding: var(--ui-space-3) var(--ui-space-4); border: var(--ui-button-outline-border); border-radius: var(--ui-control-radius); background: var(--ui-button-outline-bg); color: var(--ui-color-text); font-size: var(--ui-text-body); font-weight: var(--ui-font-weight-heading); }
+.mine-profile-hero {
+  padding: 32rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.85);
+  border-radius: 40rpx;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 16rpx 44rpx rgba(42, 52, 120, 0.08);
+}
+
+.profile-row {
+  gap: 24rpx;
+}
+
+.profile-avatar {
+  width: 116rpx;
+  height: 116rpx;
+  border-radius: 50%;
+  border: 4rpx solid #e0e7ff;
+  background: #eef2ff;
+}
+
+.profile-avatar--signed {
+  border: 6rpx solid #f5b942;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+}
+
+.profile-avatar-initial {
+  color: #ffffff;
+  font-size: 42rpx;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.profile-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.profile-name {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #111827;
+  line-height: 1.25;
+}
+
+.profile-tier-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+
+.profile-tier-pill__text {
+  color: inherit;
+}
+
+.profile-meta {
+  margin-top: 8rpx;
+  color: #64748b;
+  font-size: 24rpx;
+  line-height: 1.45;
+}
+
+.profile-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4rpx;
+  min-height: 64rpx;
+  padding: 0 8rpx 0 16rpx;
+  border: 0;
+  border-radius: 999rpx;
+  background: transparent;
+  color: #4657e6;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.profile-edit--pressed {
+  opacity: 0.7;
+}
+
+.profile-edit-chevron {
+  font-size: 30rpx;
+  line-height: 1;
+}
+
+.profile-complete {
+  display: flex;
+  align-items: center;
+  min-height: 76rpx;
+  gap: 12rpx;
+  margin-top: 24rpx;
+  padding: 12rpx 20rpx;
+  border: 2rpx solid #e0e7ff;
+  border-radius: 22rpx;
+  background: #f5f7ff;
+  color: #3b4be0;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.profile-complete--pressed {
+  background: #eef0ff;
+}
 /* #endif */
 </style>

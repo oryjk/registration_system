@@ -100,11 +100,18 @@ const emit = defineEmits<{
 .wallet-action::after { border:0; }
 
 /* #ifdef MP-WEIXIN */
-.mine-wallet-section { display: flex; flex-direction: column; gap: var(--ui-space-4); margin-top: var(--ui-card-gap); }
-.mine-wallet-strip { gap: var(--ui-space-5); margin-top: 0; padding: var(--ui-card-padding); background: var(--ui-card-bg); }
-.mine-wallet-strip__label,.mine-wallet-strip__meta { color: var(--ui-color-text-secondary); font-size: var(--ui-text-sm); }
-.mine-wallet-strip__value { margin-top: var(--ui-space-1); font-size: var(--ui-text-display); font-weight: var(--ui-font-weight-heading); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.mine-wallet-strip__meta { margin-top: var(--ui-space-2); line-height: var(--ui-line-height-body); }
-.wallet-action { gap: var(--ui-space-1); min-height: 64rpx; padding: 0 var(--ui-space-4); border: var(--ui-button-outline-border); border-radius: var(--ui-radius-round); background: var(--ui-button-outline-bg); color: var(--ui-color-text); font-size: var(--ui-text-body); font-weight: var(--ui-font-weight-heading); }
+.mine-wallet-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  margin-top: 24rpx;
+  --ui-content-surface-radius: 40rpx;
+  --ui-content-surface-shadow: 0 12rpx 40rpx rgba(31, 41, 88, 0.06);
+}
+.mine-wallet-strip { gap: 20rpx; margin-top: 0; padding: 32rpx; background: #ffffff; }
+.mine-wallet-strip__label,.mine-wallet-strip__meta { color: #64748b; font-size: 22rpx; }
+.mine-wallet-strip__value { margin-top: 6rpx; color: #111827; font-size: 40rpx; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.mine-wallet-strip__meta { margin-top: 8rpx; line-height: 1.5; }
+.wallet-action { gap: 4rpx; min-height: 60rpx; padding: 0 22rpx; border: 2rpx solid #dfe5ff; border-radius: 999rpx; background: #eef0ff; color: #3b4be0; font-size: 24rpx; font-weight: 600; }
 /* #endif */
 </style>

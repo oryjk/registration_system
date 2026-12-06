@@ -251,9 +251,11 @@ function loadHallEmptyBackgroundImage(): void {
 }
 
 onShow(() => {
+  // #ifndef MP-WEIXIN
   tabBarMotion.show("challenge");
   // H5 路由切换时 onShow 可能早于 TabBar 挂载，此时无需隐藏。
   uni.hideTabBar({ animation: false, fail: () => {} });
+  // #endif
   startWindowTimer();
   loadHallEmptyBackgroundImage();
   void loadPageData({ preserveContent: true, reuseSession: true });
@@ -439,7 +441,9 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
       @link="handleConfirmLink"
     />
 
+    <!-- #ifndef MP-WEIXIN -->
     <BottomTabBar current="challenge" />
+    <!-- #endif -->
   </view>
 </template>
 
@@ -591,7 +595,7 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
 
 /* #ifdef MP-WEIXIN */
 .hall-guest-card, .hall-empty { border: var(--ui-panel-border); box-shadow: var(--ui-card-shadow); border-radius: var(--ui-card-radius); background: var(--ui-card-bg); padding: var(--ui-card-padding); }
-.hall-content { padding-inline: var(--ui-page-padding-inline); }
+.hall-content { padding-inline: var(--ui-page-padding-inline); padding-bottom: calc(env(safe-area-inset-bottom) + var(--ui-page-padding-bottom)); }
 .hall-empty-action, .hall-load-more { border: var(--ui-control-border); background: var(--ui-control-subtle-bg); border-radius: var(--ui-control-radius); }
 /* #endif */
 </style>

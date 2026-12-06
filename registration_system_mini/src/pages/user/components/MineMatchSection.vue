@@ -62,18 +62,24 @@ const emit = defineEmits<{
 
 
 /* #ifdef MP-WEIXIN */
-.mine-match-section { margin-top: var(--ui-card-gap); }
-.mine-match-list { margin-top: var(--ui-space-3); border: var(--ui-panel-border); border-radius: var(--ui-panel-radius); }
-.mine-match-row { gap: var(--ui-list-row-gap); padding: var(--ui-list-row-padding) 0; min-height: var(--ui-list-row-min-height); }
-.mine-match-row + .mine-match-row { border-top: var(--ui-list-divider); }
-.mine-match-row--pressed { background: var(--ui-control-subtle-bg); }
-.match-title { font-size: var(--ui-text-subtitle); font-weight: var(--ui-font-weight-heading); }
-.match-meta { margin-top: var(--ui-space-2); font-size: var(--ui-text-sm); overflow-wrap: anywhere; }
-.match-action { gap: var(--ui-space-2); }
-.match-empty { padding: var(--ui-list-row-padding) 0; font-size: var(--ui-text-body); }
-.match-meta-row { display: flex; align-items: flex-start; gap: var(--ui-space-2); margin-top: var(--ui-space-2); color: var(--ui-color-text-secondary); font-size: var(--ui-text-sm); line-height: var(--ui-line-height-body); }
+.mine-match-section {
+  margin-top: 24rpx;
+  padding: 32rpx;
+  border-radius: 40rpx;
+  background: #ffffff;
+  box-shadow: 0 12rpx 40rpx rgba(31, 41, 88, 0.06);
+}
+.mine-match-list { margin-top: 12rpx; border: 0; border-radius: 0; background: transparent; }
+.mine-match-row { gap: 20rpx; padding: 20rpx 0; min-height: 92rpx; }
+.mine-match-row + .mine-match-row { border-top: 2rpx solid #eef1f6; }
+.mine-match-row--pressed { background: #f8fafc; }
+.match-title { font-size: 28rpx; font-weight: 600; color: #111827; }
+.match-meta { margin-top: 8rpx; font-size: 22rpx; overflow-wrap: anywhere; }
+.match-action { gap: 10rpx; }
+.match-empty { padding: 20rpx 0; font-size: 24rpx; }
+.match-meta-row { display: flex; align-items: flex-start; gap: 8rpx; margin-top: 8rpx; color: #64748b; font-size: 22rpx; line-height: 1.5; }
 .match-meta-row text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.match-action { flex-direction: column; align-items: flex-end; gap: var(--ui-space-3); }
-.match-meta-row,.match-empty { color: var(--ui-color-text-secondary); }
+.match-action { flex-direction: column; align-items: flex-end; gap: 12rpx; }
+.match-meta-row,.match-empty { color: #64748b; }
 /* #endif */
 </style>

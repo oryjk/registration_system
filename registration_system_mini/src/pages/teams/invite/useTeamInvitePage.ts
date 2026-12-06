@@ -119,6 +119,14 @@ export function useTeamInvitePage() {
 
   async function goFindMatches() {
     if (!(await restoreSuccessAccount())) return;
+    let useNonTabNavigation = false;
+    // #ifdef MP-WEIXIN
+    useNonTabNavigation = true;
+    // #endif
+    if (useNonTabNavigation) {
+      uni.navigateTo({ url: "/pages/activities/index" });
+      return;
+    }
     uni.switchTab({ url: "/pages/activities/index" });
   }
 

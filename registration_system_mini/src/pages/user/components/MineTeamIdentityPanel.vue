@@ -89,18 +89,24 @@ function handleSwitchTeam(teamId: number) {
 
 
 /* #ifdef MP-WEIXIN */
-.mine-context-section { margin-top: var(--ui-card-gap); }
-.section-heading { margin: 0 0 var(--ui-space-3); font-size: var(--ui-text-title); font-weight: var(--ui-font-weight-heading); }
-.text-action { min-height: 56rpx; padding: 0 var(--ui-space-4); border: var(--ui-button-outline-border); border-radius: var(--ui-radius-round); background: var(--ui-button-outline-bg); color: var(--ui-color-text); font-size: var(--ui-text-sm); font-weight: var(--ui-font-weight-heading); }
-.team-list { border: var(--ui-panel-border); border-radius: var(--ui-panel-radius); }
-.team-row { align-items: center; gap: var(--ui-list-row-gap); min-height: var(--ui-list-row-min-height); padding: var(--ui-list-row-padding) 0; }
-.team-row + .team-row { border-top: var(--ui-list-divider); }
-.team-row--pressed { background: var(--ui-control-subtle-bg); }
-.team-logo { border-radius: var(--ui-radius-button); }
-.team-name-row { flex-wrap: wrap; gap: var(--ui-space-3); }
-.team-name { font-size: var(--ui-text-subtitle); font-weight: var(--ui-font-weight-heading); }
-.team-meta { gap: var(--ui-space-2); margin-top: var(--ui-space-2); color: var(--ui-color-text-secondary); font-size: var(--ui-text-sm); }
-.team-current { background: var(--ui-color-accent-soft); color: var(--ui-color-text); border-radius: var(--ui-radius-round); padding: var(--ui-space-1) var(--ui-space-3); font-size: var(--ui-text-xs); font-weight: var(--ui-font-weight-heading); }
-.team-empty { padding: var(--ui-list-row-padding) 0; color: var(--ui-color-text-secondary); font-size: var(--ui-text-body); }
+.mine-context-section {
+  margin-top: 24rpx;
+  padding: 32rpx;
+  border-radius: 40rpx;
+  background: #ffffff;
+  box-shadow: 0 12rpx 40rpx rgba(31, 41, 88, 0.06);
+}
+.section-heading { margin: 0 0 16rpx; font-size: 32rpx; font-weight: 600; color: #111827; }
+.text-action { min-height: 56rpx; padding: 0 20rpx; border: 2rpx solid #dfe5ff; border-radius: 999rpx; background: #eef0ff; color: #3b4be0; font-size: 22rpx; font-weight: 600; }
+.team-list { border: 0; border-radius: 0; background: transparent; }
+.team-row { align-items: center; gap: 20rpx; min-height: 92rpx; padding: 20rpx 0; }
+.team-row + .team-row { border-top: 2rpx solid #eef1f6; }
+.team-row--pressed { background: #f8fafc; }
+.team-logo { width: 84rpx; height: 84rpx; border-radius: 24rpx; background: #f1f5ff; color: #3b4be0; font-weight: 600; }
+.team-name-row { flex-wrap: wrap; gap: 12rpx; }
+.team-name { font-size: 30rpx; font-weight: 600; color: #111827; }
+.team-meta { gap: 10rpx; margin-top: 6rpx; color: #64748b; font-size: 24rpx; }
+.team-current { background: #eef0ff; color: #3b4be0; border-radius: 999rpx; padding: 4rpx 14rpx; font-size: 20rpx; font-weight: 600; }
+.team-empty { padding: 20rpx 0; color: #64748b; font-size: 24rpx; }
 /* #endif */
 </style>

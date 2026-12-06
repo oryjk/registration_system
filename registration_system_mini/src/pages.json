@@ -221,7 +221,23 @@
         "iconPath": "static/tab-png/user.png",
         "selectedIconPath": "static/tab-png/user-active.png"
       }
-    ]
+    ],
+    "mp-weixin": {
+      "list": [
+        {
+          "pagePath": "pages/home/index",
+          "text": "发现",
+          "iconPath": "static/tab-png/home.png",
+          "selectedIconPath": "static/tab-png/home-active.png"
+        },
+        {
+          "pagePath": "pages/user/index",
+          "text": "我的",
+          "iconPath": "static/tab-png/user.png",
+          "selectedIconPath": "static/tab-png/user-active.png"
+        }
+      ]
+    }
   },
   "globalStyle": {
     "navigationBarTextStyle": "black",

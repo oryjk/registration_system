@@ -106,6 +106,7 @@ function switchTab(path: string) {
   // 当前页重复点击不重新触发生命周期；切换期间也不叠加路由请求。
   const target = items.find(item => item.path === path);
   if (switchingTab.value || !target || target.key === props.current) return;
+  if (isOpen.value) isOpen.value = false;
   switchingTab.value = true;
   const motionId = tabBarMotion.prepare(props.current, target.key);
   uni.switchTab({
@@ -199,6 +200,70 @@ function handleCreateIndividualChallenge() {
 
 <template>
   <view class="custom-tabbar-shell" :class="{ 'custom-tabbar-shell--home': props.current === 'home' }">
+    <!-- #ifdef MP-WEIXIN -->
+    <view :class="['mp-dock', shouldShowCreateEntry ? 'mp-dock--with-plus' : 'mp-dock--plain']">
+      <view class="mp-dock-surface">
+        <view v-if="shouldShowCreateEntry" class="mp-dock-backdrop" aria-hidden="true">
+          <view class="mp-dock-curve" />
+          <view class="mp-dock-safe-fill" />
+        </view>
+        <view v-else class="mp-dock-flat-bg" aria-hidden="true" />
+
+        <view :class="['mp-dock-items', shouldShowCreateEntry ? '' : 'mp-dock-items--two']">
+          <view
+            :class="['mp-dock-item', props.current === 'home' ? 'mp-dock-item--active' : '']"
+            hover-class="mp-dock-item--pressed"
+            :hover-stay-time="100"
+            @tap="switchTab('/pages/home/index')"
+          >
+            <view class="mp-dock-icon-wrap">
+              <view
+                :class="[
+                  'mp-dock-icon',
+                  props.current === 'home' ? 'mp-dock-icon--discover-active' : 'mp-dock-icon--discover',
+                ]"
+              />
+            </view>
+            <text class="mp-dock-label">发现</text>
+          </view>
+
+          <view v-if="shouldShowCreateEntry" class="mp-dock-center-spacer" />
+
+          <view
+            :class="['mp-dock-item', props.current === 'mine' ? 'mp-dock-item--active' : '']"
+            hover-class="mp-dock-item--pressed"
+            :hover-stay-time="100"
+            @tap="switchTab('/pages/user/index')"
+          >
+            <view class="mp-dock-icon-wrap">
+              <view
+                :class="[
+                  'mp-dock-icon',
+                  props.current === 'mine' ? 'mp-dock-icon--mine-active' : 'mp-dock-icon--mine',
+                ]"
+              />
+              <view v-if="unreadCount > 0" class="mp-dock-dot" aria-label="有未读消息" />
+            </view>
+            <text class="mp-dock-label">我的</text>
+          </view>
+        </view>
+
+        <view
+          v-if="shouldShowCreateEntry"
+          :class="['mp-dock-plus', isOpen ? 'mp-dock-plus--open' : '']"
+          hover-class="mp-dock-plus--pressed"
+          :hover-stay-time="100"
+          role="button"
+          aria-label="发起比赛"
+          @tap="openSheet"
+        >
+          <view class="mp-dock-plus-icon" />
+        </view>
+      </view>
+    </view>
+    <!-- #endif -->
+
+    <!-- #ifndef MP-WEIXIN -->
     <view :class="['custom-tabbar', shouldShowCreateEntry ? '' : 'custom-tabbar-no-create']">
       <view class="custom-tab-indicator-track" aria-hidden="true">
         <view
@@ -286,6 +351,7 @@ function handleCreateIndividualChallenge() {
         </view>
       </template>
     </view>
+    <!-- #endif -->
 
     <view
       v-if="shouldShowCreateEntry"
@@ -433,33 +499,213 @@ function handleCreateIndividualChallenge() {
 }
 
 /* #ifdef MP-WEIXIN */
-.custom-tabbar {
-  /* 两侧留白与底部 12rpx 一致。 */
-  width: calc(100% - 24rpx);
-  max-width: 726rpx;
-  bottom: var(--ui-tabbar-bottom-offset);
-  height: 100rpx;
-  padding: 4rpx;
-  border: 2rpx solid var(--ui-tabbar-glass-border);
-  border-radius: var(--ui-radius-round);
-  background: var(--ui-tabbar-glass-bg);
-  box-shadow: var(--ui-glass-shadow);
-  -webkit-backdrop-filter: var(--ui-glass-filter);
-  backdrop-filter: var(--ui-glass-filter);
+/* 贴底优雅大弧度凹槽白底 TabBar（仅 发现 + 中央悬浮「+」 + 我的），对齐高保真原型。 */
+.mp-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 55;
+  pointer-events: none;
 }
-/* 选中色块铺满整个 tab 格子，形成横向圆角长条；四周与底栏边缘同为 4rpx。 */
-.custom-tab-indicator-track { left: 4rpx; right: 4rpx; }
-.custom-tab-indicator-lane { height: 100%; }
-.custom-tab-indicator {
+
+.mp-dock-surface {
+  position: relative;
   width: 100%;
-  max-width: none;
-  height: 100%;
-  background: var(--ui-tabbar-selected-bg);
-  box-shadow: var(--ui-tabbar-selected-shadow);
+  min-height: calc(132rpx + env(safe-area-inset-bottom));
+  pointer-events: none;
 }
-.custom-tab-item-active .custom-tab-label { color: var(--ui-tabbar-active); font-weight: var(--ui-font-weight-medium); }
-.custom-tab-label { color: var(--ui-color-icon-muted); font-weight: var(--ui-font-weight-body); }
-.custom-tab-plus-symbol { color: var(--ui-color-text-inverse); font-weight: var(--ui-font-weight-body); }
+
+.mp-dock-backdrop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  filter: drop-shadow(0 -8rpx 36rpx rgba(31, 41, 88, 0.08));
+}
+
+.mp-dock-curve {
+  width: 100%;
+  height: 132rpx;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 390 66%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M0 24 C0 10.7 10.7 0 24 0 H126 C152 0 162 34 195 34 C228 34 238 0 264 0 H366 C379.3 0 390 10.7 390 24 V66 H0 Z%22 fill=%22%23ffffff%22/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.mp-dock-safe-fill {
+  width: 100%;
+  height: env(safe-area-inset-bottom);
+  margin-top: -2rpx;
+  background: #ffffff;
+}
+
+.mp-dock-flat-bg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(132rpx + env(safe-area-inset-bottom));
+  border-radius: 48rpx 48rpx 0 0;
+  background: #ffffff;
+  box-shadow: 0 -8rpx 36rpx rgba(31, 41, 88, 0.08);
+  pointer-events: auto;
+}
+
+.mp-dock-items {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 128rpx;
+  display: grid;
+  grid-template-columns: 1fr 208rpx 1fr;
+  align-items: center;
+  padding-bottom: 4rpx;
+  pointer-events: auto;
+}
+
+.mp-dock-items--two {
+  grid-template-columns: 1fr 1fr;
+}
+
+.mp-dock-center-spacer {
+  height: 100%;
+  pointer-events: none;
+}
+
+.mp-dock-item {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  color: #9ba5b8;
+  transition: opacity var(--ui-motion-press-duration) ease;
+}
+
+.mp-dock-item--pressed {
+  opacity: 0.72;
+}
+
+.mp-dock-item--active {
+  color: #5b6cf9;
+}
+
+.mp-dock-icon-wrap {
+  position: relative;
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mp-dock-icon {
+  width: 48rpx;
+  height: 48rpx;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+}
+
+.mp-dock-icon--discover {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%239ba5b8%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2210%22/%3E%3Cpath d=%22M15.6 8.4l-2.3 5.7-5.7 2.3 2.3-5.7 5.7-2.3z%22 fill=%22%23ffffff%22/%3E%3C/svg%3E");
+}
+
+.mp-dock-icon--discover-active {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%235b6cf9%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2210%22/%3E%3Cpath d=%22M15.6 8.4l-2.3 5.7-5.7 2.3 2.3-5.7 5.7-2.3z%22 fill=%22%23ffffff%22/%3E%3C/svg%3E");
+}
+
+.mp-dock-icon--mine {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%239ba5b8%22%3E%3Ccircle cx=%2212%22 cy=%228.2%22 r=%224.2%22/%3E%3Cpath d=%22M5 19.6c0-3.3 3.1-5.6 7-5.6s7 2.3 7 5.6a1.4 1.4 0 0 1-1.4 1.4H6.4A1.4 1.4 0 0 1 5 19.6z%22/%3E%3C/svg%3E");
+}
+
+.mp-dock-icon--mine-active {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%235b6cf9%22%3E%3Ccircle cx=%2212%22 cy=%228.2%22 r=%224.2%22/%3E%3Cpath d=%22M5 19.6c0-3.3 3.1-5.6 7-5.6s7 2.3 7 5.6a1.4 1.4 0 0 1-1.4 1.4H6.4A1.4 1.4 0 0 1 5 19.6z%22/%3E%3C/svg%3E");
+}
+
+.mp-dock-dot {
+  position: absolute;
+  top: -2rpx;
+  right: -4rpx;
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 3rpx solid #ffffff;
+}
+
+.mp-dock-label {
+  font-size: 24rpx;
+  line-height: 1.1;
+  font-weight: 600;
+  color: inherit;
+}
+
+.mp-dock-plus {
+  position: absolute;
+  left: 50%;
+  top: -28rpx;
+  transform: translateX(-50%);
+  width: 116rpx;
+  height: 116rpx;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #6876ff 0%, #5563f5 100%);
+  box-shadow: 0 16rpx 44rpx rgba(88, 102, 246, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  transition: transform var(--ui-motion-expand-duration) var(--ui-motion-ease-out), opacity var(--ui-motion-press-duration) ease;
+}
+
+.mp-dock-plus--pressed {
+  opacity: 0.9;
+}
+
+.mp-dock-plus--open {
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.mp-dock-plus-icon {
+  width: 56rpx;
+  height: 56rpx;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%222.6%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M12 5v14M5 12h14%22/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+}
+
+.create-menu-actions {
+  bottom: calc(176rpx + env(safe-area-inset-bottom));
+}
+
+.create-menu-action-button {
+  background: linear-gradient(145deg, #6876ff 0%, #5563f5 100%);
+  box-shadow: 0 12rpx 32rpx rgba(88, 102, 246, 0.34);
+}
+
+.create-menu-icon-match,
+.create-menu-icon-ball {
+  border-color: #ffffff;
+}
+
+.create-menu-field-line,
+.create-menu-ball-panel,
+.create-menu-person-head,
+.create-menu-person-body {
+  background: #ffffff;
+}
+
+.create-menu-field-circle {
+  border-color: #ffffff;
+  background: #5b6cf9;
+}
 /* #endif */
 
 .create-menu-overlay {

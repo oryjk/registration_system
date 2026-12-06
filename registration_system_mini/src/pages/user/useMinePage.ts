@@ -1,7 +1,14 @@
 import { beijingStartOfDay, parseDateValue } from "@/utils/datetime";
 import { computed, ref } from "vue";
+import { getTeamAttendanceSummary } from "@/api/team";
 import { getWallet } from "@/api/wallet";
 import type { MineMatchSummary, MineStatItem } from "./mineTypes";
+import {
+  buildMineAttendanceSummary,
+  createEmptyMineAttendanceSummary,
+  type MineAttendanceSummaryViewModel,
+  type MineAttendanceTab,
+} from "./mineAttendanceState";
 import { buildMineOverviewState } from "./mineOverviewState";
 import { loadAllMyMatches } from "./myMatchesData";
 import { useNotificationCenter } from "@/stores/notificationCenter";
@@ -12,6 +19,7 @@ import { useConfirmDialog } from "@/components/ui/useConfirmDialog";
 import { PRODUCT_OWNER_USER_ID } from "@/config/productOwner";
 import { hasManualLogout } from "@/utils/authStorage";
 import { getCustomNavMetrics } from "@/utils/customNav";
+import { getCurrentYearDateRange } from "@/utils/dateRange";
 import { useMineImpersonation } from "./mineImpersonation";
 import {
   resolveUserDisplayName,
@@ -76,6 +84,8 @@ export function useMinePage() {
     totalExpenseLabel: "¥0.00",
     latestExpenseLabel: "暂无支出",
   });
+  const attendanceSummary = ref<MineAttendanceSummaryViewModel>(createEmptyMineAttendanceSummary(false));
+  let attendanceLoadVersion = 0;
 
   const displayName = computed(() => resolveUserDisplayName(currentUser.value));
   // 「设置」入口只对产品负责人账号显示，页内为运营/验证工具集合。
@@ -149,7 +159,42 @@ export function useMinePage() {
       totalExpenseLabel: "¥0.00",
       latestExpenseLabel: "暂无支出",
     };
+    attendanceLoadVersion += 1;
+    attendanceSummary.value = createEmptyMineAttendanceSummary(false);
     setUnreadCount(0);
+  }
+
+  async function loadAttendanceSummary(teamId: number | undefined, userId: number | undefined) {
+    let shouldLoadAttendance = false;
+    // #ifdef MP-WEIXIN
+    shouldLoadAttendance = true;
+    // #endif
+    if (!shouldLoadAttendance) return;
+
+    const requestVersion = ++attendanceLoadVersion;
+    if (!teamId || !userId) {
+      attendanceSummary.value = createEmptyMineAttendanceSummary(false);
+      return;
+    }
+
+    try {
+      const [allTimeSummary, yearSummary] = await Promise.all([
+        getTeamAttendanceSummary(teamId),
+        getTeamAttendanceSummary(teamId, getCurrentYearDateRange()),
+      ]);
+      if (
+        requestVersion !== attendanceLoadVersion
+        || hasManualLogout()
+        || currentTeam.value?.id !== teamId
+        || currentUser.value?.id !== userId
+      ) {
+        return;
+      }
+      attendanceSummary.value = buildMineAttendanceSummary(allTimeSummary, yearSummary, userId, true);
+    } catch {
+      if (requestVersion !== attendanceLoadVersion) return;
+      attendanceSummary.value = createEmptyMineAttendanceSummary(true);
+    }
   }
 
   async function loadPageData(options?: { preserveContent?: boolean }) {
@@ -188,6 +233,8 @@ export function useMinePage() {
         totalHoursLabel: overview.totalHoursLabel,
       };
       walletSummary.value = overview.walletSummary;
+      // 微信端个人中心内嵌统计摘要：与主流程并行刷新，不阻断资料/球队/比赛首屏展示。
+      void loadAttendanceSummary(currentTeam.value?.id, currentUser.value?.id);
       // 未读角标以服务端为准：进入「我的」只同步真实未读数，不再本地清零（清零只发生在消息中心已读/退出登录）。
       void syncUnreadCount({ skipEnsure: true }).catch(() => {});
       hasLoadedOnce.value = true;
@@ -244,6 +291,23 @@ export function useMinePage() {
 
   function openNotifications() {
     uni.navigateTo({ url: "/pages/notifications/index" });
+  }
+
+  function openTeamStats(tab: MineAttendanceTab = "records") {
+    let useNonTabNavigation = false;
+    // #ifdef MP-WEIXIN
+    useNonTabNavigation = true;
+    // #endif
+    if (useNonTabNavigation) {
+      uni.navigateTo({ url: `/pages/teams/index?tab=${tab}` });
+      return;
+    }
+    uni.switchTab({ url: "/pages/teams/index" });
+  }
+
+  function openMyHonor() {
+    if (!currentTeam.value || !currentUser.value) return;
+    uni.navigateTo({ url: `/pages/honors/index?teamId=${currentTeam.value.id}` });
   }
 
   function confirmDialog(options: { title: string; content: string; confirmText?: string; danger?: boolean }): Promise<boolean> {
@@ -320,6 +384,7 @@ export function useMinePage() {
     contentStyle,
     currentTeamJoinedDaysLabel,
     mineStats,
+    attendanceSummary,
     walletSummary,
     settingsEntryVisible,
     impersonating,
@@ -353,6 +418,8 @@ export function useMinePage() {
     openMatchDetail,
     openBilling,
     openNotifications,
+    openTeamStats,
+    openMyHonor,
     unreadCount,
   };
 }

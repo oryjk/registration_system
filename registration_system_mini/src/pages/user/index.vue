@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // #ifdef MP-WEIXIN
 import AppIcon from "@/components/ui/AppIcon.vue";
+import MineAttendanceHeroCard from "./components/MineAttendanceHeroCard.vue";
 // #endif
 import { usePullRefresh } from "@/composables/usePullRefresh";
 import { APP_SCROLL_CONTROLLER, createAppScrollAnchor } from "@/components/appScroll";
@@ -40,6 +41,7 @@ const {
   contentStyle,
   currentTeamJoinedDaysLabel,
   mineStats,
+  attendanceSummary,
   walletSummary,
   settingsEntryVisible,
   impersonating,
@@ -73,6 +75,8 @@ const {
   openMatchDetail,
   openBilling,
   openNotifications,
+  openTeamStats,
+  openMyHonor,
   unreadCount,
 } = useMinePage();
 
@@ -113,15 +117,40 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
   <!-- 页面本体锁定不滚动（滚动在 AppPullScrollView 内），header 不随下拉移动。 -->
   <page-meta :page-style="`${themePageStyle};overflow:hidden`" />
   <view class="app-theme-scope ui-card-page mine-page" :style="themePageStyle">
+    <!-- #ifdef MP-WEIXIN -->
+    <AppTabHeader title="我的" plain />
+    <!-- #endif -->
+    <!-- #ifndef MP-WEIXIN -->
     <AppTabHeader title="我的" />
+    <!-- #endif -->
     <AppPullScrollView ref="appScrollAnchor" :refreshing="refreshing" @refresh="handleRefresherRefresh">
       <view class="mine-page-content" :style="contentStyle">
       <RunningLoader v-if="showInitialLoadingState" text="正在热身" />
       <template v-else>
-        <MineProfileHero :current-user="currentUser" :display-name="displayName" :team-joined-days-label="currentTeamJoinedDaysLabel" @edit-profile="handleEditProfile" @complete-profile="handleCompleteProfile" @login="handleLogin" />
+        <MineProfileHero
+          :current-user="currentUser"
+          :display-name="displayName"
+          :team-joined-days-label="currentTeamJoinedDaysLabel"
+          :current-team-name="currentTeam?.name"
+          :current-team-role-label="currentTeam?.myRoleLabel"
+          :tier-badge="attendanceSummary.tierBadge"
+          @edit-profile="handleEditProfile"
+          @complete-profile="handleCompleteProfile"
+          @login="handleLogin"
+          @open-honor="openMyHonor"
+        />
+        <!-- #ifdef MP-WEIXIN -->
+        <MineAttendanceHeroCard
+          :team-name="currentTeam?.name"
+          :summary="attendanceSummary"
+          @open-stats="openTeamStats"
+        />
+        <!-- #endif -->
         <view v-if="visibleErrorMessage" class="mine-error-banner"><text>{{ visibleErrorMessage }}</text></view>
         <template v-if="currentUser">
+          <!-- #ifndef MP-WEIXIN -->
           <MineStatsGrid :items="mineStats" />
+          <!-- #endif -->
           <MineTeamIdentityPanel :current-team="currentTeam" :team-profiles="teamProfiles" :is-switching-team="isSwitchingTeam" @manage-team="openTeamManage" @switch-team="handleSwitchTeam" />
           <MineMatchSection :matches="myMatches" @open-all="openUserMatches" @open-match="openMatchDetail" />
           <MineWalletSection v-if="!shouldHideCreationEntrances" :wallet-summary="walletSummary" @open-billing="openBilling" />
@@ -145,15 +174,12 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
             <button v-if="currentUser" class="mine-service ui-list-row" hover-class="mine-service--pressed" @tap="openNotifications">
               <!-- #ifdef MP-WEIXIN -->
               <AppIcon name="bell" size="var(--ui-icon-md)" />
-              <!-- #endif -->
-              <!-- #ifndef MP-WEIXIN -->
-              <wd-icon name="notification" size="32rpx" />
-              <!-- #endif -->
-              <text class="mine-service-label">消息中心</text><text v-if="unreadCount > 0" class="mine-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</text>
-              <!-- #ifdef MP-WEIXIN -->
+              <text class="mine-service-label">消息与队长留言</text><text v-if="unreadCount > 0" class="mine-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</text>
               <AppIcon name="chevron-right" size="var(--ui-icon-sm)" tone="muted" />
               <!-- #endif -->
               <!-- #ifndef MP-WEIXIN -->
+              <wd-icon name="notification" size="32rpx" />
+              <text class="mine-service-label">消息中心</text><text v-if="unreadCount > 0" class="mine-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</text>
               <wd-icon name="arrow-right" size="26rpx" />
               <!-- #endif -->
             </button>
@@ -248,17 +274,44 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
 /* #endif */
 
 /* #ifdef MP-WEIXIN */
-.mine-page-content { padding: 0 var(--ui-page-padding-inline); }
-.mine-services,.mine-tools { margin-top: var(--ui-card-gap); border: var(--ui-panel-border); border-radius: var(--ui-card-radius); background: var(--ui-card-bg); }
-.mine-service { gap: var(--ui-list-row-gap); min-height: var(--ui-list-row-min-height); padding: var(--ui-list-row-padding) 0; font-size: var(--ui-text-label); }
-.mine-service + .mine-service { border-top: var(--ui-list-divider); }
-.mine-service--pressed { background: var(--ui-control-subtle-bg); }
-.mine-tools-content { padding: 0 0 var(--ui-space-4); --ui-content-surface-radius: var(--ui-panel-radius); --ui-content-surface-shadow: var(--ui-panel-shadow); }
-.mine-account-actions { gap: var(--ui-space-8); margin-top: var(--ui-section-gap); }
-.mine-account-action { padding: var(--ui-space-4) var(--ui-space-1); font-size: var(--ui-text-sm); }
-.mine-service-label { min-width: 0; font-size: var(--ui-text-subtitle); overflow-wrap: anywhere; }
-.mine-tool-state { flex-shrink: 0; font-size: var(--ui-text-xs); }
-.mine-badge { flex-shrink: 0; font-variant-numeric: tabular-nums; }
-.mine-account-action { color: var(--ui-color-text-secondary); }
+.mine-page {
+  background: linear-gradient(180deg, #9fb0ff 0%, #c6d0ff 230rpx, #eef1fb 440rpx, #f5f7fb 600rpx, #f5f7fb 100%);
+}
+.mine-page-content {
+  min-height: 100vh;
+  padding: 0 32rpx;
+  background: linear-gradient(180deg, #9fb0ff 0%, #c6d0ff 230rpx, #eef1fb 440rpx, #f5f7fb 600rpx, #f5f7fb 100%);
+}
+.mine-services,.mine-tools {
+  margin-top: 24rpx;
+  border: 0;
+  border-radius: 40rpx;
+  background: #ffffff;
+  box-shadow: 0 12rpx 40rpx rgba(31, 41, 88, 0.06);
+}
+.mine-service {
+  gap: 20rpx;
+  min-height: 96rpx;
+  padding: 22rpx 0;
+  font-size: 28rpx;
+}
+.mine-service + .mine-service { border-top: 2rpx solid #eef1f6; }
+.mine-service--pressed { background: #f8fafc; }
+.mine-tools-content { padding: 0 0 16rpx; --ui-content-surface-radius: var(--ui-panel-radius); --ui-content-surface-shadow: var(--ui-panel-shadow); }
+.mine-account-actions { gap: 40rpx; margin-top: 32rpx; }
+.mine-account-action { padding: 16rpx 8rpx; font-size: 22rpx; color: #64748b; }
+.mine-service-label { min-width: 0; font-size: 28rpx; font-weight: 600; color: #111827; overflow-wrap: anywhere; }
+.mine-tool-state { flex-shrink: 0; font-size: 20rpx; }
+.mine-badge {
+  flex-shrink: 0;
+  padding: 2rpx 14rpx;
+  border-radius: 999rpx;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 22rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mine-bottom-spacer { height: calc(196rpx + env(safe-area-inset-bottom)); }
 /* #endif */
 </style>

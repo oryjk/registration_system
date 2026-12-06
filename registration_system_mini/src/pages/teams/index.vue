@@ -210,9 +210,11 @@ function handleSessionLoginCompleted() {
 
 onShow(() => {
   pageVisible = true;
+  // #ifndef MP-WEIXIN
   tabBarMotion.show("stats");
   // H5 路由切换时 onShow 可能早于 TabBar 挂载，此时无需隐藏。
   uni.hideTabBar({ animation: false, fail: () => {} });
+  // #endif
   void loadPageData();
 });
 
@@ -221,7 +223,11 @@ onHide(() => {
   avatarPreviewVisible.value = false;
 });
 
-onLoad(() => {
+onLoad((options) => {
+  const initialTab = typeof options?.tab === "string" ? options.tab : "";
+  if (initialTab === "records" || initialTab === "ranking" || initialTab === "history") {
+    statsTab.value = initialTab;
+  }
   uni.$on("session:login-completed", handleSessionLoginCompleted);
 });
 
@@ -241,7 +247,12 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
   <!-- 页面本体锁定不滚动（滚动在 AppPullScrollView 内），header 不随下拉移动。 -->
   <page-meta :page-style="`${themePageStyle};overflow:hidden`" />
   <view class="app-theme-scope ui-card-page stats-page" :style="themePageStyle">
+    <!-- #ifdef MP-WEIXIN -->
+    <AppTabHeader title="统计" showBack />
+    <!-- #endif -->
+    <!-- #ifndef MP-WEIXIN -->
     <AppTabHeader title="统计" />
+    <!-- #endif -->
 
     <AppPullScrollView ref="appScrollAnchor" :refreshing="refreshing" :locked="avatarPreviewRendered" @refresh="handleRefresherRefresh">
       <view class="stats-content" :style="contentStyle">
@@ -317,7 +328,9 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
       </view>
     </AppPullScrollView>
 
+    <!-- #ifndef MP-WEIXIN -->
     <BottomTabBar current="stats" />
+    <!-- #endif -->
     <AvatarPreviewDialog
       :visible="avatarPreviewVisible"
       :avatar="previewAvatar"
@@ -430,7 +443,7 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
 /* #ifdef MP-WEIXIN */
 /* 微信端复用统一排版尺度；H5 保留原有样式。 */
 .stats-honor-share { margin-top: var(--ui-space-6); }
-.stats-content { padding-right: var(--ui-page-padding-inline); padding-left: var(--ui-page-padding-inline); }
+.stats-content { padding-right: var(--ui-page-padding-inline); padding-left: var(--ui-page-padding-inline); padding-bottom: calc(env(safe-area-inset-bottom) + var(--ui-page-padding-bottom)); }
 .stats-empty { margin-top: var(--ui-card-gap); font-size: var(--ui-text-label); font-weight: var(--ui-font-weight-body); line-height: var(--ui-line-height-body); }
 .stats-empty-actions { gap: var(--ui-space-5); margin-top: var(--ui-space-6); }
 .stats-tab-card { margin-top: var(--ui-card-gap); }

@@ -28,6 +28,14 @@ function joinTeam() {
   void navigateTo("/pages/teams/join/index");
 }
 function findMatch() {
+  let useNonTabNavigation = false;
+  // #ifdef MP-WEIXIN
+  useNonTabNavigation = true;
+  // #endif
+  if (useNonTabNavigation) {
+    uni.navigateTo({ url: "/pages/activities/index" });
+    return;
+  }
   uni.switchTab({ url: "/pages/activities/index" });
 }
 function replayOnboarding() {
