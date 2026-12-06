@@ -680,32 +680,6 @@ function handleCreateIndividualChallenge() {
   background-position: center;
   background-size: 100% 100%;
 }
-
-.create-menu-actions {
-  bottom: calc(176rpx + env(safe-area-inset-bottom));
-}
-
-.create-menu-action-button {
-  background: linear-gradient(145deg, #6876ff 0%, #5563f5 100%);
-  box-shadow: 0 12rpx 32rpx rgba(88, 102, 246, 0.34);
-}
-
-.create-menu-icon-match,
-.create-menu-icon-ball {
-  border-color: #ffffff;
-}
-
-.create-menu-field-line,
-.create-menu-ball-panel,
-.create-menu-person-head,
-.create-menu-person-body {
-  background: #ffffff;
-}
-
-.create-menu-field-circle {
-  border-color: #ffffff;
-  background: #5b6cf9;
-}
 /* #endif */
 
 .create-menu-overlay {
@@ -926,6 +900,34 @@ function handleCreateIndividualChallenge() {
   line-height: 1.25;
   text-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.45);
 }
+
+/* #ifdef MP-WEIXIN */
+.create-menu-actions {
+  bottom: calc(176rpx + env(safe-area-inset-bottom));
+}
+
+.create-menu-action-button {
+  background: linear-gradient(145deg, #6876ff 0%, #5563f5 100%);
+  box-shadow: 0 12rpx 32rpx rgba(88, 102, 246, 0.34);
+}
+
+.create-menu-icon-match,
+.create-menu-icon-ball {
+  border-color: #ffffff;
+}
+
+.create-menu-field-line,
+.create-menu-ball-panel,
+.create-menu-person-head,
+.create-menu-person-body {
+  background: #ffffff;
+}
+
+.create-menu-field-circle {
+  border-color: #ffffff;
+  background: #5b6cf9;
+}
+/* #endif */
 
 /* #ifdef H5 */
 /* 宽屏 H5 下页面内容收敛为居中 750rpx 列，弹出菜单跟随该列而不是贴住窗口边缘。 */
