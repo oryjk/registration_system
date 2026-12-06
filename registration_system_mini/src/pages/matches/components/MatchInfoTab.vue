@@ -85,9 +85,9 @@ const descriptionLines = computed(() => splitMatchDescription(props.match.descri
       >
         <text class="info-kv__label">球场地址</text>
         <view class="info-kv__link">
-          <AppIcon name="map-pin" size="24rpx" color="#119844" />
+          <AppIcon name="map-pin" size="24rpx" />
           <text class="info-kv__val info-kv__val--link">{{ matchLocation || "待定" }}</text>
-          <AppIcon v-if="hasCoordinates" name="chevron-right" size="24rpx" color="#119844" />
+          <AppIcon v-if="hasCoordinates" name="chevron-right" size="24rpx" tone="muted" />
         </view>
       </view>
 

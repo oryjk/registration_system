@@ -224,7 +224,6 @@ function openSimpleBlockRoster(block: ProgressCardItem) {
         <AppIcon
           :name="statusBanner.icon"
           size="30rpx"
-          :color="statusBanner.tone === 'joined' ? '#137a3a' : statusBanner.tone === 'pay' || statusBanner.tone === 'leave' ? '#9a5b08' : '#475569'"
         />
         <view class="state-banner__copy">
           <text class="state-banner__title">{{ statusBanner.title }}</text>
@@ -250,7 +249,7 @@ function openSimpleBlockRoster(block: ProgressCardItem) {
           @tap="openTeamRosterSheet('joined')"
         >
           <text>{{ isPickupMatch ? "查看全部" : "全部名单" }}</text>
-          <AppIcon name="chevron-right" size="24rpx" color="#119844" />
+          <AppIcon name="chevron-right" size="24rpx" tone="muted" />
         </view>
       </view>
 
@@ -414,7 +413,7 @@ function openSimpleBlockRoster(block: ProgressCardItem) {
             hover-class="avatar-strip-more--pressed"
             @tap="openSimpleBlockRoster(block)"
           >
-            <AppIcon name="chevron-right" size="28rpx" color="#64748b" />
+            <AppIcon name="chevron-right" size="28rpx" tone="muted" />
           </view>
         </view>
       </view>

@@ -47,12 +47,12 @@ const hasAnySubs = computed(() => pitchSlots.value.some((slot) => slot.subs.leng
           @tap="emit('openLineup')"
         >
           <text>{{ canEditLineup ? "调整阵型" : "全屏查看" }}</text>
-          <AppIcon name="chevron-right" size="24rpx" color="#119844" />
+          <AppIcon name="chevron-right" size="24rpx" tone="muted" />
         </view>
       </view>
 
       <view v-if="myLineupRoleText" class="lineup-my-role">
-        <AppIcon name="star" size="26rpx" color="#137a3a" />
+        <AppIcon name="star" size="26rpx" />
         <text class="lineup-my-role__text">{{ myLineupRoleText }}</text>
       </view>
 
@@ -75,7 +75,7 @@ const hasAnySubs = computed(() => pitchSlots.value.some((slot) => slot.subs.leng
 
     <view v-if="!savedLineup" class="lineup-empty-card">
       <view class="lineup-empty-icon">
-        <AppIcon name="clipboard-list" size="48rpx" color="#119844" />
+        <AppIcon name="clipboard-list" size="48rpx" />
       </view>
       <text class="lineup-empty-title">暂未发布本场阵型</text>
       <text class="lineup-empty-desc">

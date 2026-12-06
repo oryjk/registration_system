@@ -219,9 +219,9 @@ const rightKitDots = computed(() => (props.isVenueMatch ? [] : awayKit.value.dot
           hover-class="hero-pill--pressed"
           @tap="emit('openLocation')"
         >
-          <AppIcon name="map-pin" size="24rpx" color="#111827" />
+          <AppIcon name="map-pin" size="24rpx" />
           <text class="hero-pill-white__text">{{ matchLocation || "球场待定" }}</text>
-          <AppIcon v-if="hasCoordinates" name="chevron-right" size="24rpx" color="#475569" />
+          <AppIcon v-if="hasCoordinates" name="chevron-right" size="24rpx" tone="muted" />
         </view>
       </view>
 
@@ -254,7 +254,7 @@ const rightKitDots = computed(() => (props.isVenueMatch ? [] : awayKit.value.dot
               :style="{ backgroundColor: hex }"
             />
           </view>
-          <text class="hero-team__kit-text">{{ awayCrestMode === "empty" ? rightSubText : rightSubText }}</text>
+          <text class="hero-team__kit-text">{{ rightSubText }}</text>
         </view>
       </view>
     </view>

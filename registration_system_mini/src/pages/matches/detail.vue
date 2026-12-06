@@ -410,11 +410,7 @@ const metaPageStyle = computed(() => {
   return [
     themePageStyle.value,
     avatarPreviewRendered.value ||
-    teamMemberDialogVisible.value ||
-    confirmDialogVisible.value ||
-    finishDialogVisible.value ||
-    cancelDialogVisible.value ||
-    signupSheetVisible.value ||
+    teamMemberDialogVisible.value || confirmDialogVisible.value || finishDialogVisible.value || cancelDialogVisible.value || signupSheetVisible.value ||
     captainContact.popupVisible.value ||
     joinTeamSheet.sheetVisible.value ||
     matchScore.dialogVisible.value ||

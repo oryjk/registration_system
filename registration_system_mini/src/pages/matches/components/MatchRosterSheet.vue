@@ -83,7 +83,7 @@ function handleSelectAvatar(item: AvatarItem) {
       <view class="roster-sheet__head">
         <text class="roster-sheet__title">{{ title }}</text>
         <view class="roster-sheet__close" hover-class="roster-sheet__close--pressed" @tap="emit('close')">
-          <AppIcon name="x" size="30rpx" color="#475569" />
+          <AppIcon name="x" size="30rpx" tone="muted" />
         </view>
       </view>
 

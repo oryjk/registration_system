@@ -39,7 +39,7 @@ const emit = defineEmits<{
           :disabled="submittingStatus"
           @tap="emit('openLineup')"
         >
-          <AppIcon name="clipboard-list" size="30rpx" color="#137a3a" />
+          <AppIcon name="clipboard-list" size="30rpx" />
           <text>排阵型</text>
         </button>
 
@@ -49,7 +49,7 @@ const emit = defineEmits<{
           :disabled="submittingStatus"
           @tap="emit('openPoster')"
         >
-          <AppIcon name="image" size="30rpx" color="#111827" />
+          <AppIcon name="image" size="30rpx" />
           <text>生成海报</text>
         </button>
 
@@ -60,7 +60,7 @@ const emit = defineEmits<{
           :disabled="submittingStatus || shareBgBusy"
           @tap="emit('openShareBg')"
         >
-          <AppIcon name="camera" size="30rpx" color="#111827" />
+          <AppIcon name="camera" size="30rpx" />
           <text>分享背景</text>
         </button>
 
@@ -71,7 +71,7 @@ const emit = defineEmits<{
           :disabled="submittingStatus"
           @tap="emit('openEditor')"
         >
-          <AppIcon name="pencil" size="30rpx" color="#111827" />
+          <AppIcon name="pencil" size="30rpx" />
           <text>修改比赛</text>
         </button>
 
@@ -82,7 +82,7 @@ const emit = defineEmits<{
           :disabled="submittingStatus"
           @tap="emit('openScore')"
         >
-          <AppIcon name="football" size="30rpx" color="#111827" />
+          <AppIcon name="football" size="30rpx" />
           <text>{{ hasRecordedScore ? "修改比分" : "录入比分" }}</text>
         </button>
 
@@ -93,7 +93,7 @@ const emit = defineEmits<{
           :disabled="submittingStatus"
           @tap="emit('openFinish')"
         >
-          <AppIcon name="flag" size="30rpx" color="#111827" />
+          <AppIcon name="flag" size="30rpx" />
           <text>结束比赛</text>
         </button>
 
@@ -104,7 +104,7 @@ const emit = defineEmits<{
           :disabled="submittingStatus"
           @tap="emit('cancelMatch')"
         >
-          <AppIcon name="circle-x" size="30rpx" color="#c83232" />
+          <AppIcon name="circle-x" size="30rpx" />
           <text>{{ submittingStatus ? "处理中…" : "取消比赛" }}</text>
         </button>
       </view>

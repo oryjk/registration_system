@@ -42,7 +42,7 @@ const isLeave = computed(() => props.currentStatus === "请假");
       open-type="share"
       hover-class="bar-btn--pressed"
     >
-      <AppIcon name="share-2" size="30rpx" color="#334155" />
+      <AppIcon name="share-2" size="30rpx" />
       <text class="bar-icon-btn__label">分享</text>
     </button>
 
@@ -53,7 +53,7 @@ const isLeave = computed(() => props.currentStatus === "请假");
       hover-class="bar-btn--pressed"
       @tap="emit('openPoster')"
     >
-      <AppIcon name="image" size="30rpx" color="#3b4be0" />
+      <AppIcon name="image" size="30rpx" />
       <text class="bar-icon-btn__label bar-icon-btn__label--poster">海报</text>
     </button>
 
