@@ -16,6 +16,28 @@ let disposed = false;
 let settleTimer: ReturnType<typeof setTimeout> | undefined;
 
 const steps = computed(() => {
+  // #ifdef MP-WEIXIN
+  return [
+    {
+      element: "#home-onboarding-browse",
+      title: "约球大厅",
+      content: "想直接上场踢球？从这里逛约球大厅，确认时间、场地和费用后报名。",
+    },
+    {
+      element: "#home-entry-venue-map",
+      title: "球场地图",
+      content: "想看看附近有哪些绿茵场？从这里打开球场地图与路线导航。",
+    },
+    {
+      element: "#home-onboarding-team-center",
+      title: "球队中心",
+      content: props.creationAllowed
+        ? "有固定球友或想跟队踢球？从这里加入已有球队或创建自己的新球队。"
+        : "队友已经在用？从这里加入已有球队，之后就能跟队报名。",
+    },
+  ];
+  // #endif
+  // #ifndef MP-WEIXIN
   const all = [
     {
       element: "#home-onboarding-create-team",
@@ -33,11 +55,8 @@ const steps = computed(() => {
       content: "想直接参加？从这里查看比赛，确认时间、地点和费用后报名。",
     },
   ];
-  // #ifdef MP-WEIXIN
-  all[2].title = "找一场野球踢";
-  all[2].content = "想直接参加？从这里查看有没有野球，确认时间、地点和费用后报名。";
-  // #endif
   return props.creationAllowed ? all : all.slice(1);
+  // #endif
 });
 const tourSteps = computed(() => {
   // #ifdef MP-WEIXIN
