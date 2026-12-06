@@ -11,21 +11,27 @@ import { tabBarMotion } from "@/components/tabBarMotion";
 import AvatarPreviewDialog from "@/components/ui/AvatarPreviewDialog.vue";
 import type { AvatarItem } from "@/components/ui/avatarTypes";
 import { ownHonorAvatarTeam, resolveHonorSource, honorSharePath } from "@/pages/honors/honorState";
-import HomeSectionHeader from "./components/HomeSectionHeader.vue";
 // #ifndef MP-WEIXIN
+import HomeSectionHeader from "./components/HomeSectionHeader.vue";
 import HomeEmptyHero from "./components/HomeEmptyHero.vue";
 import HomeVenueMapEntry from "./components/HomeVenueMapEntry.vue";
+import HomeActionMatchCarousel from "./components/HomeActionMatchCarousel.vue";
+import HomeMatchList from "./components/HomeMatchList.vue";
+import HomeTeamSwitcher from "./components/HomeTeamSwitcher.vue";
 // #endif
 import HomeOnboardingTour from "./components/HomeOnboardingTour.vue";
 // #ifdef MP-WEIXIN
-import HomeStartEntries from "./components/HomeStartEntries.vue";
+import HomeRedesignNav from "./components/HomeRedesignNav.vue";
+import HomeRedesignHero from "./components/HomeRedesignHero.vue";
+import HomeRedesignQuickCards from "./components/HomeRedesignQuickCards.vue";
+import HomeRedesignDateRail from "./components/HomeRedesignDateRail.vue";
+import HomeRedesignMatchFeed from "./components/HomeRedesignMatchFeed.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import { useMiniAppEntry } from "@/stores/miniAppEntry";
+import { useHomeRedesignFeed } from "./useHomeRedesignFeed";
+import type { HomeRedesignTabKey } from "./homeRedesignState";
 // #endif
-import HomeActionMatchCarousel from "./components/HomeActionMatchCarousel.vue";
 import { useHomeActionDeckDetails } from "./useHomeActionDeckDetails";
-import HomeMatchList from "./components/HomeMatchList.vue";
-import HomeTeamSwitcher from "./components/HomeTeamSwitcher.vue";
 import RunningLoader from "@/components/ui/RunningLoader.vue";
 import { getMatchHome } from "@/api/match";
 import { useNotificationCenter } from "@/stores/notificationCenter";
@@ -136,6 +142,20 @@ watch(actionDeckMatches, (matches, previous) => {
 const heroNextMatch = computed(() => actionDeckMatches.value[actionDeckIndex.value] ?? null);
 const deckDetails = useHomeActionDeckDetails(actionDeckMatches, actionDeckIndex);
 const actionMatchCardTimestamp = ref(Date.now());
+// #ifdef MP-WEIXIN
+const redesignFeed = useHomeRedesignFeed({
+  upcomingMatches,
+  ongoingMatches,
+  endedMatches,
+  heroNextMatch,
+  details: deckDetails.entries,
+  now: actionMatchCardTimestamp,
+  isGuestMode,
+});
+const mpContentStyle = computed(() => ({
+  paddingTop: `${navMetrics.pageTopPadding + 4}px`,
+}));
+// #endif
 const additionalOngoingMatches = computed(() => ongoingMatches.value.filter((match) => !actionDeckMatches.value.some((item) => item.id === match.id)));
 const tourPageVisible = ref(false);
 const skipAutomaticTour = ref(false);
@@ -150,8 +170,8 @@ const homeTour = useHomeOnboardingTour({
   skipAutomatic: skipAutomaticTour,
   errorMessage,
 });
-const onboardingHero = ref<InstanceType<typeof HomeEmptyHero> | null>(null);
-const tourScope = computed(() => onboardingHero.value?.getQueryScope() ?? undefined);
+const onboardingHero = ref<{ getQueryScope?: () => object | undefined } | null>(null);
+const tourScope = computed(() => onboardingHero.value?.getQueryScope?.() ?? undefined);
 const displayedHeroState = computed(() => homeTour.active.value
   ? resolveHomeEmptyHeroState({ isGuest: false, hasTeam: false, canManageTeam: false, creationAllowed: !shouldHideCreationEntrances.value, intent: null })
   : emptyHeroState.value);
@@ -219,8 +239,61 @@ function openTab(path: string) {
 
 function openBrowseMatches() {
   // 普通浏览不记录身份；只在用户明确选择任务时保存偏好。
+  // #ifdef MP-WEIXIN
+  uni.navigateTo({
+    url: "/pages/activities/index",
+    fail: () => {
+      openTab("/pages/activities/index");
+    },
+  });
+  return;
+  // #endif
   openTab("/pages/activities/index");
 }
+
+// #ifdef MP-WEIXIN
+function openVenueMap() {
+  void guidanceNavigation.navigateTo("/pages/venues/map");
+}
+
+function openTeamCenter() {
+  const choices: Array<{ label: string; run: () => unknown }> = [];
+  if (currentTeam.value) {
+    choices.push({ label: `当前球队 · ${currentTeam.value.name}`, run: openTeamDetail });
+  }
+  choices.push({ label: "加入已有球队", run: openJoinTeam });
+  if (!shouldHideCreationEntrances.value) {
+    choices.push({ label: "创建我的新球队", run: openCreateTeam });
+  }
+  if (choices.length === 1) {
+    void choices[0].run();
+    return;
+  }
+  uni.showActionSheet({
+    itemList: choices.map((item) => item.label),
+    success: ({ tapIndex }) => {
+      const picked = choices[tapIndex];
+      if (picked) void picked.run();
+    },
+  });
+}
+
+function handleRedesignEmptyHeroAction() {
+  if (!shouldHideCreationEntrances.value && currentTeam.value?.canManageTeam) {
+    openCreateMatch();
+    return;
+  }
+  openBrowseMatches();
+}
+
+function handleRedesignMore(tab: HomeRedesignTabKey) {
+  if (tab === "upcoming") {
+    openBrowseMatches();
+    return;
+  }
+  openMatchList(tab);
+}
+// #endif
 
 async function openCreateTeam() {
   if (shouldHideCreationEntrances.value) return false;
@@ -309,6 +382,9 @@ async function loadPageData(options?: { preserveContent?: boolean }) {
       if (loadVersion !== homeLoadVersion) return;
       isGuestMode.value = true;
       clearMatchSections();
+      // #ifdef MP-WEIXIN
+      redesignFeed.clearPublicFeed();
+      // #endif
       hasLoadedMatchData.value = true;
       hasLoadedOnce.value = true;
       return;
@@ -320,10 +396,16 @@ async function loadPageData(options?: { preserveContent?: boolean }) {
     if (!currentUser.value) {
       isGuestMode.value = true;
       clearMatchSections();
+      // #ifdef MP-WEIXIN
+      redesignFeed.clearPublicFeed();
+      // #endif
       hasLoadedMatchData.value = true;
       hasLoadedOnce.value = true;
       return;
     }
+    // #ifdef MP-WEIXIN
+    void redesignFeed.loadPublicFeed();
+    // #endif
     const response = await getMatchHome();
     if (loadVersion !== homeLoadVersion) return;
     const sections = buildHomeMatchSections(response, new Date());
@@ -474,6 +556,16 @@ onShareTimeline(() => {
   <!-- 页面本体锁定不滚动（滚动在 AppPullScrollView 内），原生下拉不再触发，header 不随下拉移动。 -->
   <page-meta :page-style="`${themePageStyle};overflow:hidden`" />
   <view class="app-theme-scope ui-card-page home-page" :style="themePageStyle">
+    <!-- #ifdef MP-WEIXIN -->
+    <HomeRedesignNav
+      :show-team-switcher="showTeamSwitcher"
+      :teams="teamProfiles"
+      :current-team-id="currentTeam?.id"
+      @switch-team="switchTeam"
+    />
+    <!-- #endif -->
+
+    <!-- #ifndef MP-WEIXIN -->
     <AppTabHeader title="首页">
       <!-- mp 端 slot 内容不吃子组件 scoped 样式，回落标题用页面自己的类保持同款字号。 -->
       <template #title>
@@ -491,8 +583,68 @@ onShareTimeline(() => {
         </view>
       </template>
     </AppTabHeader>
+    <!-- #endif -->
 
     <AppPullScrollView ref="appScrollAnchor" :refreshing="refreshing" :locked="avatarPreviewRendered || homeTour.active.value" @refresh="handleRefresherRefresh">
+      <!-- #ifdef MP-WEIXIN -->
+      <view class="home-mp-canvas" :style="mpContentStyle">
+        <RunningLoader v-if="showInitialLoadingState" />
+
+        <view v-else class="home-mp-body">
+          <view v-if="isRefreshing && !refreshing" class="home-refresh-mask">
+            <view class="home-refresh-chip">更新中...</view>
+          </view>
+
+          <HomeRedesignHero
+            :items="redesignFeed.heroItems.value"
+            :index="actionDeckIndex"
+            :force-empty="homeTour.active.value"
+            :creation-allowed="!shouldHideCreationEntrances"
+            :can-create-team-match="!!currentTeam?.canManageTeam"
+            :navigating-match-id="navigatingMatchId"
+            @change="actionDeckIndex = $event"
+            @match-tap="handleMatchTap"
+            @empty-action="handleRedesignEmptyHeroAction"
+          />
+
+          <HomeRedesignQuickCards
+            ref="onboardingHero"
+            :creation-allowed="!shouldHideCreationEntrances"
+            :busy="guidanceNavigation.busy.value"
+            @browse="openBrowseMatches"
+            @venue-map="openVenueMap"
+            @team-center="openTeamCenter"
+          />
+
+          <view v-if="showHomeLoadError" class="home-empty home-empty-compact">
+            <view>{{ errorMessage }}</view>
+            <view class="home-empty-action" @tap="handleRetryLoad">点击重试</view>
+          </view>
+
+          <template v-else>
+            <HomeRedesignDateRail
+              :days="redesignFeed.dateRailDays.value"
+              :selected-key="redesignFeed.selectedDateKey.value"
+              @select="redesignFeed.selectDate"
+            />
+
+            <HomeRedesignMatchFeed
+              :active-tab="redesignFeed.selectedTab.value"
+              :items="redesignFeed.visibleListItems.value"
+              :selected-date-key="redesignFeed.selectedDateKey.value"
+              :is-guest-mode="isGuestMode"
+              :navigating-match-id="navigatingMatchId"
+              @select-tab="redesignFeed.selectTab"
+              @match-tap="handleMatchTap"
+              @reset-date="redesignFeed.resetDateFilter"
+              @more="handleRedesignMore"
+            />
+          </template>
+        </view>
+      </view>
+      <!-- #endif -->
+
+      <!-- #ifndef MP-WEIXIN -->
       <view class="home-content" :style="contentStyle">
       <RunningLoader v-if="showInitialLoadingState" />
 
@@ -514,20 +666,6 @@ onShareTimeline(() => {
           @avatar-select="openAvatarPreview"
         />
 
-        <!-- #ifdef MP-WEIXIN -->
-        <view v-if="hasLoadedMatchData" class="home-start-entries">
-          <HomeStartEntries
-            ref="onboardingHero"
-            :actions="emptyHeroState.actions"
-            :busy="guidanceNavigation.busy.value"
-            :show-hero="!heroNextMatch || homeTour.active.value"
-            @select-task="handleTaskChoice"
-            @help="openHelp"
-          />
-        </view>
-        <!-- #endif -->
-
-        <!-- #ifndef MP-WEIXIN -->
         <HomeEmptyHero
           v-else-if="homeTour.active.value || (hasLoadedMatchData && !ongoingMatches.length)"
           ref="onboardingHero"
@@ -553,7 +691,6 @@ onShareTimeline(() => {
         />
 
         <HomeVenueMapEntry />
-        <!-- #endif -->
 
         <view v-if="showHomeLoadError" class="home-empty home-empty-compact">
           <view>{{ errorMessage }}</view>
@@ -563,17 +700,6 @@ onShareTimeline(() => {
         <template v-else>
           <!-- 待处理比赛统一由上方行动卡展示；下方列表仅保留进行中与已结束的查看入口。 -->
           <HomeSectionHeader v-if="!isGuestMode && additionalOngoingMatches.length" title="进行中的比赛" :action-label="ongoingMatches.length ? '更多' : undefined" @action='openMatchList("ongoing")' />
-          <!-- #ifdef MP-WEIXIN -->
-          <HomeMatchList
-            v-if="!isGuestMode && additionalOngoingMatches.length"
-            :matches="additionalOngoingMatches"
-            hide-stage-label
-            :grouped="true"
-            :navigating-match-id="navigatingMatchId"
-            @match-tap="handleMatchTap"
-          />
-          <!-- #endif -->
-          <!-- #ifndef MP-WEIXIN -->
           <HomeMatchList
             v-if="!isGuestMode && additionalOngoingMatches.length"
             :matches="additionalOngoingMatches"
@@ -581,19 +707,7 @@ onShareTimeline(() => {
             :navigating-match-id="navigatingMatchId"
             @match-tap="handleMatchTap"
           />
-          <!-- #endif -->
           <HomeSectionHeader v-if="!isGuestMode && endedMatches.length" title="已结束的比赛" action-label="更多" @action='openMatchList("ended")' />
-          <!-- #ifdef MP-WEIXIN -->
-          <HomeMatchList
-            v-if="!isGuestMode && endedMatches.length"
-            :matches="endedMatches"
-            hide-stage-label
-            :grouped="true"
-            :navigating-match-id="navigatingMatchId"
-            @match-tap="handleMatchTap"
-          />
-          <!-- #endif -->
-          <!-- #ifndef MP-WEIXIN -->
           <HomeMatchList
             v-if="!isGuestMode && endedMatches.length"
             :matches="endedMatches"
@@ -601,10 +715,10 @@ onShareTimeline(() => {
             :navigating-match-id="navigatingMatchId"
             @match-tap="handleMatchTap"
           />
-          <!-- #endif -->
         </template>
       </view>
     </view>
+      <!-- #endif -->
     </AppPullScrollView>
 
     <BottomTabBar current="home" />
@@ -646,9 +760,6 @@ onShareTimeline(() => {
 <style scoped>
 @import "@/styles/page-surfaces.css";
 @import "@/styles/list-surfaces.css";
-/* #ifdef MP-WEIXIN */
-.home-start-entries { margin-top: var(--ui-space-2); margin-bottom: var(--ui-card-gap); }
-/* #endif */
 
 .home-page {
   min-height: 100vh;
@@ -758,6 +869,24 @@ onShareTimeline(() => {
 }
 /* #endif */
 /* #ifdef MP-WEIXIN */
+.home-page {
+  background: #f6f7fb;
+}
+
+.home-mp-canvas {
+  position: relative;
+  min-height: 100vh;
+  padding-right: 32rpx;
+  padding-left: 32rpx;
+  padding-bottom: calc(var(--ui-tabbar-clearance) + 32rpx);
+  background: linear-gradient(180deg, #aab7ff 0%, #cdd6ff 196rpx, #eef2ff 408rpx, #f6f7fb 620rpx, #f6f7fb 100%);
+  box-sizing: border-box;
+}
+
+.home-mp-body {
+  position: relative;
+}
+
 .home-content { padding-right: var(--ui-home-inset); padding-left: var(--ui-home-inset); }
 .home-empty { border: var(--ui-panel-border); border-radius: var(--ui-card-radius); background: var(--ui-card-bg); box-shadow: var(--ui-card-shadow); }
 .home-share-card-canvas {

@@ -14,6 +14,8 @@ const props = defineProps<{
   currentTeamId?: number;
   /** 外部交互（如 header 搜索展开）需要强制收起下拉面板时置 true；置回 false 不会自动重新打开。 */
   forceClosed?: boolean;
+  /** 微信新版首页顶部导航紧凑态：隐藏左侧队徽、限制宽度避免与居中标题重叠。 */
+  compact?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -35,7 +37,7 @@ const entryWidth = ref(0);
 const entryBottom = ref(headerBottomPx);
 const panelStyle = computed(() => ({
   top: `${entryBottom.value}px`,
-  width: `${entryWidth.value}px`,
+  width: `${props.compact ? Math.max(entryWidth.value, 240) : entryWidth.value}px`,
 }));
 const instance = getCurrentInstance();
 let disposed = false;
@@ -93,12 +95,12 @@ function handleSelect(team: TeamProfileViewModel) {
 
 <template>
   <view v-if="currentTeam" class="home-team-switch">
-    <view :class="['home-team-entry', rendered ? 'home-team-entry--open' : '']"
+    <view :class="['home-team-entry', rendered ? 'home-team-entry--open' : '', compact ? 'home-team-entry--compact' : '']"
       :hover-class="teams.length >= 2 && !rendered ? 'home-team-entry--pressed' : 'none'"
       :role="teams.length >= 2 ? 'button' : undefined"
       :aria-expanded="isOpen" :aria-label="teams.length >= 2 ? '切换球队，当前' + currentTeam.name : currentTeam.name"
       @tap.stop="toggle">
-      <view class="home-team-entry__logo">
+      <view v-if="!compact" class="home-team-entry__logo">
         <image v-if="currentTeam.logoUrl" class="home-team-entry__logo-image" :src="minioImageSrc(currentTeam.logoUrl)" mode="aspectFill" />
         <text v-else class="home-team-entry__initial">{{ currentTeam.name.slice(0, 1) || "队" }}</text>
       </view>
@@ -226,6 +228,11 @@ function handleSelect(team: TeamProfileViewModel) {
 .home-team-entry__logo { width: var(--ui-text-heading); height: var(--ui-text-heading); border: var(--ui-border-hairline); border-radius: var(--ui-radius-md); background: var(--ui-color-surface); }
 .home-team-entry__initial { font-size: var(--ui-text-xs); line-height: 1; }
 .home-team-entry__name { font-size: var(--ui-text-heading); line-height: 1; }
+.home-team-entry--compact { gap: 6rpx; min-height: 56rpx; padding: 0 8rpx 0 0; }
+.home-team-entry--compact .home-team-entry__name { max-width: 210rpx; color: #111827; font-size: 32rpx; font-weight: 700; }
+.home-team-entry--compact .home-team-entry__caret { width: 24rpx; height: 24rpx; margin: 0; }
+.home-team-entry--compact.home-team-entry--open { padding: 0 12rpx; background: rgba(255, 255, 255, 0.92); }
+.home-team-panel { max-width: calc(100vw - 56rpx); }
 .home-team-option__chevron { width: var(--ui-icon-sm); height: var(--ui-icon-sm); }
 /* #endif */
 
