@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // #ifdef MP-WEIXIN
-import AppIcon from "@/components/ui/AppIcon.vue";
-import MineAttendanceHeroCard from "./components/MineAttendanceHeroCard.vue";
+import MineOneScreenPanel from "./components/MineOneScreenPanel.vue";
+import MineTeamSwitchSheet from "./components/MineTeamSwitchSheet.vue";
 // #endif
 import { usePullRefresh } from "@/composables/usePullRefresh";
 import { APP_SCROLL_CONTROLLER, createAppScrollAnchor } from "@/components/appScroll";
@@ -14,19 +14,20 @@ import BottomTabBar from "@/components/BottomTabBar.vue";
 import { tabBarMotion } from "@/components/tabBarMotion";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import MineProfileHero from "./components/MineProfileHero.vue";
+// #ifndef MP-WEIXIN
 import MineTeamIdentityPanel from "./components/MineTeamIdentityPanel.vue";
 import MineStatsGrid from "./components/MineStatsGrid.vue";
 import MineMatchSection from "./components/MineMatchSection.vue";
-import RunningLoader from "@/components/ui/RunningLoader.vue";
 import MineWalletSection from "./components/MineWalletSection.vue";
-import MineImpersonationPanel from "./components/MineImpersonationPanel.vue";
-// #ifndef MP-WEIXIN
 import ThemeAccentPicker from "./components/ThemeAccentPicker.vue";
 // #endif
+import RunningLoader from "@/components/ui/RunningLoader.vue";
+import MineImpersonationPanel from "./components/MineImpersonationPanel.vue";
 import { useMinePage } from "./useMinePage";
 
 const { themePageStyle } = useAccentTheme();
 const toolsExpanded = ref(false);
+const teamSwitchSheetVisible = ref(false);
 
 const {
   currentTeam,
@@ -92,6 +93,47 @@ function openHelp() {
   uni.navigateTo({ url: "/pages/user/help/index" });
 }
 
+function handleMineTeamPrimary() {
+  if (!currentUser.value) {
+    void handleLogin();
+    return;
+  }
+  if (teamProfiles.value.length >= 2) {
+    teamSwitchSheetVisible.value = true;
+    return;
+  }
+  if (currentTeam.value) {
+    openTeamManage();
+    return;
+  }
+  uni.navigateTo({ url: "/pages/teams/join/index" });
+}
+
+function handleMineTeamManage() {
+  if (!currentUser.value) {
+    void handleLogin();
+    return;
+  }
+  if (currentTeam.value) {
+    openTeamManage();
+    return;
+  }
+  uni.navigateTo({ url: "/pages/teams/join/index" });
+}
+
+function handleSelectTeamFromSheet(teamId: number) {
+  teamSwitchSheetVisible.value = false;
+  void handleSwitchTeam(teamId);
+}
+
+function handleGuardedAction(action: () => void) {
+  if (!currentUser.value) {
+    void handleLogin();
+    return;
+  }
+  action();
+}
+
 onShow(() => {
   tabBarMotion.show("mine");
   // H5 路由切换时 onShow 可能早于 TabBar 挂载，此时无需隐藏。
@@ -140,98 +182,74 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
           @open-honor="openMyHonor"
         />
         <!-- #ifdef MP-WEIXIN -->
-        <MineAttendanceHeroCard
+        <view v-if="visibleErrorMessage" class="mine-error-banner"><text>{{ visibleErrorMessage }}</text></view>
+        <MineOneScreenPanel
+          :is-logged-in="Boolean(currentUser)"
           :team-name="currentTeam?.name"
-          :summary="attendanceSummary"
-          @open-stats="openTeamStats"
+          :team-count="teamProfiles.length"
+          :match-count="myMatches.length"
+          :attendance-summary="attendanceSummary"
+          :wallet-balance-label="walletSummary.balanceLabel"
+          :show-wallet="!shouldHideCreationEntrances"
+          :unread-count="unreadCount"
+          :settings-visible="settingsEntryVisible"
+          :impersonation-visible="impersonationPanelVisible"
+          :impersonating="impersonating"
+          @open-matches="handleGuardedAction(openUserMatches)"
+          @open-stats="(tab) => handleGuardedAction(() => openTeamStats(tab))"
+          @open-team-primary="handleMineTeamPrimary"
+          @open-team-manage="handleMineTeamManage"
+          @open-honor="handleGuardedAction(openMyHonor)"
+          @open-billing="handleGuardedAction(openBilling)"
+          @open-notifications="handleGuardedAction(openNotifications)"
+          @open-help="openHelp"
+          @open-contact-developer="openContactDeveloper"
+          @open-settings="handleGuardedAction(openSettings)"
+          @logout="handleLogout"
+          @toggle-tools="toolsExpanded = !toolsExpanded"
         />
+        <view v-if="currentUser && impersonationPanelVisible && (toolsExpanded || impersonating)" class="mine-tools ui-card-list">
+          <view class="mine-tools-content">
+            <MineImpersonationPanel v-model:keyword="impersonationKeyword" :impersonating="impersonating" :can-switch="impersonationCanSwitch" :current-name="impersonationCurrentName" :results="impersonationResults" :searching="impersonationSearching" :switching="impersonationSwitching" :restoring="impersonationRestoring" :searched="impersonationSearched" @search="handleImpersonationSearch" @switch="handleImpersonationSwitch" @restore="handleImpersonationRestore" />
+          </view>
+        </view>
         <!-- #endif -->
+        <!-- #ifndef MP-WEIXIN -->
         <view v-if="visibleErrorMessage" class="mine-error-banner"><text>{{ visibleErrorMessage }}</text></view>
         <template v-if="currentUser">
-          <!-- #ifndef MP-WEIXIN -->
           <MineStatsGrid :items="mineStats" />
-          <!-- #endif -->
           <MineTeamIdentityPanel :current-team="currentTeam" :team-profiles="teamProfiles" :is-switching-team="isSwitchingTeam" @manage-team="openTeamManage" @switch-team="handleSwitchTeam" />
           <MineMatchSection :matches="myMatches" @open-all="openUserMatches" @open-match="openMatchDetail" />
           <MineWalletSection v-if="!shouldHideCreationEntrances" :wallet-summary="walletSummary" @open-billing="openBilling" />
         </template>
           <view class="mine-services ui-card-list">
             <button class="mine-service ui-list-row" hover-class="mine-service--pressed" @tap="openHelp">
-              <!-- #ifdef MP-WEIXIN -->
-              <AppIcon name="circle-help" />
-              <!-- #endif -->
-              <!-- #ifndef MP-WEIXIN -->
               <text class="mine-help-icon">?</text>
-              <!-- #endif -->
               <text class="mine-service-label">使用帮助</text>
-              <!-- #ifdef MP-WEIXIN -->
-              <AppIcon name="chevron-right" size="var(--ui-icon-sm)" tone="muted" />
-              <!-- #endif -->
-              <!-- #ifndef MP-WEIXIN -->
               <wd-icon name="arrow-right" size="26rpx" />
-              <!-- #endif -->
             </button>
             <button v-if="currentUser" class="mine-service ui-list-row" hover-class="mine-service--pressed" @tap="openNotifications">
-              <!-- #ifdef MP-WEIXIN -->
-              <AppIcon name="bell" size="var(--ui-icon-md)" />
-              <text class="mine-service-label">消息与队长留言</text><text v-if="unreadCount > 0" class="mine-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</text>
-              <AppIcon name="chevron-right" size="var(--ui-icon-sm)" tone="muted" />
-              <!-- #endif -->
-              <!-- #ifndef MP-WEIXIN -->
               <wd-icon name="notification" size="32rpx" />
               <text class="mine-service-label">消息中心</text><text v-if="unreadCount > 0" class="mine-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</text>
               <wd-icon name="arrow-right" size="26rpx" />
-              <!-- #endif -->
             </button>
             <button v-if="currentUser" class="mine-service ui-list-row" hover-class="mine-service--pressed" @tap="openContactDeveloper">
-              <!-- #ifdef MP-WEIXIN -->
-              <AppIcon name="mail" size="var(--ui-icon-md)" />
-              <!-- #endif -->
-              <!-- #ifndef MP-WEIXIN -->
               <wd-icon name="email" size="32rpx" />
-              <!-- #endif -->
               <text class="mine-service-label">联系开发者</text>
-              <!-- #ifdef MP-WEIXIN -->
-              <AppIcon name="chevron-right" size="var(--ui-icon-sm)" tone="muted" />
-              <!-- #endif -->
-              <!-- #ifndef MP-WEIXIN -->
               <wd-icon name="arrow-right" size="26rpx" />
-              <!-- #endif -->
             </button>
             <button v-if="currentUser && settingsEntryVisible" class="mine-service ui-list-row" hover-class="mine-service--pressed" @tap="openSettings">
-              <!-- #ifdef MP-WEIXIN -->
-              <AppIcon name="settings" size="var(--ui-icon-md)" />
-              <!-- #endif -->
-              <!-- #ifndef MP-WEIXIN -->
               <wd-icon name="settings" size="32rpx" />
-              <!-- #endif -->
               <text class="mine-service-label">设置</text>
-              <!-- #ifdef MP-WEIXIN -->
-              <AppIcon name="chevron-right" size="var(--ui-icon-sm)" tone="muted" />
-              <!-- #endif -->
-              <!-- #ifndef MP-WEIXIN -->
               <wd-icon name="arrow-right" size="26rpx" />
-              <!-- #endif -->
             </button>
           </view>
-        <!-- #ifndef MP-WEIXIN -->
         <ThemeAccentPicker />
-        <!-- #endif -->
         <view v-if="currentUser && impersonationPanelVisible" class="mine-tools ui-card-list">
           <button class="mine-service ui-list-row" @tap="toolsExpanded = !toolsExpanded" :aria-expanded="toolsExpanded || impersonating">
-            <!-- #ifdef MP-WEIXIN -->
-            <AppIcon name="wrench" size="var(--ui-icon-md)" />
-            <!-- #endif -->
-            <!-- #ifndef MP-WEIXIN -->
             <wd-icon name="tool" size="30rpx" />
-            <!-- #endif -->
             <text class="mine-service-label">身份切换</text><text v-if="impersonating" class="mine-tool-state">正在使用测试身份</text>
-            <!-- #ifdef MP-WEIXIN -->
-            <AppIcon :name="toolsExpanded || impersonating ? 'chevron-up' : 'chevron-down'" size="var(--ui-icon-sm)" tone="muted" />
-            <!-- #endif -->
-            <!-- #ifndef MP-WEIXIN -->
             <wd-icon :name="toolsExpanded || impersonating ? 'arrow-up' : 'arrow-down'" size="24rpx" />
-            <!-- #endif -->
           </button>
           <view v-if="toolsExpanded || impersonating" class="mine-tools-content">
             <MineImpersonationPanel v-model:keyword="impersonationKeyword" :impersonating="impersonating" :can-switch="impersonationCanSwitch" :current-name="impersonationCurrentName" :results="impersonationResults" :searching="impersonationSearching" :switching="impersonationSwitching" :restoring="impersonationRestoring" :searched="impersonationSearched" @search="handleImpersonationSearch" @switch="handleImpersonationSwitch" @restore="handleImpersonationRestore" />
@@ -241,12 +259,23 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
           <button class="mine-account-action" @tap="handleClearLocalData">清空本机数据</button>
           <button v-if="currentUser" class="mine-account-action" @tap="handleLogout">退出登录</button>
         </view>
+        <!-- #endif -->
       </template>
       <view class="mine-bottom-spacer" />
       </view>
     </AppPullScrollView>
       <ConfirmDialog :visible="confirmDialogVisible" :title="confirmDialogState.title" :message="confirmDialogState.message" :highlight="confirmDialogState.highlight" :primary-text="confirmDialogState.primaryText" :secondary-text="confirmDialogState.secondaryText" :primary-tone="confirmDialogState.primaryTone" @primary="handleConfirmPrimary" @secondary="handleConfirmSecondary" @close="handleConfirmClose" />
       <BottomTabBar current="mine" />
+      <!-- #ifdef MP-WEIXIN -->
+      <MineTeamSwitchSheet
+        :visible="teamSwitchSheetVisible"
+        :teams="teamProfiles"
+        :current-team-id="currentTeam?.id"
+        :is-switching="isSwitchingTeam"
+        @close="teamSwitchSheetVisible = false"
+        @select="handleSelectTeamFromSheet"
+      />
+      <!-- #endif -->
   </view>
 </template>
 <style scoped>
@@ -275,12 +304,12 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
 
 /* #ifdef MP-WEIXIN */
 .mine-page {
-  background: linear-gradient(180deg, #9fb0ff 0%, #c6d0ff 230rpx, #eef1fb 440rpx, #f5f7fb 600rpx, #f5f7fb 100%);
+  background: linear-gradient(180deg, #b5caff 0%, #d4e0ff 240rpx, #eef2fc 420rpx, #f4f6fb 540rpx, #f4f6fb 100%);
 }
 .mine-page-content {
   min-height: 100vh;
-  padding: 0 32rpx;
-  background: linear-gradient(180deg, #9fb0ff 0%, #c6d0ff 230rpx, #eef1fb 440rpx, #f5f7fb 600rpx, #f5f7fb 100%);
+  padding: 0 28rpx;
+  background: linear-gradient(180deg, #b5caff 0%, #d4e0ff 240rpx, #eef2fc 420rpx, #f4f6fb 540rpx, #f4f6fb 100%);
 }
 .mine-services,.mine-tools {
   margin-top: 24rpx;
@@ -312,6 +341,6 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.mine-bottom-spacer { height: calc(196rpx + env(safe-area-inset-bottom)); }
+.mine-bottom-spacer { height: calc(156rpx + env(safe-area-inset-bottom)); }
 /* #endif */
 </style>

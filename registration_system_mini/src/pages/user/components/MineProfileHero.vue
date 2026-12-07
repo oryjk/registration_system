@@ -52,46 +52,55 @@ const emit = defineEmits<{
   <view class="mine-profile-hero ui-card-panel">
     <!-- #ifdef MP-WEIXIN -->
     <view class="profile-row">
-      <view :class="['profile-avatar', currentUser ? 'profile-avatar--signed' : '']">
-        <image
-          v-if="currentUser?.avatar_url && !avatarLoadFailed"
-          :src="minioImageSrc(currentUser.avatar_url)"
-          mode="aspectFill"
-          @error="minioImageSrc(currentUser.avatar_url) && (avatarLoadFailed = true)"
-        />
-        <text v-else-if="currentUser" class="profile-avatar-initial">{{ userInitial }}</text>
-        <AppIcon v-else name="user-round" size="44rpx" />
-      </view>
-      <view class="profile-copy">
-        <view class="profile-name-row">
-          <text class="profile-name">{{ currentUser ? displayName : '欢迎来到约球开踢' }}</text>
-          <view
-            v-if="currentUser && tierBadge"
-            class="profile-tier-pill"
-            :style="{
-              color: `var(--ui-avatar-tier-${tierBadge.tone})`,
-              backgroundColor: `var(--ui-avatar-tier-${tierBadge.tone}-bg)`,
-            }"
-            @tap="emit('openHonor')"
-          >
-            <ActivityTrophyIcon size="22rpx" />
-            <text class="profile-tier-pill__text">{{ tierBadge.label }}</text>
-          </view>
+      <view v-if="currentUser" class="profile-user-left">
+        <view class="profile-avatar profile-avatar--signed">
+          <image
+            v-if="currentUser.avatar_url && !avatarLoadFailed"
+            :src="minioImageSrc(currentUser.avatar_url)"
+            mode="aspectFill"
+            @error="minioImageSrc(currentUser.avatar_url) && (avatarLoadFailed = true)"
+          />
+          <text v-else class="profile-avatar-initial">{{ userInitial }}</text>
         </view>
-        <text class="profile-meta">{{ mpProfileSubtitle }}</text>
+        <view class="profile-copy">
+          <view class="profile-name-row">
+            <text class="profile-name">{{ displayName }}</text>
+            <view
+              v-if="tierBadge"
+              class="profile-tier-pill"
+              @tap="emit('openHonor')"
+            >
+              <ActivityTrophyIcon size="20rpx" />
+              <text class="profile-tier-pill__text">{{ tierBadge.label }}</text>
+            </view>
+          </view>
+          <text class="profile-meta">{{ mpProfileSubtitle }}</text>
+        </view>
+      </view>
+      <view v-else class="profile-guest-copy">
+        <text class="profile-guest-title">终于等到你</text>
+        <text class="profile-guest-sub">约球开踢，一呼百应</text>
       </view>
       <button
         v-if="currentUser"
-        class="profile-edit"
-        hover-class="profile-edit--pressed"
+        class="profile-pill-btn"
+        hover-class="profile-pill-btn--pressed"
         :hover-stay-time="100"
         @tap="emit('editProfile')"
         aria-label="编辑资料"
       >
-        <text>编辑</text>
-        <text class="profile-edit-chevron">›</text>
+        <text>编辑资料</text>
       </button>
-      <AppButton v-else size="sm" @click="emit('login')">登录</AppButton>
+      <button
+        v-else
+        class="profile-pill-btn"
+        hover-class="profile-pill-btn--pressed"
+        :hover-stay-time="100"
+        @tap="emit('login')"
+        aria-label="登录或注册"
+      >
+        <text>登录 | 注册</text>
+      </button>
     </view>
     <button
       v-if="currentUser && showProfileCompletionHint"
@@ -100,7 +109,7 @@ const emit = defineEmits<{
       :hover-stay-time="100"
       @tap="emit('completeProfile')"
     >
-      <text>完善头像和昵称</text>
+      <text>完善头像和昵称，让队友更快认出你</text>
       <AppIcon name="chevron-right" size="var(--ui-icon-sm)" tone="muted" />
     </button>
     <!-- #endif -->
@@ -145,34 +154,68 @@ const emit = defineEmits<{
 
 /* #ifdef MP-WEIXIN */
 .mine-profile-hero {
-  padding: 32rpx;
-  border: 2rpx solid rgba(255, 255, 255, 0.85);
-  border-radius: 40rpx;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 16rpx 44rpx rgba(42, 52, 120, 0.08);
+  padding: 12rpx 4rpx 28rpx;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .profile-row {
-  gap: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.profile-user-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 22rpx;
+}
+
+.profile-guest-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.profile-guest-title {
+  color: #1f2b48;
+  font-size: 42rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.profile-guest-sub {
+  color: #4f5f82;
+  font-size: 26rpx;
+  font-weight: 500;
+  line-height: 1.35;
 }
 
 .profile-avatar {
-  width: 116rpx;
-  height: 116rpx;
+  width: 100rpx;
+  height: 100rpx;
   border-radius: 50%;
-  border: 4rpx solid #e0e7ff;
+  border: 4rpx solid rgba(255, 255, 255, 0.92);
   background: #eef2ff;
+  box-shadow: 0 8rpx 22rpx rgba(67, 86, 178, 0.16);
 }
 
 .profile-avatar--signed {
-  border: 6rpx solid #f5b942;
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border: 4rpx solid rgba(255, 255, 255, 0.95);
+  background: linear-gradient(135deg, #5268f7 0%, #3b4fe0 100%);
 }
 
 .profile-avatar-initial {
   color: #ffffff;
-  font-size: 42rpx;
-  font-weight: 600;
+  font-size: 38rpx;
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -185,20 +228,22 @@ const emit = defineEmits<{
 
 .profile-name {
   font-size: 36rpx;
-  font-weight: 600;
-  color: #111827;
-  line-height: 1.25;
+  font-weight: 700;
+  color: #1b2540;
+  line-height: 1.2;
 }
 
 .profile-tier-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6rpx;
-  padding: 4rpx 14rpx;
+  gap: 4rpx;
+  padding: 2rpx 12rpx;
   border-radius: 999rpx;
-  font-size: 22rpx;
+  background: rgba(255, 255, 255, 0.72);
+  color: #4b62e8;
+  font-size: 20rpx;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.35;
   flex-shrink: 0;
 }
 
@@ -208,51 +253,59 @@ const emit = defineEmits<{
 
 .profile-meta {
   margin-top: 8rpx;
-  color: #64748b;
+  color: #4f5f82;
   font-size: 24rpx;
-  line-height: 1.45;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-.profile-edit {
+.profile-pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4rpx;
-  min-height: 64rpx;
-  padding: 0 8rpx 0 16rpx;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 68rpx;
+  padding: 0 30rpx;
+  margin: 0;
   border: 0;
   border-radius: 999rpx;
-  background: transparent;
-  color: #4657e6;
+  background: rgba(255, 255, 255, 0.96);
+  color: #4b64f0;
   font-size: 26rpx;
   font-weight: 600;
-}
-
-.profile-edit--pressed {
-  opacity: 0.7;
-}
-
-.profile-edit-chevron {
-  font-size: 30rpx;
   line-height: 1;
+  box-shadow: 0 8rpx 22rpx rgba(67, 86, 178, 0.12);
+}
+
+.profile-pill-btn::after {
+  border: 0;
+}
+
+.profile-pill-btn--pressed {
+  opacity: 0.84;
 }
 
 .profile-complete {
   display: flex;
   align-items: center;
-  min-height: 76rpx;
+  justify-content: space-between;
+  min-height: 68rpx;
   gap: 12rpx;
-  margin-top: 24rpx;
-  padding: 12rpx 20rpx;
-  border: 2rpx solid #e0e7ff;
+  margin-top: 20rpx;
+  padding: 10rpx 22rpx;
+  border: 0;
   border-radius: 22rpx;
-  background: #f5f7ff;
+  background: rgba(255, 255, 255, 0.78);
   color: #3b4be0;
-  font-size: 24rpx;
+  font-size: 23rpx;
   font-weight: 600;
 }
 
 .profile-complete--pressed {
-  background: #eef0ff;
+  background: rgba(255, 255, 255, 0.94);
 }
 /* #endif */
 </style>
