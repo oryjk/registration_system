@@ -132,14 +132,6 @@ function emptyCopy(): string {
       >
         <text class="feed-empty__action-text">查看近期全部比赛 ›</text>
       </view>
-      <view
-        v-else-if="activeTab === 'upcoming'"
-        class="feed-empty__action"
-        hover-class="feed-more-link--pressed"
-        @tap="emit('more', 'upcoming')"
-      >
-        <text class="feed-empty__action-text">去约球大厅逛逛 ›</text>
-      </view>
     </view>
   </view>
 </template>
