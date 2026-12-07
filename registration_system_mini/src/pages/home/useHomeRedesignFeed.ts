@@ -112,10 +112,8 @@ export function useHomeRedesignFeed(options: UseHomeRedesignFeedOptions) {
     options.endedMatches.value.map((card) => fromHomeCardToRedesignItem(card)),
   );
 
-  const visibleListItems = computed<HomeRedesignMatchItem[]>(() => {
+  const upcomingTabItems = computed<HomeRedesignMatchItem[]>(() => {
     if (options.isGuestMode.value) return [];
-    if (selectedTab.value === "ongoing") return ongoingItems.value;
-    if (selectedTab.value === "ended") return endedItems.value;
     return mergeUpcomingFeedItems({
       myUpcoming: myUpcomingItems.value,
       publicUpcoming: publicUpcomingItems.value,
@@ -123,6 +121,19 @@ export function useHomeRedesignFeed(options: UseHomeRedesignFeedOptions) {
       selectedDateKey: selectedDateKey.value,
     });
   });
+
+  const tabItems = computed<Record<HomeRedesignTabKey, HomeRedesignMatchItem[]>>(() => {
+    if (options.isGuestMode.value) {
+      return { upcoming: [], ongoing: [], ended: [] };
+    }
+    return {
+      upcoming: upcomingTabItems.value,
+      ongoing: ongoingItems.value,
+      ended: endedItems.value,
+    };
+  });
+
+  const visibleListItems = computed<HomeRedesignMatchItem[]>(() => tabItems.value[selectedTab.value]);
 
   function selectDate(dateKey: string) {
     selectedDateKey.value = dateKey;
@@ -143,6 +154,7 @@ export function useHomeRedesignFeed(options: UseHomeRedesignFeedOptions) {
     heroItems,
     dateRailDays,
     visibleListItems,
+    tabItems,
     ongoingCount: computed(() => ongoingItems.value.length),
     endedCount: computed(() => endedItems.value.length),
     loadPublicFeed,

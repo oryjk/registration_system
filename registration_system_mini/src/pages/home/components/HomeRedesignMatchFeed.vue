@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import MatchFeedCard, { type MatchFeedBadge } from "@/components/MatchFeedCard.vue";
 import type { HomeMatchCardViewModel } from "@/types/viewModels";
 import type { HomeRedesignMatchItem, HomeRedesignTabKey } from "../homeRedesignState";
 
 const props = defineProps<{
   activeTab: HomeRedesignTabKey;
-  items: HomeRedesignMatchItem[];
+  tabItems: Record<HomeRedesignTabKey, HomeRedesignMatchItem[]>;
   selectedDateKey: string;
   isGuestMode: boolean;
   navigatingMatchId?: string;
@@ -33,6 +34,100 @@ const GREEN_TAB_WAVE_DATA_URI =
       'stroke="#16b954" stroke-width="8.2" stroke-linecap="butt" stroke-linejoin="round"/></svg>',
   );
 
+const MIN_SWIPER_HEIGHT_PX = 210;
+const instance = getCurrentInstance();
+const swiperHeightPx = ref<number>(MIN_SWIPER_HEIGHT_PX);
+let measureTimer: ReturnType<typeof setTimeout> | null = null;
+let measureVersion = 0;
+
+const activeIndex = computed(() => {
+  const idx = TABS.findIndex((tab) => tab.key === props.activeTab);
+  return idx >= 0 ? idx : 0;
+});
+
+const waveTrackStyle = computed(() => ({
+  transform: `translateX(${activeIndex.value * 100}%)`,
+}));
+
+const swiperStyle = computed(() => ({
+  height: `${Math.max(swiperHeightPx.value, MIN_SWIPER_HEIGHT_PX)}px`,
+}));
+
+const contentSignature = computed(() =>
+  [
+    props.activeTab,
+    props.selectedDateKey,
+    props.isGuestMode ? "1" : "0",
+    ...TABS.map((t) => `${t.key}:${(props.tabItems[t.key] ?? []).map((item) => item.id).join(",")}`),
+  ].join("|"),
+);
+
+function paneId(tab: HomeRedesignTabKey): string {
+  return `home-feed-pane-${tab}`;
+}
+
+function itemsForTab(tab: HomeRedesignTabKey): HomeRedesignMatchItem[] {
+  return props.tabItems[tab] ?? [];
+}
+
+function runHeightMeasurement(targetTab: HomeRedesignTabKey, version: number) {
+  const proxy = instance?.proxy;
+  if (!proxy || typeof uni.createSelectorQuery !== "function") return;
+  const query = uni.createSelectorQuery().in(proxy);
+  query
+    .select(`#${paneId(targetTab)}`)
+    .boundingClientRect((rect) => {
+      if (version !== measureVersion) return;
+      const box = Array.isArray(rect) ? rect[0] : rect;
+      if (box && typeof box.height === "number" && box.height > 0) {
+        swiperHeightPx.value = Math.max(Math.ceil(box.height), MIN_SWIPER_HEIGHT_PX);
+      }
+    })
+    .exec();
+}
+
+function scheduleMeasureActivePane() {
+  const targetTab = props.activeTab;
+  const version = ++measureVersion;
+  if (measureTimer) {
+    clearTimeout(measureTimer);
+    measureTimer = null;
+  }
+  void nextTick(() => {
+    runHeightMeasurement(targetTab, version);
+    // 二次兜底测量：等待图片/字体撑开首帧后再校准一次高度，防止底部裁切。
+    measureTimer = setTimeout(() => {
+      measureTimer = null;
+      runHeightMeasurement(targetTab, version);
+    }, 80);
+  });
+}
+
+function handleSwiperChange(event: { detail?: { current?: number } }) {
+  const nextIndex = event?.detail?.current;
+  if (typeof nextIndex !== "number") return;
+  const nextTab = TABS[nextIndex];
+  if (nextTab && nextTab.key !== props.activeTab) {
+    emit("selectTab", nextTab.key);
+  }
+}
+
+watch(contentSignature, () => {
+  scheduleMeasureActivePane();
+});
+
+onMounted(() => {
+  scheduleMeasureActivePane();
+});
+
+onBeforeUnmount(() => {
+  measureVersion++;
+  if (measureTimer) {
+    clearTimeout(measureTimer);
+    measureTimer = null;
+  }
+});
+
 function buildBadges(item: HomeRedesignMatchItem): MatchFeedBadge[] {
   const badges: MatchFeedBadge[] = [
     { label: item.kindLabel, tone: item.kindTone === "green" ? "green" : "primary" },
@@ -48,21 +143,27 @@ function handleCardTap(item: HomeRedesignMatchItem) {
   emit("matchTap", item.sourceCard);
 }
 
-function emptyCopy(): string {
-  if (props.isGuestMode && props.activeTab !== "upcoming") {
+function emptyCopy(tab: HomeRedesignTabKey): string {
+  if (props.isGuestMode && tab !== "upcoming") {
     return "登录后查看进行中与历史战报";
   }
-  if (props.activeTab === "upcoming") {
+  if (tab === "upcoming") {
     return props.selectedDateKey === "all" ? "暂无约球活动" : "该日期暂无约球活动";
   }
-  if (props.activeTab === "ongoing") return "当前暂无进行中的比赛";
+  if (tab === "ongoing") return "当前暂无进行中的比赛";
   return "暂无历史战报";
+}
+
+function moreCopy(tab: HomeRedesignTabKey): string {
+  if (tab === "upcoming") return "进入约球大厅查看更多 ›";
+  if (tab === "ongoing") return "查看全部进行中比赛 ›";
+  return "查看全部历史战报 ›";
 }
 </script>
 
 <template>
   <view class="feed-section">
-    <!-- 分类 Tab：全宽均匀分布 + 鲜活绿茵下划线 -->
+    <!-- 分类 Tab：3 等分均布 + 文字平滑缩放 + 共享绿茵波浪滑飞 -->
     <view class="home-tabs" role="tablist">
       <view
         v-for="tab in TABS"
@@ -74,64 +175,70 @@ function emptyCopy(): string {
         @tap="emit('selectTab', tab.key)"
       >
         <text class="home-tab__label">{{ tab.label }}</text>
-        <image
-          v-if="activeTab === tab.key"
-          class="home-tab__wave"
-          :src="GREEN_TAB_WAVE_DATA_URI"
-          mode="aspectFit"
-          aria-hidden="true"
-        />
+      </view>
+      <view class="home-tabs__wave-track" :style="waveTrackStyle" aria-hidden="true">
+        <image class="home-tab__wave" :src="GREEN_TAB_WAVE_DATA_URI" mode="aspectFit" />
       </view>
     </view>
 
-    <!-- 赛事卡片列表（复用共享 MatchFeedCard） -->
-    <view v-if="items.length" class="match-list">
-      <MatchFeedCard
-        v-for="item in items"
-        :key="item.id"
-        :id="item.id"
-        :title="item.title"
-        :venue="item.venue"
-        :month-day="item.monthDay"
-        :time-label="item.timeLabel"
-        :cover-url="item.coverUrl"
-        :fallback-cover-url="item.fallbackCoverUrl"
-        :badges="buildBadges(item)"
-        :avatars="item.avatars"
-        :progress-text="item.progressText"
-        :progress-pct="item.progressPct"
-        :show-progress-bar="item.showProgressBar"
-        :is-ready="item.isReady"
-        :cta-label="item.ctaLabel"
-        :cta-variant="item.ctaVariant"
-        :navigating="navigatingMatchId === item.id"
-        @tap-card="handleCardTap(item)"
-      />
+    <!-- 支持左右滑动切换三种 Tab 状态，切换时列表左右平滑飞出/滑入 -->
+    <swiper
+      class="feed-swiper"
+      :current="activeIndex"
+      :duration="260"
+      :style="swiperStyle"
+      @change="handleSwiperChange"
+    >
+      <swiper-item v-for="tab in TABS" :key="tab.key" class="feed-swiper__item">
+        <view :id="paneId(tab.key)" class="feed-pane">
+          <view v-if="itemsForTab(tab.key).length" class="match-list">
+            <MatchFeedCard
+              v-for="item in itemsForTab(tab.key)"
+              :key="`${tab.key}-${item.id}`"
+              :id="item.id"
+              :title="item.title"
+              :venue="item.venue"
+              :month-day="item.monthDay"
+              :time-label="item.timeLabel"
+              :cover-url="item.coverUrl"
+              :fallback-cover-url="item.fallbackCoverUrl"
+              :badges="buildBadges(item)"
+              :avatars="item.avatars"
+              :progress-text="item.progressText"
+              :progress-pct="item.progressPct"
+              :show-progress-bar="item.showProgressBar"
+              :is-ready="item.isReady"
+              :cta-label="item.ctaLabel"
+              :cta-variant="item.ctaVariant"
+              :navigating="navigatingMatchId === item.id"
+              @tap-card="handleCardTap(item)"
+            />
 
-      <view
-        class="feed-more-link"
-        hover-class="feed-more-link--pressed"
-        :hover-stay-time="100"
-        @tap="emit('more', activeTab)"
-      >
-        <text class="feed-more-link__text">
-          {{ activeTab === "upcoming" ? "进入约球大厅查看更多 ›" : activeTab === "ongoing" ? "查看全部进行中比赛 ›" : "查看全部历史战报 ›" }}
-        </text>
-      </view>
-    </view>
+            <view
+              class="feed-more-link"
+              hover-class="feed-more-link--pressed"
+              :hover-stay-time="100"
+              @tap="emit('more', tab.key)"
+            >
+              <text class="feed-more-link__text">{{ moreCopy(tab.key) }}</text>
+            </view>
+          </view>
 
-    <!-- 空态 -->
-    <view v-else class="feed-empty">
-      <text class="feed-empty__text">{{ emptyCopy() }}</text>
-      <view
-        v-if="activeTab === 'upcoming' && selectedDateKey !== 'all' && !isGuestMode"
-        class="feed-empty__action"
-        hover-class="feed-more-link--pressed"
-        @tap="emit('resetDate')"
-      >
-        <text class="feed-empty__action-text">查看近期全部比赛 ›</text>
-      </view>
-    </view>
+          <!-- 空态 -->
+          <view v-else class="feed-empty">
+            <text class="feed-empty__text">{{ emptyCopy(tab.key) }}</text>
+            <view
+              v-if="tab.key === 'upcoming' && selectedDateKey !== 'all' && !isGuestMode"
+              class="feed-empty__action"
+              hover-class="feed-more-link--pressed"
+              @tap="emit('resetDate')"
+            >
+              <text class="feed-empty__action-text">查看近期全部比赛 ›</text>
+            </view>
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
   </view>
 </template>
 
@@ -142,10 +249,11 @@ function emptyCopy(): string {
 }
 
 .home-tabs {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 26rpx 10rpx 12rpx;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: flex-end;
+  padding: 26rpx 0 28rpx;
 }
 
 .home-tab {
@@ -153,41 +261,64 @@ function emptyCopy(): string {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0 6rpx 28rpx;
+  justify-content: center;
+  padding: 4rpx 6rpx;
 }
 
 .home-tab__label {
+  display: inline-block;
   color: #5b6478;
   font-size: 30rpx;
   font-weight: 500;
   line-height: 1.25;
+  transform: scale(1);
+  transform-origin: center bottom;
+  transition:
+    transform 240ms cubic-bezier(0.34, 1.45, 0.64, 1),
+    color 220ms ease;
 }
 
 .home-tab--active .home-tab__label {
   color: #111827;
-  font-size: 34rpx;
   font-weight: 700;
+  transform: scale(1.15);
+}
+
+.home-tabs__wave-track {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 33.3333%;
+  height: 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: transform 260ms cubic-bezier(0.34, 1.28, 0.64, 1);
+  will-change: transform;
 }
 
 .home-tab__wave {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
   width: 116rpx;
   height: 26rpx;
   pointer-events: none;
 }
 
-.home-tab__wave-fallback {
-  position: absolute;
-  left: 50%;
-  bottom: 6rpx;
-  transform: translateX(-50%);
-  width: 68rpx;
-  height: 8rpx;
-  border-radius: 999rpx;
-  background: #16b954;
+.feed-swiper {
+  width: calc(100% + 20rpx);
+  margin: 0 -10rpx;
+  transition: height 220ms cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+.feed-swiper__item {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.feed-pane {
+  width: 100%;
+  padding: 0 10rpx;
+  box-sizing: border-box;
 }
 
 .match-list {

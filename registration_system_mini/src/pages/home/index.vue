@@ -630,7 +630,7 @@ onShareTimeline(() => {
 
             <HomeRedesignMatchFeed
               :active-tab="redesignFeed.selectedTab.value"
-              :items="redesignFeed.visibleListItems.value"
+              :tab-items="redesignFeed.tabItems.value"
               :selected-date-key="redesignFeed.selectedDateKey.value"
               :is-guest-mode="isGuestMode"
               :navigating-match-id="navigatingMatchId"
