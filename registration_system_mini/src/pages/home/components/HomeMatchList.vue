@@ -21,7 +21,7 @@ function handleMatchTap(match: HomeMatchCardViewModel) {
 <template>
   <!-- #ifdef MP-WEIXIN -->
   <view class="match-list" :class="{ 'match-list--grouped': grouped }">
-    <view v-for="(match, index) in matches" :key="match.id" class="match-list__item" :class="{ 'match-list__item--divided': grouped && index < matches.length - 1, 'match-list__item--with-cover': match.phase === 'ended' }">
+    <view v-for="(match, index) in matches" :key="match.id" class="match-list__item" :class="{ 'match-list__item--divided': grouped && index < matches.length - 1, 'match-list__item--with-cover': grouped || match.phase === 'ended' }">
       <HomeMatchCard
         :match="match"
         :is-navigating="navigatingMatchId === match.id"

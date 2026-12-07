@@ -162,8 +162,8 @@ usePageRefresh(loadPageData);
             <HomeMatchList
               v-if="futureMatches.length"
               :matches="futureMatches"
-              :grouped="false"
-              :hide-stage-label="false"
+              :grouped="true"
+              :hide-stage-label="true"
               :navigating-match-id="navigatingMatchId"
               @match-tap="handleMatchTap"
             />

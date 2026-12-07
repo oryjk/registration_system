@@ -46,7 +46,7 @@ const compactDateLine = computed(() => {
 
 const hasCover = computed(() => {
   // #ifdef MP-WEIXIN
-  return props.match.phase === "ended";
+  return Boolean(props.grouped || props.match.phase === "ended");
   // #endif
   // #ifndef MP-WEIXIN
   return false;
@@ -112,7 +112,7 @@ function handleTap() {
                 <text v-else class="home-view-card__avatar-initial">{{ avatar.displayText }}</text>
               </view>
             </view>
-            <text class="home-view-card__roster-count">{{ match.participantAvatars.length }}人出战</text>
+            <text class="home-view-card__roster-count">{{ match.participantAvatars.length }}人{{ match.phase === "ended" ? "出战" : "报名" }}</text>
           </view>
         </view>
       </template>
