@@ -33,7 +33,21 @@ function updateInput(event: Event) {
 <wd-icon name="close" size="26rpx" />
 <!-- #endif --></button>
     </view>
-    <view class="hall-search-submit"><AppButton variant="lime" :loading="loading" @click="emit('search')">搜索</AppButton></view>
+    <view class="hall-search-submit">
+      <!-- #ifdef MP-WEIXIN -->
+      <button
+        class="hall-search-btn"
+        hover-class="hall-search-btn--pressed"
+        :disabled="loading"
+        @tap="emit('search')"
+      >
+        {{ loading ? "搜索中" : "搜索" }}
+      </button>
+      <!-- #endif -->
+      <!-- #ifndef MP-WEIXIN -->
+      <AppButton variant="lime" :loading="loading" @click="emit('search')">搜索</AppButton>
+      <!-- #endif -->
+    </view>
   </view>
 </template>
 
@@ -52,5 +66,26 @@ function updateInput(event: Event) {
 .hall-search-field { border: 2rpx solid rgba(120, 134, 210, 0.16); border-radius: 999rpx; background: rgba(255, 255, 255, 0.94); box-shadow: 0 6rpx 20rpx rgba(30, 41, 82, 0.05); height: 78rpx; padding: 0 22rpx; gap: 12rpx; }
 .hall-search-clear { width: 56rpx; height: 56rpx; }
 .hall-search-input { font-size: 26rpx; color: #1b2234; }
+.hall-search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 78rpx;
+  min-width: 124rpx;
+  margin: 0;
+  padding: 0 32rpx;
+  border: 0;
+  border-radius: 999rpx;
+  background: #16b954;
+  color: #ffffff;
+  font-size: 26rpx;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 6rpx 16rpx rgba(22, 185, 84, 0.24);
+  box-sizing: border-box;
+}
+.hall-search-btn::after { border: 0; }
+.hall-search-btn--pressed { opacity: 0.86; }
+.hall-search-btn[disabled] { opacity: 0.6; }
 /* #endif */
 </style>

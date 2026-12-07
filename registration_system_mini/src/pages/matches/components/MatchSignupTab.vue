@@ -38,10 +38,25 @@ const emit = defineEmits<{
 }>();
 
 const inlineTab = ref<RosterTabKey>("joined");
+const inlineSlideDir = ref<"next" | "back">("next");
 const failedImages = ref<Record<string, boolean>>({});
+
+const ROSTER_TAB_ORDER: readonly RosterTabKey[] = ["joined", "leave", "pending"];
+
+const inlineTabIndex = computed(() => {
+  const idx = ROSTER_TAB_ORDER.indexOf(inlineTab.value);
+  return idx >= 0 ? idx : 0;
+});
+
+const rosterPillIndicatorStyle = computed(() => ({
+  transform: `translateX(${inlineTabIndex.value * 100}%)`,
+}));
 
 function selectInlineTab(tab: RosterTabKey) {
   if (inlineTab.value === tab) return;
+  const prevIdx = ROSTER_TAB_ORDER.indexOf(inlineTab.value);
+  const nextIdx = ROSTER_TAB_ORDER.indexOf(tab);
+  inlineSlideDir.value = nextIdx >= prevIdx ? "next" : "back";
   inlineTab.value = tab;
   emit("layoutChange");
 }
@@ -240,74 +255,93 @@ function openSimpleBlockRoster(block: ProgressCardItem) {
         <template v-if="block.showInlineRoster">
           <view class="roster-pills">
             <view
+              :class="['roster-pills__indicator', `roster-pills__indicator--${inlineTab}`]"
+              :style="rosterPillIndicatorStyle"
+              aria-hidden="true"
+            />
+            <view
               :class="['roster-pill', 'roster-pill--joined', inlineTab === 'joined' ? 'roster-pill--active' : '']"
               hover-class="roster-pill--pressed"
               @tap="selectInlineTab('joined')"
             >
-              <text class="roster-pill__label">已报名</text>
-              <text class="roster-pill__num">{{ teamMemberGroups.joined.length }}</text>
+              <view class="roster-pill__inner">
+                <text class="roster-pill__label">已报名</text>
+                <text class="roster-pill__num">{{ teamMemberGroups.joined.length }}</text>
+              </view>
             </view>
             <view
               :class="['roster-pill', 'roster-pill--leave', inlineTab === 'leave' ? 'roster-pill--active' : '']"
               hover-class="roster-pill--pressed"
               @tap="selectInlineTab('leave')"
             >
-              <text class="roster-pill__label">请假</text>
-              <text class="roster-pill__num">{{ teamMemberGroups.leave.length }}</text>
+              <view class="roster-pill__inner">
+                <text class="roster-pill__label">请假</text>
+                <text class="roster-pill__num">{{ teamMemberGroups.leave.length }}</text>
+              </view>
             </view>
             <view
               :class="['roster-pill', 'roster-pill--pending', inlineTab === 'pending' ? 'roster-pill--active' : '']"
               hover-class="roster-pill--pressed"
               @tap="selectInlineTab('pending')"
             >
-              <text class="roster-pill__label">未报名</text>
-              <text class="roster-pill__num">{{ teamMemberGroups.pending.length }}</text>
+              <view class="roster-pill__inner">
+                <text class="roster-pill__label">未报名</text>
+                <text class="roster-pill__num">{{ teamMemberGroups.pending.length }}</text>
+              </view>
             </view>
           </view>
 
-          <view v-if="inlineSlice.visible.length" class="inline-roster-grid">
-            <view
-              v-for="item in inlineSlice.visible"
-              :key="`${inlineTab}-${item.id}`"
-              class="inline-roster-cell"
-              hover-class="inline-roster-cell--pressed"
-              @tap="emit('avatarSelect', item)"
-            >
-              <view class="inline-avatar-wrap">
-                <view v-if="item.isPaidMember" class="inline-avatar-crown">
-                  <MembershipCrown width="40rpx" height="22rpx" />
+          <view
+            :key="inlineTab"
+            :class="[
+              'inline-roster-stage',
+              inlineSlideDir === 'back' ? 'inline-roster-stage--back' : 'inline-roster-stage--next',
+            ]"
+          >
+            <view v-if="inlineSlice.visible.length" class="inline-roster-grid">
+              <view
+                v-for="item in inlineSlice.visible"
+                :key="`${inlineTab}-${item.id}`"
+                class="inline-roster-cell"
+                hover-class="inline-roster-cell--pressed"
+                @tap="emit('avatarSelect', item)"
+              >
+                <view class="inline-avatar-wrap">
+                  <view v-if="item.isPaidMember" class="inline-avatar-crown">
+                    <MembershipCrown width="40rpx" height="22rpx" />
+                  </view>
+                  <view
+                    :class="['inline-avatar-circle', item.isPaidMember ? 'inline-avatar-circle--vip' : '']"
+                    :style="{ backgroundColor: item.tone || '#2563eb' }"
+                  >
+                    <image
+                      v-if="item.avatarUrl && !failedImages[imageKey(item)]"
+                      class="inline-avatar-img"
+                      :src="minioImageSrc(item.avatarUrl)"
+                      mode="aspectFill"
+                      @error="minioImageSrc(item.avatarUrl) && (failedImages[imageKey(item)] = true)"
+                    />
+                    <text v-else class="inline-avatar-initial">{{ Array.from(item.name.trim())[0] || "?" }}</text>
+                  </view>
                 </view>
-                <view
-                  :class="['inline-avatar-circle', item.isPaidMember ? 'inline-avatar-circle--vip' : '']"
-                  :style="{ backgroundColor: item.tone || '#2563eb' }"
-                >
-                  <image
-                    v-if="item.avatarUrl && !failedImages[imageKey(item)]"
-                    class="inline-avatar-img"
-                    :src="minioImageSrc(item.avatarUrl)"
-                    mode="aspectFill"
-                    @error="minioImageSrc(item.avatarUrl) && (failedImages[imageKey(item)] = true)"
-                  />
-                  <text v-else class="inline-avatar-initial">{{ Array.from(item.name.trim())[0] || "?" }}</text>
-                </view>
+                <text class="inline-roster-cell__name">{{ item.name }}</text>
               </view>
-              <text class="inline-roster-cell__name">{{ item.name }}</text>
-            </view>
 
-            <view
-              v-if="inlineSlice.overflowCount > 0"
-              class="inline-roster-cell"
-              hover-class="inline-roster-cell--pressed"
-              @tap="openTeamRosterSheet(inlineTab)"
-            >
-              <view class="inline-roster-more">
-                <text>+{{ inlineSlice.overflowCount }}</text>
+              <view
+                v-if="inlineSlice.overflowCount > 0"
+                class="inline-roster-cell"
+                hover-class="inline-roster-cell--pressed"
+                @tap="openTeamRosterSheet(inlineTab)"
+              >
+                <view class="inline-roster-more">
+                  <text>+{{ inlineSlice.overflowCount }}</text>
+                </view>
+                <text class="inline-roster-cell__name">全部</text>
               </view>
-              <text class="inline-roster-cell__name">全部</text>
             </view>
-          </view>
-          <view v-else class="inline-roster-empty">
-            <text>{{ inlineTab === "joined" ? "还没有队员报名" : inlineTab === "leave" ? "暂无请假队员" : "所有队员都已表态" }}</text>
+            <view v-else class="inline-roster-empty">
+              <text>{{ inlineTab === "joined" ? "还没有队员报名" : inlineTab === "leave" ? "暂无请假队员" : "所有队员都已表态" }}</text>
+            </view>
           </view>
         </template>
 
@@ -527,26 +561,75 @@ function openSimpleBlockRoster(block: ProgressCardItem) {
 }
 
 .roster-pills {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16rpx;
-}
-
-.roster-pill {
-  border: 3rpx solid transparent;
-  border-radius: 20rpx;
-  padding: 16rpx 10rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10rpx;
-  background: #f8fafc;
-  color: #475569;
+  padding: 6rpx;
+  border-radius: 24rpx;
+  background: #f1f5f9;
   box-sizing: border-box;
 }
 
+.roster-pills__indicator {
+  position: absolute;
+  top: 6rpx;
+  bottom: 6rpx;
+  left: 6rpx;
+  width: calc((100% - 12rpx) / 3);
+  border-radius: 18rpx;
+  border: 2rpx solid transparent;
+  box-sizing: border-box;
+  pointer-events: none;
+  transition:
+    transform 260ms cubic-bezier(0.34, 1.28, 0.64, 1),
+    background-color 220ms ease,
+    border-color 220ms ease;
+  will-change: transform;
+}
+
+.roster-pills__indicator--joined {
+  background: #e8f8ee;
+  border-color: #16b954;
+}
+
+.roster-pills__indicator--leave {
+  background: #fff6e0;
+  border-color: #f59e0b;
+}
+
+.roster-pills__indicator--pending {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+.roster-pill {
+  position: relative;
+  z-index: 1;
+  border-radius: 18rpx;
+  padding: 14rpx 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #475569;
+  box-sizing: border-box;
+  transition: color 220ms ease;
+}
+
 .roster-pill--pressed {
-  opacity: 0.8;
+  opacity: 0.78;
+}
+
+.roster-pill__inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  transform: scale(1);
+  transition: transform 240ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.roster-pill--active .roster-pill__inner {
+  transform: scale(1.06);
 }
 
 .roster-pill__label {
@@ -561,21 +644,45 @@ function openSimpleBlockRoster(block: ProgressCardItem) {
 }
 
 .roster-pill--joined.roster-pill--active {
-  background: #e8f8ee;
-  border-color: #16b954;
   color: #137a3a;
 }
 
 .roster-pill--leave.roster-pill--active {
-  background: #fff6e0;
-  border-color: #f59e0b;
   color: #9a5b08;
 }
 
 .roster-pill--pending.roster-pill--active {
-  background: #eef2f6;
-  border-color: #94a3b8;
   color: #1e293b;
+}
+
+.inline-roster-stage--next {
+  animation: rosterSlideFromRight 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.inline-roster-stage--back {
+  animation: rosterSlideFromLeft 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes rosterSlideFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(42rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes rosterSlideFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-42rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .inline-roster-grid {

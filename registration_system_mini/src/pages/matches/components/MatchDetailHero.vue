@@ -168,31 +168,35 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
     <view :class="['hero-board', isPickupMatch ? 'hero-board--single' : '']">
       <!-- 左侧主队 -->
       <view v-if="!isPickupMatch" class="hero-team">
-        <view v-if="leftEmptyVenue" class="team-crest team-crest--empty">
-          <text class="team-crest__empty-mark">?</text>
-        </view>
-        <image
-          v-else-if="homeTeamLogoUrl && !homeLogoFailed && !isVenueMatch"
-          class="team-crest__img"
-          :src="minioImageSrc(homeTeamLogoUrl)"
-          mode="aspectFit"
-          @error="minioImageSrc(homeTeamLogoUrl) && (homeLogoFailed = true)"
-        />
-        <view v-else class="team-crest team-crest--shield-home">
-          <text class="team-crest__short">{{ homeInitial }}</text>
+        <view class="hero-team__crest-slot">
+          <view v-if="leftEmptyVenue" class="team-crest team-crest--empty">
+            <text class="team-crest__empty-mark">?</text>
+          </view>
+          <image
+            v-else-if="homeTeamLogoUrl && !homeLogoFailed && !isVenueMatch"
+            class="team-crest__img"
+            :src="minioImageSrc(homeTeamLogoUrl)"
+            mode="aspectFit"
+            @error="minioImageSrc(homeTeamLogoUrl) && (homeLogoFailed = true)"
+          />
+          <view v-else class="team-crest team-crest--shield-home">
+            <text class="team-crest__short">{{ homeInitial }}</text>
+          </view>
         </view>
 
         <text class="hero-team__name">{{ leftTeamName }}</text>
         <view class="hero-team__kit">
-          <KitPieceIcons
-            v-if="showLeftKitIcons"
-            :shirt-color="homeKitColors.shirt"
-            :shorts-color="homeKitColors.shorts"
-            :socks-color="homeKitColors.socks"
-            size="sm"
-            on-dark
-          />
-          <text class="hero-team__kit-text">{{ leftSubText }}</text>
+          <view class="hero-team__kit-icons">
+            <KitPieceIcons
+              v-if="showLeftKitIcons"
+              :shirt-color="homeKitColors.shirt"
+              :shorts-color="homeKitColors.shorts"
+              :socks-color="homeKitColors.socks"
+              size="sm"
+              on-dark
+            />
+          </view>
+          <text class="hero-team__kit-text">{{ leftSubText || " " }}</text>
         </view>
       </view>
 
@@ -228,34 +232,38 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
 
       <!-- 右侧客队 / 神秘之师 -->
       <view v-if="!isPickupMatch" class="hero-team">
-        <image
-          v-if="awayCrestMode === 'logo' && awayTeamLogoUrl"
-          class="team-crest__img"
-          :src="minioImageSrc(awayTeamLogoUrl)"
-          mode="aspectFit"
-          @error="minioImageSrc(awayTeamLogoUrl) && (awayLogoFailed = true)"
-        />
-        <view v-else-if="awayCrestMode === 'empty'" class="team-crest team-crest--empty">
-          <text class="team-crest__empty-mark">?</text>
+        <view class="hero-team__crest-slot">
+          <image
+            v-if="awayCrestMode === 'logo' && awayTeamLogoUrl"
+            class="team-crest__img"
+            :src="minioImageSrc(awayTeamLogoUrl)"
+            mode="aspectFit"
+            @error="minioImageSrc(awayTeamLogoUrl) && (awayLogoFailed = true)"
+          />
+          <view v-else-if="awayCrestMode === 'empty'" class="team-crest team-crest--empty">
+            <text class="team-crest__empty-mark">?</text>
+          </view>
+          <image
+            v-else-if="mysteryShieldSrc"
+            class="team-crest__mystery"
+            :src="mysteryShieldSrc"
+            mode="aspectFit"
+          />
         </view>
-        <image
-          v-else-if="mysteryShieldSrc"
-          class="team-crest__mystery"
-          :src="mysteryShieldSrc"
-          mode="aspectFit"
-        />
 
         <text class="hero-team__name">{{ rightTeamName }}</text>
         <view class="hero-team__kit">
-          <KitPieceIcons
-            v-if="showRightKitIcons"
-            :shirt-color="awayKitColors.shirt"
-            :shorts-color="awayKitColors.shorts"
-            :socks-color="awayKitColors.socks"
-            size="sm"
-            on-dark
-          />
-          <text class="hero-team__kit-text">{{ rightSubText }}</text>
+          <view class="hero-team__kit-icons">
+            <KitPieceIcons
+              v-if="showRightKitIcons"
+              :shirt-color="awayKitColors.shirt"
+              :shorts-color="awayKitColors.shorts"
+              :socks-color="awayKitColors.socks"
+              size="sm"
+              on-dark
+            />
+          </view>
+          <text class="hero-team__kit-text">{{ rightSubText || " " }}</text>
         </view>
       </view>
     </view>
@@ -370,7 +378,7 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
   z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 316rpx minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   padding: 16rpx 16rpx 6rpx;
   gap: 6rpx;
   box-sizing: border-box;
@@ -389,6 +397,16 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
   text-align: center;
   min-width: 0;
   gap: 10rpx;
+  padding-top: 8rpx;
+}
+
+.hero-team__crest-slot {
+  width: 144rpx;
+  height: 144rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .team-crest {
@@ -443,28 +461,45 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
 
 .hero-team__name {
   width: 100%;
+  height: 42rpx;
   font-size: 32rpx;
   font-weight: 600;
   letter-spacing: 0.6rpx;
   color: #ffffff;
-  line-height: 1.24;
-  overflow-wrap: anywhere;
+  line-height: 42rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   margin-top: 2rpx;
 }
 
 .hero-team__kit {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8rpx;
+  justify-content: flex-start;
+  gap: 6rpx;
+  width: 100%;
   max-width: 100%;
 }
 
+.hero-team__kit-icons {
+  height: 36rpx;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .hero-team__kit-text {
-  font-size: 22rpx;
-  color: rgba(226, 232, 240, 0.78);
-  line-height: 1.25;
+  width: 100%;
+  min-height: 52rpx;
+  font-size: 21rpx;
+  color: rgba(226, 232, 240, 0.80);
+  line-height: 26rpx;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .hero-center {
