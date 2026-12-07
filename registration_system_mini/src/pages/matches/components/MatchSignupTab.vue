@@ -19,12 +19,6 @@ const props = defineProps<{
   selectedGroupId?: string;
   isPickupMatch: boolean;
   isVenueMatch: boolean;
-  registrationClosed: boolean;
-  currentStatus: string;
-  myRegistrationCount: number;
-  myRegistrationPaid: boolean;
-  pendingPaymentFeeLabel?: string;
-  countdownText: string;
   joinedCount: number;
   requiredPlayers: number;
   maxPlayers: number;
@@ -54,56 +48,6 @@ const hasTeamRoster = computed(
 );
 
 const isOfflineConfirmed = computed(() => props.publicationMode === "offline_confirmed");
-
-const myTeamGroupStatus = computed<"joined" | "leave" | "pending">(() => {
-  if (props.currentStatus === "参加") return "joined";
-  if (props.currentStatus === "请假") return "leave";
-  return "pending";
-});
-
-/** 状态提示条：pending 时不显示冗余“你尚未表态”提示条，仅展示待支付 / 已完赛 / 已报名 / 请假。 */
-const statusBanner = computed(() => {
-  if (props.pendingPaymentFeeLabel) {
-    return {
-      tone: "pay" as const,
-      icon: "credit-card" as const,
-      title: `已报 ${props.myRegistrationCount} 人 · 报名费待支付 ${props.pendingPaymentFeeLabel}`,
-      sub: "请在开赛前完成支付以锁定名额",
-      right: "",
-    };
-  }
-  if (props.registrationClosed) {
-    return {
-      tone: "closed" as const,
-      icon: "flag" as const,
-      title: "本场比赛报名已结束",
-      sub: "",
-      right: "",
-    };
-  }
-  if (myTeamGroupStatus.value === "joined") {
-    const detail = props.isPickupMatch
-      ? `（${props.myRegistrationCount}人${props.myRegistrationPaid ? " · 已支付" : ""}）`
-      : ` · ${props.myTeamLabel || props.homeTeamLabel}`;
-    return {
-      tone: "joined" as const,
-      icon: "check" as const,
-      title: `你已报名${detail}`,
-      sub: "",
-      right: props.countdownText && props.countdownText !== "报名进行中" ? props.countdownText : "",
-    };
-  }
-  if (myTeamGroupStatus.value === "leave") {
-    return {
-      tone: "leave" as const,
-      icon: "clock" as const,
-      title: "你当前状态为「请假」，随时可在下方改为报名",
-      sub: "",
-      right: "",
-    };
-  }
-  return null;
-});
 
 const activeInlineList = computed<AvatarItem[]>(() => {
   const source =
@@ -218,21 +162,6 @@ function openSimpleBlockRoster(block: ProgressCardItem) {
 
 <template>
   <view class="signup-tab">
-    <!-- 状态提示条（仅在待支付/已完赛/已报名/请假时显示；未表态不展示冗余提示） -->
-    <view v-if="statusBanner" :class="['state-banner', `state-banner--${statusBanner.tone}`]">
-      <view class="state-banner__left">
-        <AppIcon
-          :name="statusBanner.icon"
-          size="30rpx"
-        />
-        <view class="state-banner__copy">
-          <text class="state-banner__title">{{ statusBanner.title }}</text>
-          <text v-if="statusBanner.sub" class="state-banner__sub">{{ statusBanner.sub }}</text>
-        </view>
-      </view>
-      <text v-if="statusBanner.right" class="state-banner__right">{{ statusBanner.right }}</text>
-    </view>
-
     <!-- 场馆组局对阵两边插槽（复用 MatchVenueSides） -->
     <slot name="venue-sides" />
 
@@ -426,71 +355,6 @@ function openSimpleBlockRoster(block: ProgressCardItem) {
   display: flex;
   flex-direction: column;
   gap: 24rpx;
-}
-
-.state-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16rpx;
-  padding: 22rpx 28rpx;
-  border-radius: 26rpx;
-  box-sizing: border-box;
-}
-
-.state-banner--joined {
-  background: #e8f8ee;
-  color: #137a3a;
-}
-
-.state-banner--leave {
-  background: #fff6e0;
-  color: #9a5b08;
-}
-
-.state-banner--closed {
-  background: #ffffff;
-  color: #334155;
-  box-shadow: 0 8rpx 28rpx rgba(31, 41, 88, 0.055);
-}
-
-.state-banner--pay {
-  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-  border: 2rpx solid #fde68a;
-  color: #92400e;
-}
-
-.state-banner__left {
-  display: flex;
-  align-items: center;
-  gap: 14rpx;
-  flex: 1;
-  min-width: 0;
-}
-
-.state-banner__copy {
-  display: flex;
-  flex-direction: column;
-  gap: 4rpx;
-  min-width: 0;
-}
-
-.state-banner__title {
-  font-size: 26rpx;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.state-banner__sub {
-  font-size: 22rpx;
-  opacity: 0.85;
-}
-
-.state-banner__right {
-  font-size: 22rpx;
-  font-weight: 500;
-  opacity: 0.85;
-  flex-shrink: 0;
 }
 
 .detail-card {

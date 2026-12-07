@@ -481,7 +481,14 @@ const metaPageStyle = computed(() => {
           @select="mpRedesign.activeTab.value = $event"
         />
 
-        <view class="mp-detail-body">
+        <view
+          :class="[
+            'mp-detail-body',
+            (pendingPaymentFeeLabel || isRegistrationReadOnly || currentStatus === '参加' || currentStatus === '请假')
+              ? 'mp-detail-body--with-ribbon'
+              : '',
+          ]"
+        >
           <MatchSignupTab
             v-if="mpRedesign.activeTab.value === 'signup'"
             :publication-mode="sourceMatch?.publication_mode"
@@ -490,12 +497,6 @@ const metaPageStyle = computed(() => {
             :selected-group-id="registrationGroupId"
             :is-pickup-match="usesSignupSheet"
             :is-venue-match="isVenueMatch"
-            :registration-closed="isRegistrationReadOnly"
-            :current-status="currentStatus"
-            :my-registration-count="myRegistrationCount"
-            :my-registration-paid="myRegistrationPaid"
-            :pending-payment-fee-label="pendingPaymentFeeLabel"
-            :countdown-text="countdownText"
             :joined-count="joinedCount"
             :required-players="selectedGroupMinPlayers ?? 0"
             :max-players="selectedGroupMaxPlayers ?? 0"
@@ -621,6 +622,9 @@ const metaPageStyle = computed(() => {
           :is-pickup-match="usesSignupSheet"
           :has-team-roster="mpRedesign.hasTeamRoster.value"
           :current-status="currentStatus"
+          :my-team-label="mpRedesign.myRegistrationTeamLabel.value"
+          :home-team-label="homeTeamLabel"
+          :countdown-text="countdownText"
           :my-registration-count="myRegistrationCount"
           :my-registration-paid="myRegistrationPaid"
           :pending-payment-fee-label="pendingPaymentFeeLabel"
@@ -1024,6 +1028,10 @@ const metaPageStyle = computed(() => {
 .mp-detail-body {
   padding: 28rpx 24rpx calc(204rpx + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
+}
+
+.mp-detail-body--with-ribbon {
+  padding-bottom: calc(272rpx + env(safe-area-inset-bottom, 0px));
 }
 
 .match-share-canvas {

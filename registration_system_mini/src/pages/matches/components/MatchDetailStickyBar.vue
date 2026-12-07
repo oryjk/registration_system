@@ -9,6 +9,9 @@ const props = defineProps<{
   isPickupMatch: boolean;
   hasTeamRoster: boolean;
   currentStatus: string;
+  myTeamLabel?: string;
+  homeTeamLabel?: string;
+  countdownText?: string;
   myRegistrationCount: number;
   myRegistrationPaid: boolean;
   pendingPaymentFeeLabel?: string;
@@ -32,10 +35,74 @@ const busy = computed(() => props.submittingStatus || props.submittingPayment);
 const hasPendingPay = computed(() => !!props.pendingPaymentFeeLabel);
 const isJoined = computed(() => props.currentStatus === "参加");
 const isLeave = computed(() => props.currentStatus === "请假");
+
+/** 底部一体化联动状态条：紧贴操作按钮上方，切任意 Tab 常驻可见；未报名/游客态不占位。 */
+const dockStatus = computed(() => {
+  if (props.pendingPaymentFeeLabel) {
+    return {
+      tone: "pay" as const,
+      icon: "credit-card" as const,
+      title: `已报 ${props.myRegistrationCount} 人 · 待支付 ${props.pendingPaymentFeeLabel}`,
+      right: "支付锁名额",
+    };
+  }
+  if (props.registrationClosed) {
+    return {
+      tone: "closed" as const,
+      icon: "flag" as const,
+      title: isJoined.value ? "本场报名已结束 · 你已参加" : "本场比赛报名已结束",
+      right: "",
+    };
+  }
+  if (isJoined.value) {
+    const teamName = (props.myTeamLabel || props.homeTeamLabel || "").trim();
+    const detail = props.isPickupMatch
+      ? `（${props.myRegistrationCount}人）`
+      : teamName
+        ? ` · ${teamName}`
+        : "";
+    const right = props.isPickupMatch && props.myRegistrationPaid
+      ? "已支付"
+      : props.countdownText && props.countdownText !== "报名进行中"
+        ? props.countdownText
+        : "已锁定名额";
+    return {
+      tone: "joined" as const,
+      icon: "check" as const,
+      title: `你已报名${detail}`,
+      right,
+    };
+  }
+  if (isLeave.value) {
+    return {
+      tone: "leave" as const,
+      icon: "clock" as const,
+      title: "你已请假 · 可随时改为报名",
+      right: props.countdownText && props.countdownText !== "报名进行中" ? props.countdownText : "",
+    };
+  }
+  return null;
+});
 </script>
 
 <template>
-  <view class="sticky-bar">
+  <view :class="['sticky-dock', dockStatus ? 'sticky-dock--with-ribbon' : '']">
+    <!-- 紧凑高对比一体化状态条（状态切换时平滑滑入，切任意 Tab 始终可见） -->
+    <view
+      v-if="dockStatus"
+      :key="dockStatus.tone"
+      :class="['dock-ribbon', `dock-ribbon--${dockStatus.tone}`]"
+    >
+      <view class="dock-ribbon__left">
+        <view class="dock-ribbon__badge">
+          <AppIcon :name="dockStatus.icon" size="24rpx" tone="inverse" />
+        </view>
+        <text class="dock-ribbon__title">{{ dockStatus.title }}</text>
+      </view>
+      <text v-if="dockStatus.right" class="dock-ribbon__right">{{ dockStatus.right }}</text>
+    </view>
+
+    <view class="sticky-bar">
     <!-- 独立微信卡片分享按钮 -->
     <button
       class="bar-icon-btn bar-icon-btn--share"
@@ -214,23 +281,117 @@ const isLeave = computed(() => props.currentStatus === "请假");
         <text>{{ !canSubmitIndividualRegistration ? "报名已满" : submittingStatus ? "提交中…" : "立即报名" }}</text>
       </button>
     </template>
+    </view>
   </view>
 </template>
 
 <style scoped>
-.sticky-bar {
+.sticky-dock {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 40;
+  background: rgba(255, 255, 255, 0.98);
+  border-top: 2rpx solid #eef1f6;
+  box-shadow: 0 -10rpx 42rpx rgba(15, 23, 42, 0.09);
+  box-sizing: border-box;
+}
+
+.sticky-dock--with-ribbon {
+  border-top: 0;
+  border-radius: 26rpx 26rpx 0 0;
+  overflow: hidden;
+  box-shadow: 0 -12rpx 46rpx rgba(15, 23, 42, 0.14);
+}
+
+.dock-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  min-height: 64rpx;
+  padding: 12rpx 26rpx;
+  color: #ffffff;
+  box-sizing: border-box;
+  animation: dockRibbonSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dock-ribbon--joined {
+  background: linear-gradient(135deg, #16b954 0%, #0e9442 100%);
+}
+
+.dock-ribbon--leave {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+
+.dock-ribbon--pay {
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+}
+
+.dock-ribbon--closed {
+  background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+}
+
+.dock-ribbon__left {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.dock-ribbon__badge {
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dock-ribbon__title {
+  font-size: 25rpx;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-ribbon__right {
+  flex-shrink: 0;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(0, 0, 0, 0.18);
+  color: rgba(255, 255, 255, 0.96);
+  font-size: 21rpx;
+  font-weight: 600;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@keyframes dockRibbonSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sticky-bar {
   display: flex;
   align-items: center;
   gap: 16rpx;
-  padding: 20rpx 24rpx calc(24rpx + env(safe-area-inset-bottom, 0px));
-  background: rgba(255, 255, 255, 0.97);
-  border-top: 2rpx solid #eef1f6;
-  box-shadow: 0 -8rpx 40rpx rgba(15, 23, 42, 0.07);
+  padding: 18rpx 24rpx calc(22rpx + env(safe-area-inset-bottom, 0px));
+  background: rgba(255, 255, 255, 0.98);
   box-sizing: border-box;
 }
 
