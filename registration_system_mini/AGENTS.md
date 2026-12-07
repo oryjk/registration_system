@@ -179,11 +179,18 @@ src/
 
 通用原则：**H5 显示正常不代表小程序正常**，凡涉及跨组件的宽度/布局样式（`width:100%`、flex 对齐、custom-class），必须在 mp-weixin 端实际验证。若需批量排查存量问题，可全局搜索 `custom-class=` 落在 `src/components/ui/*` 组件上的用法。
 
-## 验证建议
+## 验证建议（按改动类型分层，2026-12-07 约定）
 
-- 提交前至少执行 `bun run type-check`
-- 若涉及页面流程或路由，补跑 `bun run build:mp-weixin`
-- 前端不按 TDD 方式开发；页面、样式、交互、小程序 UI 调整不要求先写测试，优先用类型检查、构建和模拟器/人工验证确认。仅在路由、接口、权限、数据提交、共享逻辑或关键业务状态变化时按风险补测试。
+- **纯样式 / 静态资源 / 文案微调**（只改 `<style>`、颜色、间距、字号、SVG/图片 URL 或纯文案，未修改 `.ts` 逻辑、路由或组件 props/emit）：
+  - 跳过 `bun run type-check` 与单测；
+  - 不要在 `mp:release` 之前额外先跑 `bun run build:mp-weixin`（`mp:release` 自身已经包含生产编译及组件/分包/API 校验，避免重复编译两遍）。
+- **逻辑 / 接口 / 组件接口 / 路由改动**（改了 `.ts`、状态、API、props/emit、或新增/移动页面与组件）：
+  - 提交前执行 `bun run type-check`（已启用增量缓存 `node_modules/.vue-tsc.tsbuildinfo`，热检查约 5 秒）和本次涉及的**定点单测**（如 `bun test src/pages/<domain>/__tests__`，不要默认跑全量 `bun test`）。
+- **全量编译与完整体检时机**：
+  - `mp:release` / `mp:release:dev` 每次向微信上传都会自动执行一次生产全量编译（`uni build -p mp-weixin`，生成微信 CI 必需的完整产物）；不上传且仅改样式时无需手动全量编译；
+  - 仅在明确改动 H5 分支或双端共享核心逻辑时补跑 `bun run build:h5`；
+  - 准备上传 `robot=2` 体验版 / 提审正式版前，统一跑一次 `bun run type-check` + 相关单测做收口体检。
+- 前端不按 TDD 方式开发；页面、样式、交互、小程序 UI 调整不要求先写测试，仅在路由、接口、权限、数据提交、共享逻辑或关键业务状态变化时按风险补测试。
 
 ## 不要做的事
 

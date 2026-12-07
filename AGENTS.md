@@ -96,7 +96,10 @@
 - 后端集成测试**直连线上测试库**跑（用户约定，不另建本地库）：`TEST_DATABASE_URL` 配在 `registration_system_go/.env`（通常与 `DATABASE_URL` 同库），`make test` 已自动加载 .env。testsupport 为每个用例创建独立随机 schema 并自动 DROP，不会读写业务表；禁止在集成测试里向业务表写入数据。
 - Rust 参考后端已从工作区删除，不再有任何验证要求
 - Go 配套管理端提交前建议执行：`bun run type-check`、`bun run lint`、`bun run build`
-- 小程序提交前建议执行：`bun run type-check`、必要时 `bun run build:mp-weixin`
+- 小程序验证按改动类型分层（用户于 2026-12-07 明确）：
+  - **纯样式 / 静态资源 / 文案微调**（只改 `<style>`、配色、间距、字号、图片/SVG 资源或纯文案，不动 `.ts` 逻辑与组件 props/emit）：跳过 `bun run type-check` 与单测，也不单独先跑 `build:mp-weixin`（直接走 `mp:release` / `mp:release:dev` 内置构建与组件/分包校验）；
+  - **改动 `.ts` 逻辑、接口字段、组件 props/emit、路由或新增/移动组件**：执行 `bun run type-check`（已开增量缓存，约 5 秒）与本次涉及的定点单测（不跑全量 `bun test`）；
+  - **准备发 `robot=2` 体验版/提审前或改动双端共享核心流程**：执行完整验证（`bun run type-check` + 相关单测，涉及 H5 时补跑 `bun run build:h5`）。
 - 移动管理 App 提交前执行：`dart format lib test`、`flutter analyze`、`flutter test`、必要时 `flutter build apk --debug`
 - Android App 后续版本完成后，交付包括上传到开发主页 `http://172.16.60.233/` 供下载，并提供每版 release notes；沿用“抢票助手 Android”的最新版本、历史版本和发布信息展示方式。具体发布步骤与更新说明约定见 `registration_system_admin_app/README.md` 的「开发主页下载交付」。
 - 如因环境、依赖、耗时或任务范围原因未运行相关验证命令，必须在最终回复中说明未验证项和原因。

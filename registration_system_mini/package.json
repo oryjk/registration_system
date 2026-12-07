@@ -14,7 +14,7 @@
     "verify:mp-components": "bun --no-env-file scripts/verify-mp-component-registrations.mjs",
     "verify:mp-release": "bun --no-env-file scripts/mini-release.mjs verify",
     "test:mp-release": "bun test scripts/mini-release.test.mjs",
-    "type-check": "vue-tsc --noEmit",
+    "type-check": "vue-tsc --noEmit --incremental --tsBuildInfoFile node_modules/.vue-tsc.tsbuildinfo",
     "mp:release": "bun --no-env-file scripts/mini-release.mjs upload",
     "mp:release:dev": "bun --no-env-file scripts/mini-release.mjs upload --robot 1",
     "mp:preview": "bun --no-env-file scripts/mini-release.mjs preview"
