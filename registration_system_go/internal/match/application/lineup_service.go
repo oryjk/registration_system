@@ -12,7 +12,10 @@ import (
 	sharederror "github.com/oryjk/registration_system/registration_system_go/internal/shared/domain"
 )
 
-const lineupMiniCodePage = "pages/matches/lineup/index"
+const (
+	lineupMiniCodePage      = "pages/matches/lineup/index"
+	matchDetailMiniCodePage = "pages/matches/detail"
+)
 
 // LineupView 组合比赛基础摘要、已保存的比赛阵型和阵型中涉及的主力/替补用户信息。
 type LineupView struct {
@@ -132,6 +135,15 @@ func (s *LineupService) Save(ctx context.Context, actor sharedauth.Actor, matchI
 
 // GenerateMiniCode 为比赛排阵页面生成微信小程序码，使用无横杠 32 位 hex matchID 作为 scene。
 func (s *LineupService) GenerateMiniCode(ctx context.Context, actor sharedauth.Actor, matchID uuid.UUID, environment string) (string, error) {
+	return s.generatePageMiniCode(ctx, actor, matchID, environment, lineupMiniCodePage, "阵型小程序码暂时不可用")
+}
+
+// GenerateMatchMiniCode 为比赛详情报名页面生成微信小程序码，使用无横杠 32 位 hex matchID 作为 scene。
+func (s *LineupService) GenerateMatchMiniCode(ctx context.Context, actor sharedauth.Actor, matchID uuid.UUID, environment string) (string, error) {
+	return s.generatePageMiniCode(ctx, actor, matchID, environment, matchDetailMiniCodePage, "比赛小程序码暂时不可用")
+}
+
+func (s *LineupService) generatePageMiniCode(ctx context.Context, actor sharedauth.Actor, matchID uuid.UUID, environment, page, unavailableMsg string) (string, error) {
 	if !actor.IsUser() {
 		return "", sharederror.ErrForbidden
 	}
@@ -144,10 +156,10 @@ func (s *LineupService) GenerateMiniCode(ctx context.Context, actor sharedauth.A
 		return "", sharederror.New(sharederror.KindNotFound, "比赛不存在")
 	}
 	if s.codes == nil {
-		return "", sharederror.New(sharederror.KindInternal, "阵型小程序码暂时不可用")
+		return "", sharederror.New(sharederror.KindInternal, unavailableMsg)
 	}
 	scene := hex.EncodeToString(matchID[:])
-	imageURL, err := s.codes.GenerateForPage(ctx, lineupMiniCodePage, scene, environment)
+	imageURL, err := s.codes.GenerateForPage(ctx, page, scene, environment)
 	if err != nil {
 		return "", sharederror.Wrap(sharederror.KindInternal, "生成小程序码失败，请稍后重试", err)
 	}

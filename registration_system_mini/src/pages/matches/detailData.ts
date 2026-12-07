@@ -63,6 +63,38 @@ export interface AuthenticatedMatchDetailContext {
 }
 
 export const MATCH_API_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const MATCH_ANY_UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MATCH_SCENE_COMPACT_UUID_PATTERN = /^[0-9a-f]{32}$/i;
+
+/** 将小程序码 scene（32 位无横杠 UUID）或标准 UUID 规范化为带横杠小写 UUID。 */
+export function restoreMatchUuidFromScene(raw: string): string {
+  const cleaned = raw.trim();
+  if (MATCH_ANY_UUID_PATTERN.test(cleaned)) return cleaned.toLowerCase();
+  if (MATCH_SCENE_COMPACT_UUID_PATTERN.test(cleaned)) {
+    const hex = cleaned.toLowerCase();
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  }
+  return "";
+}
+
+/** 解析比赛详情页入参：优先 id / matchId，兼容扫码小程序码携带的 scene（32 位无横杠 UUID）。 */
+export function resolveMatchDetailIdFromOptions(options?: Record<string, unknown>): string {
+  if (!options) return "";
+  for (const key of ["id", "matchId", "scene"] as const) {
+    const raw = options[key];
+    if (raw === undefined || raw === null) continue;
+    let decoded = String(raw).trim();
+    try {
+      decoded = decodeURIComponent(decoded).trim();
+    } catch {
+      // 保留原始字符串继续尝试解析
+    }
+    const uuid = restoreMatchUuidFromScene(decoded);
+    if (uuid) return uuid;
+    if (key !== "scene" && decoded) return decoded;
+  }
+  return "";
+}
 
 export interface MatchDetailDataLoaders {
   getMatchDetail: typeof getMatchDetail;

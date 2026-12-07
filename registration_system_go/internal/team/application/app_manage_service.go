@@ -37,6 +37,11 @@ func (s AppManageService) UploadTeamLogo(ctx context.Context, actor sharedauth.A
 	if s.logos == nil {
 		return "", sharederror.New(sharederror.KindInternal, "Logo 上传未配置")
 	}
+	if pngData, converted := StripWhiteBackgroundToPNG(data); converted {
+		extension = ".png"
+		contentType = "image/png"
+		data = pngData
+	}
 	url, err := s.logos.SaveTeamLogo(ctx, teamID, extension, contentType, data)
 	if err != nil {
 		return "", sharederror.Wrap(sharederror.KindInternal, "保存球队 Logo 失败", err)

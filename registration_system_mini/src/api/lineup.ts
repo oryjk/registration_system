@@ -37,3 +37,10 @@ export function getMatchLineupMiniCode(matchId: string, env: MiniProgramEnv) {
     auth: true,
   });
 }
+
+export function getMatchDetailMiniCode(matchId: string, env: MiniProgramEnv) {
+  return requestApi<MatchLineupMiniCodeResponse>({
+    url: `/matches/${encodeURIComponent(matchId)}/mini-code?env=${encodeURIComponent(env)}`,
+    auth: true,
+  });
+}

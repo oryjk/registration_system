@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import type { BackendTeamAttendanceRankingItem } from "@/types/backend";
 import { activityRankingAvatar, buildActivityRanking } from "../activityRanking";
-import { ownHonorAvatarTeam } from "@/pages/honors/honorState";
+import { ownHonorAvatarTeam } from "@/utils/honorState";
 
 const rows = (...items: Array<{ user_id: number; participation_points?: number; participation_rank?: number }>) =>
   items as BackendTeamAttendanceRankingItem[];

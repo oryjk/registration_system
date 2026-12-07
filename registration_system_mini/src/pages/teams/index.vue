@@ -13,7 +13,7 @@ import AppButton from "@/components/ui/AppButton.vue";
 import SegmentedControl from "@/components/ui/SegmentedControl.vue";
 import AvatarPreviewDialog from "@/components/ui/AvatarPreviewDialog.vue";
 import type { AvatarItem } from "@/components/ui/avatarTypes";
-import { ownHonorAvatarTeam } from "@/pages/honors/honorState";
+import { ownHonorAvatarTeam } from "@/utils/honorState";
 import { getTeamAttendanceSummary } from "@/api/team";
 import { useMiniReviewStatus } from "@/stores/miniReview";
 import { useNotificationCenter } from "@/stores/notificationCenter";

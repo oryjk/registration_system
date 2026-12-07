@@ -403,18 +403,17 @@ const rightKitDots = computed(() => (props.isVenueMatch ? [] : awayKit.value.dot
 }
 
 .team-crest__img {
-  width: 132rpx;
-  height: 132rpx;
-  border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.96);
-  border: 4rpx solid rgba(255, 255, 255, 0.45);
-  box-shadow: 0 8rpx 22rpx rgba(0, 0, 0, 0.36);
+  width: 136rpx;
+  height: 136rpx;
+  background: transparent;
+  filter: drop-shadow(0 10rpx 20rpx rgba(0, 0, 0, 0.52));
   flex-shrink: 0;
 }
 
 .team-crest__mystery {
   width: 132rpx;
   height: 148rpx;
+  filter: drop-shadow(0 10rpx 20rpx rgba(0, 0, 0, 0.52));
   flex-shrink: 0;
 }
 

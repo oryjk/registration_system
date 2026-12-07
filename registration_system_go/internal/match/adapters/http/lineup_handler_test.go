@@ -54,6 +54,13 @@ func (f *fakeLineupService) GenerateMiniCode(_ context.Context, actor sharedauth
 	return f.miniCodeURL, f.miniCodeErr
 }
 
+func (f *fakeLineupService) GenerateMatchMiniCode(_ context.Context, actor sharedauth.Actor, _ uuid.UUID, env string) (string, error) {
+	f.actor = actor
+	f.miniCodeCalls++
+	f.miniCodeEnv = env
+	return f.miniCodeURL, f.miniCodeErr
+}
+
 func newLineupTestRouter(service LineupUseCase) *gin.Engine {
 	gin.SetMode(gin.TestMode)
 	handler := NewLineupHandler(service)
@@ -181,6 +188,10 @@ func TestLineupHandlerGetSaveAndMiniCode(t *testing.T) {
 	defaultEnvResp := lineupRequest(router, http.MethodGet, "/matches/"+matchID.String()+"/lineup/mini-code", "")
 	if defaultEnvResp.Code != http.StatusOK || service.miniCodeEnv != "release" {
 		t.Fatalf("默认 env 应为 release，got %d env=%q", defaultEnvResp.Code, service.miniCodeEnv)
+	}
+	detailCodeResp := lineupRequest(router, http.MethodGet, "/matches/"+matchID.String()+"/mini-code?env=develop", "")
+	if detailCodeResp.Code != http.StatusOK || service.miniCodeEnv != "develop" || !bytes.Contains(detailCodeResp.Body.Bytes(), []byte(`"image_url":"https://cdn.example.com/lineup-code.png"`)) {
+		t.Fatalf("detail mini-code 响应异常 %d env=%q body=%s", detailCodeResp.Code, service.miniCodeEnv, detailCodeResp.Body.String())
 	}
 }
 

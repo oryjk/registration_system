@@ -560,6 +560,7 @@ func TestMatchLineupRoutesAreProtectedAndVersioned(t *testing.T) {
 	}
 
 	// 写入 PUT 与小程序码仍严格要求登录鉴权
+	matchMiniCode := "/api/v1/app/matches/" + matchID.String() + "/mini-code?env=release"
 	for _, unauth := range []struct {
 		method string
 		path   string
@@ -567,6 +568,7 @@ func TestMatchLineupRoutesAreProtectedAndVersioned(t *testing.T) {
 	}{
 		{http.MethodPut, base, `{"formation":"1-2-1","slots":[]}`},
 		{http.MethodGet, base + "/mini-code?env=release", ""},
+		{http.MethodGet, matchMiniCode, ""},
 	} {
 		req := httptest.NewRequest(unauth.method, unauth.path, bytes.NewBufferString(unauth.body))
 		if unauth.body != "" {
@@ -587,6 +589,7 @@ func TestMatchLineupRoutesAreProtectedAndVersioned(t *testing.T) {
 		{http.MethodGet, base, ""},
 		{http.MethodPut, base, `{"formation":"1-2-1","slots":[]}`},
 		{http.MethodGet, base + "/mini-code?env=release", ""},
+		{http.MethodGet, matchMiniCode, ""},
 	} {
 		req := httptest.NewRequest(tc.method, tc.path, bytes.NewBufferString(tc.body))
 		req.Header.Set("Authorization", "Bearer user-token")
@@ -623,4 +626,8 @@ func (s *routerLineupService) Save(context.Context, sharedauth.Actor, uuid.UUID,
 
 func (s *routerLineupService) GenerateMiniCode(context.Context, sharedauth.Actor, uuid.UUID, string) (string, error) {
 	return "https://example.test/code.png", nil
+}
+
+func (s *routerLineupService) GenerateMatchMiniCode(context.Context, sharedauth.Actor, uuid.UUID, string) (string, error) {
+	return "https://example.test/match-code.png", nil
 }

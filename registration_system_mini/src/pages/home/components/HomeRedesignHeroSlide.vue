@@ -59,7 +59,7 @@ function handleTap() {
             v-if="resolveRemoteImage('home', item.homeLogoUrl)"
             class="team-crest__img team-crest__img--logo"
             :src="resolveRemoteImage('home', item.homeLogoUrl)"
-            mode="aspectFill"
+            mode="aspectFit"
             @error="markImageFailed('home', item.homeLogoUrl)"
           />
           <view v-else class="team-crest__fallback">
@@ -84,7 +84,7 @@ function handleTap() {
             v-if="resolveRemoteImage('away', item.awayLogoUrl)"
             class="team-crest__img team-crest__img--logo"
             :src="resolveRemoteImage('away', item.awayLogoUrl)"
-            mode="aspectFill"
+            mode="aspectFit"
             @error="markImageFailed('away', item.awayLogoUrl)"
           />
           <image
@@ -224,15 +224,14 @@ function handleTap() {
 .team-crest__img {
   width: 108rpx;
   height: 108rpx;
+  filter: drop-shadow(0 8rpx 16rpx rgba(0, 0, 0, 0.48));
 }
 
 .team-crest__img--logo {
-  width: 98rpx;
-  height: 98rpx;
-  border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.96);
-  border: 3rpx solid rgba(255, 255, 255, 0.42);
-  box-shadow: 0 8rpx 20rpx rgba(15, 23, 42, 0.36);
+  width: 108rpx;
+  height: 108rpx;
+  background: transparent;
+  filter: drop-shadow(0 8rpx 16rpx rgba(0, 0, 0, 0.48));
 }
 
 .team-crest__fallback {

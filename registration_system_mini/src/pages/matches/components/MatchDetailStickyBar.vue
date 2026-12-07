@@ -54,7 +54,7 @@ const isLeave = computed(() => props.currentStatus === "请假");
       @tap="emit('openPoster')"
     >
       <AppIcon name="image" size="30rpx" />
-      <text class="bar-icon-btn__label bar-icon-btn__label--poster">海报</text>
+      <text class="bar-icon-btn__label bar-icon-btn__label--poster">邀请卡</text>
     </button>
 
     <!-- 1. 待支付状态（优先于报名关闭） -->
@@ -86,7 +86,7 @@ const isLeave = computed(() => props.currentStatus === "请假");
         @tap="emit('openPoster')"
       >
         <AppIcon name="image" size="30rpx" tone="inverse" />
-        <text>{{ hasRecordedScore ? "生成战报海报" : "生成比赛海报" }}</text>
+        <text>{{ hasRecordedScore ? "生成战报卡" : "生成邀请卡" }}</text>
       </button>
     </template>
 

@@ -55,15 +55,28 @@
     {
       "file": "mystery-shield.png",
       "size": [
-        192,
-        216
+        280,
+        320
       ],
-      "bytes": 15974,
-      "sha256": "20bfe485901cf443e893b00cf6f378aadf58afbb05df0e30bd5a638cec77bbda",
+      "bytes": 130259,
+      "sha256": "7ced9a7c830dcfe409817279c2353346ef9c804e9c57c0aed0f99efe4c66abdb",
       "mode": "RGBA",
-      "object_key": "static/home/visuals/v3/20bfe485901cf443e893b00c.png",
-      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/20bfe485901cf443e893b00c.png",
-      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/20bfe485901cf443e893b00c.png"
+      "object_key": "static/home/visuals/v3/7ced9a7c830dcfe409817279.png",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/7ced9a7c830dcfe409817279.png",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/7ced9a7c830dcfe409817279.png"
+    },
+    {
+      "file": "poster-football-bg.jpg",
+      "size": [
+        1000,
+        907
+      ],
+      "bytes": 118721,
+      "sha256": "5cbf7dc22588ebaeca360e6546a2278f2e15d4e5272867cf392b8a6b48318279",
+      "mode": "RGB",
+      "object_key": "static/home/visuals/v3/5cbf7dc22588ebaeca360e65.jpg",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/5cbf7dc22588ebaeca360e65.jpg",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/5cbf7dc22588ebaeca360e65.jpg"
     },
     {
       "file": "quick-bg-blue.png",

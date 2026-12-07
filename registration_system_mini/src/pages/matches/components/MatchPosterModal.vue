@@ -21,7 +21,7 @@ const emit = defineEmits<{
   <view v-if="visible" class="poster-overlay" @tap="emit('close')">
     <view class="poster-modal" @tap.stop>
       <view class="poster-modal__top">
-        <text class="poster-modal__title">比赛海报预览</text>
+        <text class="poster-modal__title">比赛邀请卡</text>
         <view class="poster-modal__close" hover-class="poster-modal__close--pressed" @tap="emit('close')">
           <AppIcon name="x" size="30rpx" tone="inverse" />
         </view>
@@ -29,7 +29,7 @@ const emit = defineEmits<{
 
       <view class="poster-frame">
         <view v-if="isGenerating" class="poster-state">
-          <text class="poster-state__text">正在生成高清全幅海报…</text>
+          <text class="poster-state__text">正在生成专属邀请卡…</text>
         </view>
         <view v-else-if="errorMessage" class="poster-state">
           <text class="poster-state__text">{{ errorMessage }}</text>

@@ -4,7 +4,7 @@ import { computed,ref,watch } from "vue";
 import type { HonorShare } from "@/api/honors";
 import type { HonorBackground } from "@/config/honorBackgrounds";
 import MembershipCrown from "@/components/ui/MembershipCrown.vue";
-import { formatHonorPoints,honorTitle } from "../honorState";
+import { formatHonorPoints, honorTitle } from "@/utils/honorState";
 
 const { minioImageSrc } = useMinioImages();
 const props=defineProps<{ view:HonorShare; background:HonorBackground; backgroundImageUrl:string; miniCodeUrl?:string; showCode?:boolean; codeLoading?:boolean }>();

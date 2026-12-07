@@ -9,7 +9,7 @@ import { useMiniReviewStatus } from "@/stores/miniReview";
 import { useProfileCompletionGate } from "@/pages/teams/useProfileCompletionGate";
 import { composeHonorImage, createHonorImageLoader } from "@/utils/honorPosterCompose";
 import { beijingDateKey } from "@/utils/datetime";
-import { formatHonorPoints, honorSharePath, resolveHonorSource, type HonorSource } from "./honorState";
+import { formatHonorPoints, honorSharePath, resolveHonorSource, type HonorSource } from "@/utils/honorState";
 import { useHonorBackgroundImages } from "./useHonorBackgroundImages";
 
 export function useHonorPage(pageInstance: unknown) {

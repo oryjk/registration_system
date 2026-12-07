@@ -2,7 +2,7 @@ import { usePageRefresh } from "@/composables/usePageRefresh";
 import { formatDetailFee, isDetailRegistrationReadOnly } from "./detailPresentation";
 import { computed, ref } from "vue";
 import { onLoad, onUnload } from "@dcloudio/uni-app";
-import { MATCH_API_ID_PATTERN, loadAuthenticatedMatchDetailContext, loadPublicMatchDetailData, toRegistrationStandCode, type MatchTeamGroupSummary } from "./detailData";
+import { MATCH_API_ID_PATTERN, loadAuthenticatedMatchDetailContext, loadPublicMatchDetailData, resolveMatchDetailIdFromOptions, toRegistrationStandCode, type MatchTeamGroupSummary } from "./detailData";
 import { useMatchRegistrationPayment } from "./useMatchRegistrationPayment";
 import { useTeamContext } from "@/stores/teamContext";
 import { hasManualLogout } from "@/utils/authStorage";
@@ -441,7 +441,7 @@ export function useMatchDetailPage() {
   }
 
   onLoad((options) => {
-    matchId.value = options?.id ?? "";
+    matchId.value = resolveMatchDetailIdFromOptions(options as Record<string, unknown> | undefined);
     preferredRegistrationGroupId.value = options?.groupId ?? "";
     startCountdownTimer();
     uni.$on("session:login-completed", handleSessionLoginCompleted);

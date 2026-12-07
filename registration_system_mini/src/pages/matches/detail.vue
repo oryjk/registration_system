@@ -3,7 +3,7 @@ import { useAccentTheme } from "@/stores/theme";
 import { computed, getCurrentInstance, ref } from "vue";
 import { onShow, onHide, onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import AvatarPreviewDialog from "@/components/ui/AvatarPreviewDialog.vue";
-import { ownHonorAvatarTeam } from "@/pages/honors/honorState";
+import { ownHonorAvatarTeam } from "@/utils/honorState";
 import type { AvatarItem } from "@/components/ui/avatarTypes";
 import AppTabHeader from "@/components/AppTabHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";

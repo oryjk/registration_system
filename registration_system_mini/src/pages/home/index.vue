@@ -10,7 +10,7 @@ import BottomTabBar from "@/components/BottomTabBar.vue";
 import { tabBarMotion } from "@/components/tabBarMotion";
 import AvatarPreviewDialog from "@/components/ui/AvatarPreviewDialog.vue";
 import type { AvatarItem } from "@/components/ui/avatarTypes";
-import { ownHonorAvatarTeam, resolveHonorSource, honorSharePath } from "@/pages/honors/honorState";
+import { ownHonorAvatarTeam, resolveHonorSource, honorSharePath } from "@/utils/honorState";
 // #ifndef MP-WEIXIN
 import HomeSectionHeader from "./components/HomeSectionHeader.vue";
 import HomeEmptyHero from "./components/HomeEmptyHero.vue";

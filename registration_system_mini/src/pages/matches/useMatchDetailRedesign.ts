@@ -137,6 +137,7 @@ export function useMatchDetailRedesign(options: UseMatchDetailRedesignOptions) {
     const venueLeft = options.isVenueMatch.value ? options.venueSideCards.value[0] : undefined;
     const venueRight = options.isVenueMatch.value ? options.venueSideCards.value[1] : undefined;
     return {
+      matchId: options.sourceMatch.value?.id || String(current.id || ""),
       name: current.name,
       publicationMode: options.sourceMatch.value?.publication_mode,
       playersPerTeam: current.players_per_team,

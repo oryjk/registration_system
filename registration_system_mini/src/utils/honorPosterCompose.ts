@@ -1,6 +1,6 @@
 import type { HonorShare } from "@/api/honors";
 import type { HonorBackground } from "@/config/honorBackgrounds";
-import { formatHonorPoints, honorTitle } from "@/pages/honors/honorState";
+import { formatHonorPoints, honorTitle } from "./honorState";
 import { beijingDateKey } from "@/utils/datetime";
 import { resolveMinioImage, retainMinioImage } from "@/utils/minioImageCache";
 

@@ -13,8 +13,9 @@ export const HOME_VISUAL_ASSETS = {
 /** 2026-12 新版微信端首页、约球大厅与比赛详情/海报视觉素材（v3，PNG/JPG，MinIO 内容哈希永久缓存，不进包）。 */
 export const HOME_REDESIGN_VISUAL_ASSETS = {
   heroBg: `${publicAssetOrigin}/registration/static/home/visuals/v3/26b749cf545e903c130afa5b.jpg`,
+  posterBg: `${publicAssetOrigin}/registration/static/home/visuals/v3/5cbf7dc22588ebaeca360e65.jpg`,
   homeBanner: `${publicAssetOrigin}/registration/static/home/visuals/v3/0928c03905304f76c9e7eeaf.jpg`,
-  mysteryShield: `${publicAssetOrigin}/registration/static/home/visuals/v3/20bfe485901cf443e893b00c.png`,
+  mysteryShield: `${publicAssetOrigin}/registration/static/home/visuals/v3/7ced9a7c830dcfe409817279.png`,
   quickBgPurple: `${publicAssetOrigin}/registration/static/home/visuals/v3/5d93110fac2e94afafbd1da9.png`,
   quickBgBlue: `${publicAssetOrigin}/registration/static/home/visuals/v3/c28cd81a2b31b2daed26f77a.png`,
   quickBgGreen: `${publicAssetOrigin}/registration/static/home/visuals/v3/c9302fabb985e91c477045d3.png`,

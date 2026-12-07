@@ -1,5 +1,5 @@
 import { expect,test } from "bun:test";
-import { resolveHonorSource, ownHonorAvatarTeam, honorTitle, formatHonorPoints, honorSharePath } from "../honorState";
+import { resolveHonorSource, ownHonorAvatarTeam, honorTitle, formatHonorPoints, honorSharePath } from "@/utils/honorState";
 test("honor source accepts scene/code and rejects invalid route inputs",()=>{
  const code="abcdefghijklmnopqrstuv";
  expect(resolveHonorSource({scene:encodeURIComponent(code)})).toEqual({code});

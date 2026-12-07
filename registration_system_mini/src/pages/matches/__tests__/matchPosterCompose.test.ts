@@ -5,6 +5,7 @@ import {
   composeMatchFullPoster,
   type MatchFullPosterInput,
 } from "../matchPosterCompose";
+import { resolveMatchDetailIdFromOptions } from "../detailData";
 
 function createFakeCanvasEnv() {
   const fillTexts: string[] = [];
@@ -38,6 +39,9 @@ function createFakeCanvasEnv() {
     scale() {},
     setLineDash() {},
     createLinearGradient() {
+      return { addColorStop() {} };
+    },
+    createRadialGradient() {
       return { addColorStop() {} };
     },
     fillRect(x: number, y: number, w: number, h: number) {
@@ -106,10 +110,11 @@ function createFakeCanvasEnv() {
 }
 
 describe("composeMatchFullPoster", () => {
-  test("renders 750x680 full-bleed dark stadium poster with mystery shield fallback and no white bottom bar", async () => {
+  test("renders 750x680 Black-Gold football stadium poster without VS and draws real wxacode", async () => {
     const env = createFakeCanvasEnv();
     try {
       const input: MatchFullPosterInput = {
+        matchId: "123e4567-e89b-12d3-a456-426614174000",
         name: "周日夜场友谊赛",
         publicationMode: "offline_confirmed",
         playersPerTeam: 8,
@@ -124,28 +129,31 @@ describe("composeMatchFullPoster", () => {
         location: "滨江体育公园 2号场",
         feeLabel: "队费扣除",
         isPickupMatch: false,
+        miniCodeUrl: "https://oryjk.cn:18443/registration/match-mini-codes/real-code.png",
       };
 
       const path = await composeMatchFullPoster(
         "match-full-poster-canvas",
         {},
         input,
-        async (src) => ({ path: src, width: 900, height: 672 }),
+        async (src) => ({ path: src, width: 1000, height: 907 }),
       );
 
       expect(path).toEqual("/tmp/full-poster.png");
       expect(env.canvasNode.width).toEqual(MATCH_FULL_POSTER_WIDTH);
       expect(env.canvasNode.height).toEqual(MATCH_FULL_POSTER_HEIGHT);
-      // 确认背景铺满全画布 750x680，无底部白色块。
+      // 确认无底部白色块且已移除冗余 VS 文案。
       const whiteBottomRect = env.fillRects.find((r) => r.style === "#ffffff" && r.y > 400);
       expect(whiteBottomRect).toEqual(undefined);
+      expect(env.fillTexts.some((t) => t.trim().toUpperCase() === "VS")).toEqual(false);
+      expect(env.fillTexts.some((t) => t.includes("邀 请 卡"))).toEqual(true);
       expect(env.fillTexts.some((t) => t.includes("周日夜场友谊赛"))).toEqual(true);
       expect(env.fillTexts.some((t) => t.includes("洺悦御府"))).toEqual(true);
       expect(env.fillTexts.some((t) => t.includes("神秘之师"))).toEqual(true);
       expect(env.fillTexts.some((t) => t.includes("19:00"))).toEqual(true);
       expect(env.fillTexts.some((t) => t.includes("滨江体育公园 2号场"))).toEqual(true);
-      expect(env.fillTexts.some((t) => t.includes("扫码立即报名"))).toEqual(true);
-      expect(env.drawnImages.length >= 2).toEqual(true);
+      expect(env.fillTexts.some((t) => t.includes("查收本场邀请"))).toEqual(true);
+      expect(env.drawnImages.some((img) => img.src.includes("real-code.png"))).toEqual(true);
     } finally {
       env.restore();
     }
@@ -170,14 +178,28 @@ describe("composeMatchFullPoster", () => {
           feeLabel: "队费扣除",
           recordedScore: { host: 3, away: 2 },
         },
-        async (src) => ({ path: src, width: 900, height: 672 }),
+        async (src) => ({ path: src, width: 1000, height: 907 }),
       );
 
       expect(path).toEqual("/tmp/full-poster.png");
       expect(env.fillTexts.includes("3 : 2")).toEqual(true);
-      expect(env.fillTexts.some((t) => t.includes("扫码看战报"))).toEqual(true);
+      expect(env.fillTexts.some((t) => t.includes("直达本场战报"))).toEqual(true);
     } finally {
       env.restore();
     }
+  });
+});
+
+describe("resolveMatchDetailIdFromOptions", () => {
+  test("restores 32-char compact hex scene into standard lowercase UUID", () => {
+    expect(
+      resolveMatchDetailIdFromOptions({ scene: "123E4567E89B12D3A456426614174000" }),
+    ).toEqual("123e4567-e89b-12d3-a456-426614174000");
+    expect(
+      resolveMatchDetailIdFromOptions({ scene: encodeURIComponent("123e4567e89b12d3a456426614174000") }),
+    ).toEqual("123e4567-e89b-12d3-a456-426614174000");
+    expect(
+      resolveMatchDetailIdFromOptions({ id: "123e4567-e89b-12d3-a456-426614174000" }),
+    ).toEqual("123e4567-e89b-12d3-a456-426614174000");
   });
 });

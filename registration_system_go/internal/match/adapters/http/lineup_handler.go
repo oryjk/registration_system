@@ -19,6 +19,7 @@ type LineupUseCase interface {
 	Get(context.Context, uuid.UUID) (application.LineupView, bool, error)
 	Save(context.Context, sharedauth.Actor, uuid.UUID, string, []domain.LineupSlot) (application.LineupView, error)
 	GenerateMiniCode(context.Context, sharedauth.Actor, uuid.UUID, string) (string, error)
+	GenerateMatchMiniCode(context.Context, sharedauth.Actor, uuid.UUID, string) (string, error)
 }
 
 type LineupHandler struct {
@@ -144,6 +145,18 @@ func (h *LineupHandler) Save(c *gin.Context) {
 
 // MiniCode GET /matches/:id/lineup/mini-code?env=release|trial|develop：生成排阵分享小程序码。
 func (h *LineupHandler) MiniCode(c *gin.Context) {
+	h.serveMiniCode(c, h.service.GenerateMiniCode)
+}
+
+// MatchMiniCode GET /matches/:id/mini-code?env=release|trial|develop：生成直达比赛详情页的分享小程序码。
+func (h *LineupHandler) MatchMiniCode(c *gin.Context) {
+	h.serveMiniCode(c, h.service.GenerateMatchMiniCode)
+}
+
+func (h *LineupHandler) serveMiniCode(
+	c *gin.Context,
+	generate func(context.Context, sharedauth.Actor, uuid.UUID, string) (string, error),
+) {
 	actor, ok := userActor(c)
 	if !ok {
 		return
@@ -161,7 +174,7 @@ func (h *LineupHandler) MiniCode(c *gin.Context) {
 		sharedhttpapi.WriteError(c, sharederror.New(sharederror.KindValidation, "小程序版本无效"))
 		return
 	}
-	imageURL, err := h.service.GenerateMiniCode(c.Request.Context(), actor, matchID, env)
+	imageURL, err := generate(c.Request.Context(), actor, matchID, env)
 	if err != nil {
 		sharedhttpapi.WriteError(c, err)
 		return
@@ -176,6 +189,7 @@ func (h *LineupHandler) RegisterPublicRoutes(group *gin.RouterGroup) {
 func (h *LineupHandler) RegisterUserRoutes(group *gin.RouterGroup) {
 	group.PUT("/matches/:id/lineup", h.Save)
 	group.GET("/matches/:id/lineup/mini-code", h.MiniCode)
+	group.GET("/matches/:id/mini-code", h.MatchMiniCode)
 }
 
 func (h *LineupHandler) RegisterRoutes(group *gin.RouterGroup) {

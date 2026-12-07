@@ -295,6 +295,21 @@ func TestLineupServiceGenerateMiniCode(t *testing.T) {
 		}
 	})
 
+	t.Run("generates match detail mini code with detail page", func(t *testing.T) {
+		repo := &fakeLineupRepository{match: match, matchFound: true}
+		codes := &fakeLineupMiniCodeGenerator{url: "https://cdn.example.com/detail-code.png"}
+		svc := NewLineupService(repo, fakeUserMatchAuthorizer{}, codes, fixedLineupClock{now: time.Now()})
+
+		got, err := svc.GenerateMatchMiniCode(context.Background(), actor, match.ID, "develop")
+		if err != nil {
+			t.Fatalf("GenerateMatchMiniCode 应成功: %v", err)
+		}
+		wantScene := hex.EncodeToString(match.ID[:])
+		if got != "https://cdn.example.com/detail-code.png" || codes.page != "pages/matches/detail" || codes.scene != wantScene || codes.environment != "develop" {
+			t.Fatalf("调用参数不符: url=%q page=%q scene=%q env=%q", got, codes.page, codes.scene, codes.environment)
+		}
+	})
+
 	t.Run("rejects invalid env or missing match or generator error", func(t *testing.T) {
 		repo := &fakeLineupRepository{match: match, matchFound: true}
 		codes := &fakeLineupMiniCodeGenerator{err: errors.New("wechat down")}

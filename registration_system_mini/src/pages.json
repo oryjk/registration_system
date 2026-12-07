@@ -17,18 +17,6 @@
       }
     },
     {
-      "path": "pages/honors/index",
-      "style": { "navigationBarTitleText": "足球年度荣誉", "navigationStyle": "custom" }
-    },
-    {
-      "path": "pages/venues/map",
-      "style": {
-        "navigationBarTitleText": "球场地图",
-        "navigationStyle": "custom",
-        "disableScroll": true
-      }
-    },
-    {
       "path": "pages/activities/index",
       "style": {
         "navigationBarTitleText": "约队大厅",
@@ -45,147 +33,9 @@
       }
     },
     {
-      "path": "pages/teams/create/index",
-      "style": {
-        "navigationBarTitleText": "创建球队",
-        "navigationStyle": "custom",
-        "disableScroll": false,
-        "enablePullDownRefresh": true
-      }
-    },
-    {
-      "path": "pages/teams/join/index",
-      "style": {
-        "navigationBarTitleText": "加入球队",
-        "navigationStyle": "custom",
-        "disableScroll": false,
-        "enablePullDownRefresh": true
-      }
-    },
-    {
-      "path": "pages/teams/detail/index",
-      "style": {
-        "navigationStyle": "custom",
-        "disableScroll": false,
-        "enablePullDownRefresh": true
-      }
-    },
-    {
-      "path": "pages/teams/fund/index",
-      "style": {
-        "navigationBarTitleText": "队费缴纳",
-        "navigationStyle": "custom",
-        "disableScroll": false,
-        "enablePullDownRefresh": true
-      }
-    },
-    {
-      "path": "pages/teams/invite/index",
-      "style": {
-        "navigationBarTitleText": "球队邀请",
-        "navigationStyle": "custom",
-        "disableScroll": false,
-        "enablePullDownRefresh": true
-      }
-    },
-    {
       "path": "pages/user/index",
       "style": {
         "navigationBarTitleText": "我的",
-        "navigationStyle": "custom",
-        "disableScroll": false
-      }
-    },
-    {
-      "path": "pages/user/matches/index",
-      "style": {
-        "navigationBarTitleText": "我的比赛",
-        "navigationStyle": "custom",
-        "disableScroll": false,
-        "enablePullDownRefresh": true
-      }
-    },
-    {
-      "path": "pages/user/settings/index",
-      "style": {
-        "navigationBarTitleText": "设置",
-        "navigationStyle": "custom",
-        "disableScroll": false,
-        "enablePullDownRefresh": true
-      }
-    },
-    {
-      "path": "pages/user/contact-developer/index",
-      "style": {
-        "navigationBarTitleText": "联系开发者",
-        "navigationStyle": "custom",
-        "disableScroll": false,
-        "enablePullDownRefresh": true
-      }
-    },
-    {
-      "path": "pages/home/matches/index",
-      "style": {
-        "navigationBarTitleText": "全部比赛",
-        "navigationStyle": "custom",
-        "disableScroll": false,
-        "enablePullDownRefresh": true
-      }
-    },
-    {
-      "path": "pages/notifications/index",
-      "style": {
-        "navigationBarTitleText": "消息中心",
-        "navigationStyle": "custom",
-        "disableScroll": false,
-        "enablePullDownRefresh": true
-      }
-    },
-    {
-      "path": "pages/messages/thread/index",
-      "style": {
-        "navigationBarTitleText": "球队留言",
-        "navigationStyle": "custom",
-        "disableScroll": false,
-        "enablePullDownRefresh": true
-      }
-    },
-    {
-      "path": "pages/billing/index",
-      "style": {
-        "navigationBarTitleText": "账单明细",
-        "navigationStyle": "custom",
-        "disableScroll": false,
-        "enablePullDownRefresh": true
-      }
-    },
-    {
-      "path": "pages/profile/setup/index",
-      "style": {
-        "navigationBarTitleText": "完善资料",
-        "navigationStyle": "custom",
-        "disableScroll": false,
-        "enablePullDownRefresh": true
-      }
-    },
-    {
-      "path": "pages/webview/index",
-      "style": {
-        "navigationBarTitleText": "详情",
-        "disableScroll": false
-      }
-    },
-    {
-      "path": "pages/chanlun/index",
-      "style": {
-        "navigationBarTitleText": "",
-        "disableScroll": true
-      }
-    },
-    {
-      "path": "pages/user/help/index",
-      "style": {
-        "navigationBarTitleText": "使用帮助",
         "navigationStyle": "custom",
         "disableScroll": false
       }
@@ -302,6 +152,75 @@
       ]
     },
     {
+      "root": "pages/teams/create",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "创建球队",
+            "navigationStyle": "custom",
+            "disableScroll": false,
+            "enablePullDownRefresh": true
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/teams/join",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "加入球队",
+            "navigationStyle": "custom",
+            "disableScroll": false,
+            "enablePullDownRefresh": true
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/teams/detail",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationStyle": "custom",
+            "disableScroll": false,
+            "enablePullDownRefresh": true
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/teams/fund",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "队费缴纳",
+            "navigationStyle": "custom",
+            "disableScroll": false,
+            "enablePullDownRefresh": true
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/teams/invite",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "球队邀请",
+            "navigationStyle": "custom",
+            "disableScroll": false,
+            "enablePullDownRefresh": true
+          }
+        }
+      ]
+    },
+    {
       "root": "pages/challenges",
       "pages": [
         {
@@ -311,6 +230,180 @@
             "navigationStyle": "custom",
             "disableScroll": false,
             "enablePullDownRefresh": true
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/honors",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "足球年度荣誉",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/venues",
+      "pages": [
+        {
+          "path": "map",
+          "style": {
+            "navigationBarTitleText": "球场地图",
+            "navigationStyle": "custom",
+            "disableScroll": true
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/billing",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "账单明细",
+            "navigationStyle": "custom",
+            "disableScroll": false,
+            "enablePullDownRefresh": true
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/notifications",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "消息中心",
+            "navigationStyle": "custom",
+            "disableScroll": false,
+            "enablePullDownRefresh": true
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/messages",
+      "pages": [
+        {
+          "path": "thread/index",
+          "style": {
+            "navigationBarTitleText": "球队留言",
+            "navigationStyle": "custom",
+            "disableScroll": false,
+            "enablePullDownRefresh": true
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/profile",
+      "pages": [
+        {
+          "path": "setup/index",
+          "style": {
+            "navigationBarTitleText": "完善资料",
+            "navigationStyle": "custom",
+            "disableScroll": false,
+            "enablePullDownRefresh": true
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/home/matches",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "全部比赛",
+            "navigationStyle": "custom",
+            "disableScroll": false,
+            "enablePullDownRefresh": true
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/user/matches",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "我的比赛",
+            "navigationStyle": "custom",
+            "disableScroll": false,
+            "enablePullDownRefresh": true
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/user/settings",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "设置",
+            "navigationStyle": "custom",
+            "disableScroll": false,
+            "enablePullDownRefresh": true
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/user/contact-developer",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "联系开发者",
+            "navigationStyle": "custom",
+            "disableScroll": false,
+            "enablePullDownRefresh": true
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/user/help",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "使用帮助",
+            "navigationStyle": "custom",
+            "disableScroll": false
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/webview",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "详情",
+            "disableScroll": false
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/chanlun",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "",
+            "disableScroll": true
           }
         }
       ]
