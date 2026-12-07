@@ -273,7 +273,7 @@ export function buildHomeRedesignHero(
     awayName: opponent.displayName,
     awayInitial: opponent.displayName.slice(0, 1) || "客",
     awayLogoUrl,
-    useMysteryCrest: !awayLogoUrl && opponent.isMystery,
+    useMysteryCrest: !awayLogoUrl,
     dateLabel,
     timeLabel,
     venue: actionState.venue,

@@ -88,7 +88,7 @@ function handleTap() {
             @error="markImageFailed('away', item.awayLogoUrl)"
           />
           <image
-            v-else-if="item.useMysteryCrest && minioImageSrc(HOME_REDESIGN_ASSETS.mysteryCrest)"
+            v-else-if="minioImageSrc(HOME_REDESIGN_ASSETS.mysteryCrest)"
             class="team-crest__img"
             :src="minioImageSrc(HOME_REDESIGN_ASSETS.mysteryCrest)"
             mode="aspectFit"

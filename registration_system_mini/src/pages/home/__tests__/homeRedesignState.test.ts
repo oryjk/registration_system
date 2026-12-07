@@ -85,6 +85,15 @@ describe("homeRedesignState", () => {
     expect(joinedHero.ctaLabel).toEqual("看详情 ›");
     expect(joinedHero.ctaPulse).toEqual(false);
 
+    // 有客队队名（如 homie）但无 logo 时，同样展示神秘之师盾徽。
+    const namedNoLogoCard = toHomeMatchCard(
+      { ...baseActionSource, opponent_name: "homie" },
+      "upcoming",
+    );
+    const namedNoLogoHero = buildHomeRedesignHero(namedNoLogoCard, null, now);
+    expect(namedNoLogoHero.awayName).toEqual("homie");
+    expect(namedNoLogoHero.useMysteryCrest).toEqual(true);
+
     const detailWithAwayLogo = {
       match: {
         id: card.id,
