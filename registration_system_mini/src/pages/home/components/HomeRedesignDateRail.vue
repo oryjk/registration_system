@@ -98,7 +98,7 @@ const thumbStyle = computed(() => {
 }
 
 .date-chip--active {
-  background: linear-gradient(180deg, #1ec95c 0%, #13a94b 100%);
+  background: #16b954;
   color: #ffffff;
   box-shadow: 0 12rpx 28rpx rgba(22, 185, 84, 0.28);
 }

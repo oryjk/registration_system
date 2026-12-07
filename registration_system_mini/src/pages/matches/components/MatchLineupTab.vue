@@ -221,7 +221,7 @@ const hasAnySubs = computed(() => pitchSlots.value.some((slot) => slot.subs.leng
   line-height: 80rpx;
   border-radius: 999rpx;
   border: 0;
-  background: linear-gradient(135deg, #1ec95c 0%, #13a94b 100%);
+  background: #16b954;
   color: #ffffff;
   font-size: 28rpx;
   font-weight: 700;

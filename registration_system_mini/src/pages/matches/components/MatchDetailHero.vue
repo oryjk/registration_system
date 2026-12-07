@@ -534,7 +534,7 @@ const rightKitDots = computed(() => (props.isVenueMatch ? [] : awayKit.value.dot
   gap: 8rpx;
   padding: 12rpx 24rpx;
   border-radius: 999rpx;
-  background: linear-gradient(135deg, #1ec95c 0%, #13a94b 100%);
+  background: #16b954;
   box-shadow: 0 8rpx 26rpx rgba(22, 185, 84, 0.38);
   max-width: 100%;
 }

@@ -456,7 +456,7 @@ const clampedPct = computed(() => Math.max(0, Math.min(100, props.progressPct ??
 }
 
 .feed-cta--primary {
-  background: linear-gradient(135deg, #1ec95c 0%, #10a34a 100%);
+  background: #16b954;
   box-shadow: 0 8rpx 18rpx rgba(22, 185, 84, 0.28);
 }
 

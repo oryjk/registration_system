@@ -423,7 +423,7 @@ function handleTap() {
   height: 56rpx;
   padding: 0 28rpx;
   border-radius: 999rpx;
-  background: linear-gradient(135deg, #1ec95c 0%, #13a94b 100%);
+  background: #16b954;
   box-shadow: 0 8rpx 24rpx rgba(22, 185, 84, 0.36);
 }
 

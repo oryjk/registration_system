@@ -655,7 +655,7 @@ function handleCreateIndividualChallenge() {
   width: 116rpx;
   height: 116rpx;
   border-radius: 50%;
-  background: linear-gradient(145deg, #1ec95c 0%, #10a34a 100%);
+  background: #16b954;
   box-shadow: 0 16rpx 44rpx rgba(22, 185, 84, 0.40);
   display: flex;
   align-items: center;
@@ -907,7 +907,7 @@ function handleCreateIndividualChallenge() {
 }
 
 .create-menu-action-button {
-  background: linear-gradient(145deg, #1ec95c 0%, #10a34a 100%);
+  background: #16b954;
   box-shadow: 0 12rpx 32rpx rgba(22, 185, 84, 0.34);
 }
 

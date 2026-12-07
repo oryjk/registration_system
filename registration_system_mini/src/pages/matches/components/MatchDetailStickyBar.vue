@@ -462,7 +462,7 @@ const dockStatus = computed(() => {
   padding: 0 28rpx;
   border-radius: 999rpx;
   border: 0;
-  background: linear-gradient(135deg, #1ec95c 0%, #10a34a 100%);
+  background: #16b954;
   color: #ffffff;
   font-size: 30rpx;
   font-weight: 700;
@@ -488,12 +488,12 @@ const dockStatus = computed(() => {
 }
 
 .bar-primary-btn--pay {
-  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  background: #f97316;
   box-shadow: 0 10rpx 28rpx rgba(234, 88, 12, 0.32);
 }
 
 .bar-primary-btn--report {
-  background: linear-gradient(135deg, #1ec95c 0%, #10a34a 100%);
+  background: #16b954;
   box-shadow: 0 10rpx 28rpx rgba(22, 185, 84, 0.34);
 }
 

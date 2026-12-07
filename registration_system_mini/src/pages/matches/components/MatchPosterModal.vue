@@ -436,12 +436,12 @@ function stepPreset(delta: -1 | 1) {
 }
 
 .poster-action-circle--wechat {
-  background: linear-gradient(135deg, #22c55e 0%, #16b954 100%);
+  background: #16b954;
   box-shadow: 0 10rpx 24rpx rgba(22, 185, 84, 0.32);
 }
 
 .poster-action-circle--album {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  background: #059669;
   box-shadow: 0 10rpx 24rpx rgba(16, 185, 129, 0.28);
 }
 

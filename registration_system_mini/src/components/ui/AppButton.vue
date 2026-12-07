@@ -172,7 +172,7 @@ function handleClick(event: { stopPropagation?: () => void }) {
 /* 微信端所有主按钮统一为无边框鲜活草坪绿实心大药丸，与 H5 隔离。 */
 .ui-button--dark,
 .ui-button--lime {
-  --ui-button-current-bg: linear-gradient(135deg, #1ec95c 0%, #10a34a 100%);
+  --ui-button-current-bg: #16b954;
   --ui-button-current-fg: #ffffff;
   border: 0;
   box-shadow: 0 8rpx 22rpx rgba(22, 185, 84, 0.28);

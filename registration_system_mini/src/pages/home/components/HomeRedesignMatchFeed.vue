@@ -24,16 +24,13 @@ const TABS: ReadonlyArray<{ key: HomeRedesignTabKey; label: string }> = [
   { key: "ended", label: "历史战报" },
 ];
 
-/** 绿茵主色双峰波浪下划线（内联 SVG Data URI，高清无锯齿、零网络请求）。 */
+/** 绿茵主色手绘折线波浪下划线（内联 SVG Data URI，高清无锯齿、零网络请求）。 */
 const GREEN_TAB_WAVE_DATA_URI =
   "data:image/svg+xml," +
   encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="24" viewBox="0 0 120 24" fill="none">' +
-      '<defs><linearGradient id="g" x1="0" y1="12" x2="120" y2="12" gradientUnits="userSpaceOnUse">' +
-      '<stop offset="0%" stop-color="#16b954"/><stop offset="100%" stop-color="#4ade80"/>' +
-      "</linearGradient></defs>" +
-      '<path d="M8 18 C22 5, 38 5, 50 14 C62 22, 76 7, 90 13 C100 17, 108 14, 114 8" ' +
-      'stroke="url(#g)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="116" height="26" viewBox="0 0 116 26" fill="none">' +
+      '<path d="M4.2 20.2 C16.5 11.6, 30.5 6.4, 39.2 6.5 C42.5 6.6, 43.2 14.6, 46.5 14.6 C52.5 14.6, 64.5 6.7, 75.2 6.5 C78.6 6.4, 76.6 10.8, 70.8 14.8 C65.2 18.6, 67.2 19.8, 71.8 18.0 C84.5 13.2, 98.5 9.2, 113.5 7.1" ' +
+      'stroke="#16b954" stroke-width="8.2" stroke-linecap="butt" stroke-linejoin="round"/></svg>',
   );
 
 function buildBadges(item: HomeRedesignMatchItem): MatchFeedBadge[] {
@@ -156,7 +153,7 @@ function emptyCopy(): string {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0 6rpx 26rpx;
+  padding: 0 6rpx 28rpx;
 }
 
 .home-tab__label {
@@ -177,8 +174,8 @@ function emptyCopy(): string {
   left: 50%;
   bottom: 0;
   transform: translateX(-50%);
-  width: 124rpx;
-  height: 22rpx;
+  width: 116rpx;
+  height: 26rpx;
   pointer-events: none;
 }
 
@@ -190,7 +187,7 @@ function emptyCopy(): string {
   width: 68rpx;
   height: 8rpx;
   border-radius: 999rpx;
-  background: linear-gradient(90deg, #16b954 0%, #4ade80 100%);
+  background: #16b954;
 }
 
 .match-list {

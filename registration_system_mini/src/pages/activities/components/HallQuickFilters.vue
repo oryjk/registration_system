@@ -109,7 +109,7 @@ const sizeFilters: Array<{ key: HallMatchSizeFilter; label: string }> = [
 .hall-filters { gap: 14rpx; }
 .hall-filters-row { gap: 14rpx; }
 .hall-filter-chip, .hall-filter-chip-size { border: 2rpx solid rgba(22, 185, 84, 0.14); height: auto; min-height: 60rpx; padding: 10rpx 26rpx; border-radius: 999rpx; background: rgba(255, 255, 255, 0.96); box-shadow: 0 4rpx 14rpx rgba(15, 42, 28, 0.045); font-size: 24rpx; font-weight: 600; color: #475569; }
-.hall-filter-chip-active { background: linear-gradient(135deg, #1ec95c 0%, #10a34a 100%); color: #ffffff; font-weight: 700; border-color: transparent; box-shadow: 0 8rpx 20rpx rgba(22, 185, 84, 0.28); }
+.hall-filter-chip-active { background: #16b954; color: #ffffff; font-weight: 700; border-color: transparent; box-shadow: 0 8rpx 20rpx rgba(22, 185, 84, 0.28); }
 .hall-filter-chip:not(.hall-filter-chip-active) { color: #334155; }
 /* #endif */
 </style>
