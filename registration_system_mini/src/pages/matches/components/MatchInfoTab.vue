@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import AppIcon from "@/components/ui/AppIcon.vue";
+import KitPieceIcons from "./KitPieceIcons.vue";
 import type { BackendActivity } from "@/types/backend";
 import {
   buildHeroKitDisplay,
@@ -47,21 +48,20 @@ const hasCoordinates = computed(
   () => props.match.location_latitude != null && props.match.location_longitude != null,
 );
 
-const homeKit = computed(() =>
-  buildHeroKitDisplay({
-    shirt: props.homeTeamColor,
-    shorts: props.homeShortsColor ?? props.match.host_shorts_color,
-    socks: props.homeSocksColor ?? props.match.host_socks_color,
-  }),
-);
+const homeKitColors = computed(() => ({
+  shirt: props.homeTeamColor,
+  shorts: props.homeShortsColor ?? props.match.host_shorts_color,
+  socks: props.homeSocksColor ?? props.match.host_socks_color,
+}));
 
-const awayKit = computed(() =>
-  buildHeroKitDisplay({
-    shirt: props.awayTeamColor,
-    shorts: props.awayShortsColor ?? props.match.away_shorts_color,
-    socks: props.awaySocksColor ?? props.match.away_socks_color,
-  }),
-);
+const awayKitColors = computed(() => ({
+  shirt: props.awayTeamColor,
+  shorts: props.awayShortsColor ?? props.match.away_shorts_color,
+  socks: props.awaySocksColor ?? props.match.away_socks_color,
+}));
+
+const homeKit = computed(() => buildHeroKitDisplay(homeKitColors.value));
+const awayKit = computed(() => buildHeroKitDisplay(awayKitColors.value));
 
 const descriptionLines = computed(() => splitMatchDescription(props.match.description));
 </script>
@@ -110,14 +110,24 @@ const descriptionLines = computed(() => splitMatchDescription(props.match.descri
         <view class="info-kv">
           <text class="info-kv__label">{{ homeTeamLabel }} 球服</text>
           <view class="info-kit">
-            <view v-for="(hex, idx) in homeKit.dots" :key="`ih-${idx}`" class="info-kit__dot" :style="{ backgroundColor: hex }" />
+            <KitPieceIcons
+              :shirt-color="homeKitColors.shirt"
+              :shorts-color="homeKitColors.shorts"
+              :socks-color="homeKitColors.socks"
+              size="sm"
+            />
             <text class="info-kv__val">{{ homeKit.summary }}</text>
           </view>
         </view>
         <view class="info-kv">
           <text class="info-kv__label">{{ displayOpponentLabel }} 球服</text>
           <view class="info-kit">
-            <view v-for="(hex, idx) in awayKit.dots" :key="`ia-${idx}`" class="info-kit__dot" :style="{ backgroundColor: hex }" />
+            <KitPieceIcons
+              :shirt-color="awayKitColors.shirt"
+              :shorts-color="awayKitColors.shorts"
+              :socks-color="awayKitColors.socks"
+              size="sm"
+            />
             <text class="info-kv__val">{{ awayKit.summary }}</text>
           </view>
         </view>
@@ -216,16 +226,7 @@ const descriptionLines = computed(() => splitMatchDescription(props.match.descri
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8rpx;
-}
-
-.info-kit__dot {
-  width: 20rpx;
-  height: 20rpx;
-  border-radius: 999rpx;
-  border: 2rpx solid rgba(15, 23, 42, 0.16);
-  flex-shrink: 0;
-  box-sizing: border-box;
+  gap: 12rpx;
 }
 
 .desc-list {

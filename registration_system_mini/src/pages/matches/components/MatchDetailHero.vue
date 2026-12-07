@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import AppIcon from "@/components/ui/AppIcon.vue";
+import KitPieceIcons from "./KitPieceIcons.vue";
 import { useMinioImages } from "@/composables/useMinioImages";
 import type { BackendActivity } from "@/types/backend";
 import type { AppMatchPublicationMode } from "@/types/match";
@@ -103,21 +104,20 @@ const rightTeamName = computed(() => {
   });
 });
 
-const homeKit = computed(() =>
-  buildHeroKitDisplay({
-    shirt: props.homeTeamColor,
-    shorts: props.homeShortsColor ?? props.match.host_shorts_color,
-    socks: props.homeSocksColor ?? props.match.host_socks_color,
-  }),
-);
+const homeKitColors = computed(() => ({
+  shirt: props.homeTeamColor,
+  shorts: props.homeShortsColor ?? props.match.host_shorts_color,
+  socks: props.homeSocksColor ?? props.match.host_socks_color,
+}));
 
-const awayKit = computed(() =>
-  buildHeroKitDisplay({
-    shirt: props.awayTeamColor,
-    shorts: props.awayShortsColor ?? props.match.away_shorts_color,
-    socks: props.awaySocksColor ?? props.match.away_socks_color,
-  }),
-);
+const awayKitColors = computed(() => ({
+  shirt: props.awayTeamColor,
+  shorts: props.awayShortsColor ?? props.match.away_shorts_color,
+  socks: props.awaySocksColor ?? props.match.away_socks_color,
+}));
+
+const homeKit = computed(() => buildHeroKitDisplay(homeKitColors.value));
+const awayKit = computed(() => buildHeroKitDisplay(awayKitColors.value));
 
 const homeInitial = computed(() => Array.from(leftTeamName.value).slice(0, 2).join("") || "主");
 const awayCrestMode = computed(() =>
@@ -139,8 +139,8 @@ const rightSubText = computed(() => {
   return awayKit.value.summary;
 });
 
-const leftKitDots = computed(() => (props.isVenueMatch ? [] : homeKit.value.dots));
-const rightKitDots = computed(() => (props.isVenueMatch ? [] : awayKit.value.dots));
+const showLeftKitIcons = computed(() => !props.isVenueMatch && homeKit.value.dots.length > 0);
+const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.value !== "empty" && awayKit.value.dots.length > 0);
 </script>
 
 <template>
@@ -184,14 +184,14 @@ const rightKitDots = computed(() => (props.isVenueMatch ? [] : awayKit.value.dot
 
         <text class="hero-team__name">{{ leftTeamName }}</text>
         <view class="hero-team__kit">
-          <view v-if="leftKitDots.length" class="kit-dots">
-            <view
-              v-for="(hex, idx) in leftKitDots"
-              :key="`h-${idx}`"
-              class="kit-dot"
-              :style="{ backgroundColor: hex }"
-            />
-          </view>
+          <KitPieceIcons
+            v-if="showLeftKitIcons"
+            :shirt-color="homeKitColors.shirt"
+            :shorts-color="homeKitColors.shorts"
+            :socks-color="homeKitColors.socks"
+            size="sm"
+            on-dark
+          />
           <text class="hero-team__kit-text">{{ leftSubText }}</text>
         </view>
       </view>
@@ -247,14 +247,14 @@ const rightKitDots = computed(() => (props.isVenueMatch ? [] : awayKit.value.dot
 
         <text class="hero-team__name">{{ rightTeamName }}</text>
         <view class="hero-team__kit">
-          <view v-if="rightKitDots.length && awayCrestMode !== 'empty'" class="kit-dots">
-            <view
-              v-for="(hex, idx) in rightKitDots"
-              :key="`a-${idx}`"
-              class="kit-dot"
-              :style="{ backgroundColor: hex }"
-            />
-          </view>
+          <KitPieceIcons
+            v-if="showRightKitIcons"
+            :shirt-color="awayKitColors.shirt"
+            :shorts-color="awayKitColors.shorts"
+            :socks-color="awayKitColors.socks"
+            size="sm"
+            on-dark
+          />
           <text class="hero-team__kit-text">{{ rightSubText }}</text>
         </view>
       </view>
@@ -459,21 +459,6 @@ const rightKitDots = computed(() => (props.isVenueMatch ? [] : awayKit.value.dot
   flex-wrap: wrap;
   gap: 8rpx;
   max-width: 100%;
-}
-
-.kit-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 5rpx;
-  flex-shrink: 0;
-}
-
-.kit-dot {
-  width: 16rpx;
-  height: 16rpx;
-  border-radius: 999rpx;
-  border: 2rpx solid rgba(255, 255, 255, 0.56);
-  box-sizing: border-box;
 }
 
 .hero-team__kit-text {
