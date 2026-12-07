@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+// #ifdef MP-WEIXIN
+import { useAccentTheme } from "@/stores/theme";
+// #endif
 import type { AttendanceCalendarDay, AttendanceCalendarMonth, AttendanceCalendarRecord } from "../teamStatsState";
 
 defineProps<{
@@ -11,6 +14,9 @@ defineProps<{
 const weekDays = ["日", "一", "二", "三", "四", "五", "六"];
 const selectedDateKey = ref("");
 const selectedRecords = ref<AttendanceCalendarRecord[]>([]);
+// #ifdef MP-WEIXIN
+const { themePageStyle } = useAccentTheme();
+// #endif
 const selectedTitle = computed(() => {
   if (!selectedDateKey.value) return "比赛信息";
   const [, month, day] = selectedDateKey.value.split("-");
@@ -84,6 +90,25 @@ function closeDayMatches() {
     </view>
     <view v-else class="stats-empty stats-empty-inner">今年还没有球队比赛记录。</view>
 
+    <!-- #ifdef MP-WEIXIN -->
+    <root-portal v-if="selectedRecords.length">
+      <view class="app-theme-scope calendar-popup-mask" :style="themePageStyle" @tap="closeDayMatches">
+        <view class="calendar-popup" @tap.stop>
+          <view class="calendar-popup-head">
+            <text class="calendar-popup-title">{{ selectedTitle }}</text>
+            <text class="calendar-popup-close" @tap="closeDayMatches">关闭</text>
+          </view>
+          <view class="calendar-popup-list">
+            <view v-for="record in selectedRecords" :key="record.activityId" class="calendar-popup-item ui-list-row">
+              <text class="calendar-popup-match">{{ record.activityName }}</text>
+              <text class="calendar-popup-location">{{ record.location }}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </root-portal>
+    <!-- #endif -->
+    <!-- #ifndef MP-WEIXIN -->
     <view v-if="selectedRecords.length" class="calendar-popup-mask" @tap="closeDayMatches">
       <view class="calendar-popup" @tap.stop>
         <view class="calendar-popup-head">
@@ -98,6 +123,7 @@ function closeDayMatches() {
         </view>
       </view>
     </view>
+    <!-- #endif -->
   </view>
 </template>
 

@@ -2,6 +2,9 @@
 import { useMinioImages } from "@/composables/useMinioImages";
 import { computed } from "vue";
 import { useAccentTheme } from "@/stores/theme";
+// #ifdef MP-WEIXIN
+import { useSwipeTabHeight } from "@/composables/useSwipeTabHeight";
+// #endif
 import AppTabHeader from "@/components/AppTabHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
@@ -111,6 +114,44 @@ function handleGoBack() {
   uni.navigateBack({ delta: 1 });
 }
 
+// #ifdef MP-WEIXIN
+const manageModeIndex = computed(() => {
+  const idx = modeOptions.value.findIndex((item) => item.value === activeMode.value);
+  return idx >= 0 ? idx : 0;
+});
+
+const manageMeasureKey = computed(() =>
+  [
+    activeMode.value,
+    modeOptions.value.map((item) => item.value).join(","),
+    leadershipMembers.value.length,
+    regularMembers.value.length,
+    frozenMembers.value.length,
+    userSearchResults.value.length,
+    activityMatches.value.length,
+    expandedActivityId.value,
+    activityAttendanceLoading.value ? "1" : "0",
+    canDissolveTeam.value ? "1" : "0",
+  ].join("|"),
+);
+
+const { swiperStyle: manageSwiperStyle } = useSwipeTabHeight({
+  getActiveSelector: () => `#team-manage-pane-${activeMode.value}`,
+  deps: manageMeasureKey,
+  minHeightPx: 260,
+  settleDelayMs: 100,
+});
+
+function handleManageSwiperChange(event: { detail?: { current?: number } }) {
+  const nextIndex = event?.detail?.current;
+  if (typeof nextIndex !== "number") return;
+  const next = modeOptions.value[nextIndex];
+  if (next && next.value !== activeMode.value) {
+    handleModeChange(next.value);
+  }
+}
+// #endif
+
 // page-meta：主题变量覆盖 + 出勤弹窗打开时锁定滚动。
 const { themePageStyle } = useAccentTheme();
 const metaPageStyle = computed(() =>
@@ -153,6 +194,88 @@ const metaPageStyle = computed(() =>
         />
         </view>
 
+        <!-- #ifdef MP-WEIXIN -->
+        <swiper
+          class="manage-swiper"
+          :current="manageModeIndex"
+          :duration="260"
+          :style="manageSwiperStyle"
+          @change="handleManageSwiperChange"
+        >
+          <swiper-item v-for="mode in modeOptions" :key="mode.value" class="manage-swiper__item">
+            <view :id="`team-manage-pane-${mode.value}`" class="manage-swiper-pane">
+              <view v-if="mode.value === 'profile'" class="team-profile-sections">
+                <TeamProfilePanel
+                  :current-team="currentTeam"
+                  :can-manage-members="canManageMembers"
+                  :form="teamProfileForm"
+                  :can-update="canUpdateTeamProfile"
+                  :submitting="submitting"
+                  :uploading-logo="isUploadingLogo"
+                  @submit="handleUpdateTeamProfile"
+                  @upload-logo="handleUploadTeamLogo"
+                />
+
+                <TeamJoinPasswordPanel
+                  v-if="canManageMembers"
+                  :requires-password="requiresPassword"
+                  :form="joinPasswordForm"
+                  :can-submit="canSubmitJoinPassword"
+                  :submitting="submitting"
+                  @submit="handleUpdateJoinPassword"
+                  @clear="handleClearJoinPassword"
+                />
+
+                <TeamDissolvePanel
+                  v-if="canDissolveTeam"
+                  :submitting="submitting"
+                  @dissolve="handleDissolveTeam"
+                />
+              </view>
+
+              <TeamMemberManager
+                v-else-if="mode.value === 'members'"
+                :current-team="currentTeam"
+                :can-manage-members="canManageMembers"
+                v-model:user-search-keyword="userSearchKeyword"
+                :user-searching="userSearching"
+                :user-search-results="userSearchResults"
+                :selected-candidate="selectedCandidate"
+                :member-form="memberForm"
+                :leadership-members="leadershipMembers"
+                :regular-members="regularMembers"
+                :frozen-members="frozenMembers"
+                :submitting="submitting"
+                :member-name="memberName"
+                :member-avatar-url="memberAvatarUrl"
+                :member-initial="memberInitial"
+                :is-current-member="isCurrentMember"
+                :is-captain-member="isCaptainMember"
+                :candidate-action-label="candidateActionLabel"
+                @search-users="handleSearchUsers"
+                @candidate-tap="handleCandidateTap"
+                @add-member="handleAddMember"
+                @open-member-attendance="handleOpenMemberAttendance"
+                @edit-member="handleEditMember"
+                @toggle-member-status="handleToggleMemberStatus"
+                @remove-member="handleRemoveMember"
+              />
+
+              <TeamActivityAttendancePanel
+                v-else-if="mode.value === 'attendance'"
+                :current-team="currentTeam"
+                :loading="activityAttendanceLoading"
+                :matches="activityMatches"
+                :expanded-activity-id="expandedActivityId"
+                :match-attendance-by-id="matchAttendanceById"
+                :format-attendance-date="formatAttendanceDate"
+                @toggle-activity="toggleActivityMatch"
+              />
+            </view>
+          </swiper-item>
+        </swiper>
+        <!-- #endif -->
+        <!-- #ifndef MP-WEIXIN -->
         <view v-if="activeMode === 'profile'" class="team-profile-sections">
           <TeamProfilePanel
             :current-team="currentTeam"
@@ -220,6 +343,7 @@ const metaPageStyle = computed(() =>
           :format-attendance-date="formatAttendanceDate"
           @toggle-activity="toggleActivityMatch"
         />
+        <!-- #endif -->
       </template>
 
       <AppSurface v-else-if="isManagementBlocked" variant="outlined">
@@ -330,6 +454,22 @@ const metaPageStyle = computed(() =>
   gap: 24rpx;
   margin-top: 0;
 }
+
+/* #ifdef MP-WEIXIN */
+.manage-swiper {
+  width: calc(100% + 16rpx);
+  margin: 0 -8rpx;
+  transition: height 220ms cubic-bezier(0.33, 0, 0.2, 1);
+}
+.manage-swiper__item,
+.manage-swiper-pane {
+  width: 100%;
+  box-sizing: border-box;
+}
+.manage-swiper-pane {
+  padding: 0 8rpx 20rpx;
+}
+/* #endif */
 
 .team-manage-page {
   min-height: 100vh;

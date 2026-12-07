@@ -17,6 +17,7 @@ import MatchSignupCountSheet from "./components/MatchSignupCountSheet.vue";
 import RunningLoader from "@/components/ui/RunningLoader.vue";
 import MatchFinishCard from "./components/MatchFinishCard.vue";
 // #ifdef MP-WEIXIN
+import { useSwipeTabHeight } from "@/composables/useSwipeTabHeight";
 import MatchFinishDialog from "./components/MatchFinishDialog.vue";
 import MatchShareBgSheet from "./components/MatchShareBgSheet.vue";
 import TeamVipSheet from "./components/TeamVipSheet.vue";
@@ -397,6 +398,43 @@ onShareTimeline(() => ({
   imageUrl: shareCardImageUrl.value,
 }));
 
+// #ifdef MP-WEIXIN
+const detailTabIndex = computed(() => {
+  const idx = mpRedesign.tabs.value.findIndex((t) => t.key === mpRedesign.activeTab.value);
+  return idx >= 0 ? idx : 0;
+});
+
+const detailTabMeasureKey = computed(() =>
+  [
+    mpRedesign.activeTab.value,
+    mpRedesign.tabs.value.map((t) => t.key).join(","),
+    match.value?.id ?? "",
+    joinedCount.value,
+    participantPreview.value.length,
+    savedLineup.value ? "1" : "0",
+    matchApplications.value.length,
+    canEditMatch.value ? "1" : "0",
+    matchScore.recordedScore.value ? `${matchScore.recordedScore.value.host}-${matchScore.recordedScore.value.away}` : "",
+  ].join("|"),
+);
+
+const { swiperStyle: detailTabSwiperStyle } = useSwipeTabHeight({
+  getActiveSelector: () => `#mp-detail-pane-${mpRedesign.activeTab.value}`,
+  deps: detailTabMeasureKey,
+  minHeightPx: 260,
+  settleDelayMs: 100,
+});
+
+function handleDetailTabSwiperChange(event: { detail?: { current?: number } }) {
+  const nextIndex = event?.detail?.current;
+  if (typeof nextIndex !== "number") return;
+  const nextTab = mpRedesign.tabs.value[nextIndex];
+  if (nextTab && nextTab.key !== mpRedesign.activeTab.value) {
+    mpRedesign.activeTab.value = nextTab.key;
+  }
+}
+// #endif
+
 // page-meta：主题变量覆盖 + 任一弹层打开时锁定滚动。
 const { themePageStyle } = useAccentTheme();
 const metaPageStyle = computed(() => {
@@ -489,130 +527,142 @@ const metaPageStyle = computed(() => {
               : '',
           ]"
         >
-          <MatchSignupTab
-            v-if="mpRedesign.activeTab.value === 'signup'"
-            :publication-mode="sourceMatch?.publication_mode"
-            :home-team-label="homeTeamLabel"
-            :my-team-label="mpRedesign.myRegistrationTeamLabel.value"
-            :selected-group-id="registrationGroupId"
-            :is-pickup-match="usesSignupSheet"
-            :is-venue-match="isVenueMatch"
-            :joined-count="joinedCount"
-            :required-players="selectedGroupMinPlayers ?? 0"
-            :max-players="selectedGroupMaxPlayers ?? 0"
-            :participant-preview="participantPreview"
-            :team-progress="teamProgressItems"
-            :team-member-groups="teamMemberRegistrationGroups"
-            @avatar-select="openAvatarPreview"
-            @open-roster="mpRedesign.openRosterSheet"
+          <swiper
+            class="mp-detail-swiper"
+            :current="detailTabIndex"
+            :duration="260"
+            :style="detailTabSwiperStyle"
+            @change="handleDetailTabSwiperChange"
           >
-            <template #venue-sides>
-              <MatchVenueSides
-                v-if="isVenueMatch"
-                :sides="venueSideCards"
-                :can-claim="canClaimSide"
-                :busy="venueSideBusy"
-                @claim="handleClaimSide"
-                @release="handleReleaseSide"
-              />
-            </template>
-          </MatchSignupTab>
+            <swiper-item v-for="tab in mpRedesign.tabs.value" :key="tab.key" class="mp-detail-swiper__item">
+              <view :id="`mp-detail-pane-${tab.key}`" class="mp-detail-pane">
+                <MatchSignupTab
+                  v-if="tab.key === 'signup'"
+                  :publication-mode="sourceMatch?.publication_mode"
+                  :home-team-label="homeTeamLabel"
+                  :my-team-label="mpRedesign.myRegistrationTeamLabel.value"
+                  :selected-group-id="registrationGroupId"
+                  :is-pickup-match="usesSignupSheet"
+                  :is-venue-match="isVenueMatch"
+                  :joined-count="joinedCount"
+                  :required-players="selectedGroupMinPlayers ?? 0"
+                  :max-players="selectedGroupMaxPlayers ?? 0"
+                  :participant-preview="participantPreview"
+                  :team-progress="teamProgressItems"
+                  :team-member-groups="teamMemberRegistrationGroups"
+                  @avatar-select="openAvatarPreview"
+                  @open-roster="mpRedesign.openRosterSheet"
+                >
+                  <template #venue-sides>
+                    <MatchVenueSides
+                      v-if="isVenueMatch"
+                      :sides="venueSideCards"
+                      :can-claim="canClaimSide"
+                      :busy="venueSideBusy"
+                      @claim="handleClaimSide"
+                      @release="handleReleaseSide"
+                    />
+                  </template>
+                </MatchSignupTab>
 
-          <MatchLineupTab
-            v-else-if="mpRedesign.activeTab.value === 'lineup'"
-            :saved-lineup="savedLineup"
-            :lineup-summary-text="lineupSummaryText"
-            :my-lineup-role-text="myLineupRoleText"
-            :can-edit-lineup="canEditMatch"
-            :current-user-id="currentUser?.id"
-            @open-lineup="openMatchLineup"
-          />
+                <MatchLineupTab
+                  v-else-if="tab.key === 'lineup'"
+                  :saved-lineup="savedLineup"
+                  :lineup-summary-text="lineupSummaryText"
+                  :my-lineup-role-text="myLineupRoleText"
+                  :can-edit-lineup="canEditMatch"
+                  :current-user-id="currentUser?.id"
+                  @open-lineup="openMatchLineup"
+                />
 
-          <MatchInfoTab
-            v-else-if="mpRedesign.activeTab.value === 'info'"
-            :match="match"
-            :match-kind-label="matchKindLabel"
-            :match-clock-label="matchClockLabel"
-            :match-location="matchLocation"
-            :fee-label="matchFeeLabel"
-            :countdown-text="countdownText"
-            :is-pickup-match="isPickupMatch"
-            :home-team-label="homeTeamLabel"
-            :display-opponent-label="displayOpponentLabel"
-            :home-team-color="homeTeamColor"
-            :away-team-color="awayTeamColor"
-            :home-shorts-color="sourceMatch?.host_shorts_color"
-            :home-socks-color="sourceMatch?.host_socks_color"
-            :away-shorts-color="sourceMatch?.away_shorts_color"
-            :away-socks-color="sourceMatch?.away_socks_color"
-            @open-location="openMatchLocation"
-          >
-            <template #captain>
-              <MatchCaptainContact
-                v-if="captainContactCaptain && matchId"
-                :captain="captainContactCaptain"
-                :embedded="false"
-                :match-id="matchId"
-                :popup-visible="captainContact.popupVisible.value"
-                :content="captainContact.content.value"
-                :is-submitting="captainContact.isSubmitting.value"
-                @avatar-select="openAvatarPreview"
-                @open="captainContact.open"
-                @close="captainContact.close"
-                @update:content="captainContact.content.value = $event"
-                @submit="void captainContact.submit(matchId)"
-              />
-            </template>
-          </MatchInfoTab>
+                <MatchInfoTab
+                  v-else-if="tab.key === 'info'"
+                  :match="match"
+                  :match-kind-label="matchKindLabel"
+                  :match-clock-label="matchClockLabel"
+                  :match-location="matchLocation"
+                  :fee-label="matchFeeLabel"
+                  :countdown-text="countdownText"
+                  :is-pickup-match="isPickupMatch"
+                  :home-team-label="homeTeamLabel"
+                  :display-opponent-label="displayOpponentLabel"
+                  :home-team-color="homeTeamColor"
+                  :away-team-color="awayTeamColor"
+                  :home-shorts-color="sourceMatch?.host_shorts_color"
+                  :home-socks-color="sourceMatch?.host_socks_color"
+                  :away-shorts-color="sourceMatch?.away_shorts_color"
+                  :away-socks-color="sourceMatch?.away_socks_color"
+                  @open-location="openMatchLocation"
+                >
+                  <template #captain>
+                    <MatchCaptainContact
+                      v-if="captainContactCaptain && matchId"
+                      :captain="captainContactCaptain"
+                      :embedded="false"
+                      :match-id="matchId"
+                      :popup-visible="captainContact.popupVisible.value"
+                      :content="captainContact.content.value"
+                      :is-submitting="captainContact.isSubmitting.value"
+                      @avatar-select="openAvatarPreview"
+                      @open="captainContact.open"
+                      @close="captainContact.close"
+                      @update:content="captainContact.content.value = $event"
+                      @submit="void captainContact.submit(matchId)"
+                    />
+                  </template>
+                </MatchInfoTab>
 
-          <MatchManageTab
-            v-else-if="mpRedesign.activeTab.value === 'manage'"
-            :can-edit-match="canEditMatch"
-            :can-manage-share-bg="shareBg.canManageShareBg.value"
-            :share-bg-busy="shareBg.isBusy.value"
-            :can-record-score="matchScore.canRecordScore.value"
-            :has-recorded-score="!!matchScore.recordedScore.value"
-            :can-finish-match="canFinishMatch"
-            :can-cancel-match="canCancelMatch && !!sourceMatch"
-            :submitting-status="submittingStatus"
-            @open-lineup="openMatchLineup"
-            @open-poster="void mpRedesign.fullPoster.openPosterModal()"
-            @open-share-bg="shareBg.openShareBgManager"
-            @open-editor="openMatchEditor"
-            @open-score="matchScore.open"
-            @open-finish="handleOpenFinishDialog"
-            @cancel-match="handleCancelMatch"
-          >
-            <template #applications>
-              <MatchTeamApplications
-                v-if="canManageApplications"
-                :applications="matchApplications"
-                :is-loading="applicationsLoading"
-                :is-selecting="applicationSelecting"
-                :load-error-message="applicationsError"
-                @select-opponent="selectMatchOpponent"
-              />
-            </template>
-            <template #finish>
-              <MatchFinishCard
-                v-if="canFinishMatch && !canCancelMatch && sourceMatch"
-                :match="sourceMatch"
-                :submitting-status="submittingStatus"
-                :can-cancel="false"
-                @open-finish-dialog="handleOpenFinishDialog"
-                @cancel-match="handleCancelMatch"
-              />
-            </template>
-            <template #score>
-              <MatchScoreCard
-                v-if="(matchScore.recordedScore.value || matchScore.canRecordScore.value) && sourceMatch"
-                :match="sourceMatch"
-                :recorded-score="matchScore.recordedScore.value"
-                :can-record="matchScore.canRecordScore.value"
-                @open-score-dialog="matchScore.open"
-              />
-            </template>
-          </MatchManageTab>
+                <MatchManageTab
+                  v-else-if="tab.key === 'manage'"
+                  :can-edit-match="canEditMatch"
+                  :can-manage-share-bg="shareBg.canManageShareBg.value"
+                  :share-bg-busy="shareBg.isBusy.value"
+                  :can-record-score="matchScore.canRecordScore.value"
+                  :has-recorded-score="!!matchScore.recordedScore.value"
+                  :can-finish-match="canFinishMatch"
+                  :can-cancel-match="canCancelMatch && !!sourceMatch"
+                  :submitting-status="submittingStatus"
+                  @open-lineup="openMatchLineup"
+                  @open-poster="void mpRedesign.fullPoster.openPosterModal()"
+                  @open-share-bg="shareBg.openShareBgManager"
+                  @open-editor="openMatchEditor"
+                  @open-score="matchScore.open"
+                  @open-finish="handleOpenFinishDialog"
+                  @cancel-match="handleCancelMatch"
+                >
+                  <template #applications>
+                    <MatchTeamApplications
+                      v-if="canManageApplications"
+                      :applications="matchApplications"
+                      :is-loading="applicationsLoading"
+                      :is-selecting="applicationSelecting"
+                      :load-error-message="applicationsError"
+                      @select-opponent="selectMatchOpponent"
+                    />
+                  </template>
+                  <template #finish>
+                    <MatchFinishCard
+                      v-if="canFinishMatch && !canCancelMatch && sourceMatch"
+                      :match="sourceMatch"
+                      :submitting-status="submittingStatus"
+                      :can-cancel="false"
+                      @open-finish-dialog="handleOpenFinishDialog"
+                      @cancel-match="handleCancelMatch"
+                    />
+                  </template>
+                  <template #score>
+                    <MatchScoreCard
+                      v-if="(matchScore.recordedScore.value || matchScore.canRecordScore.value) && sourceMatch"
+                      :match="sourceMatch"
+                      :recorded-score="matchScore.recordedScore.value"
+                      :can-record="matchScore.canRecordScore.value"
+                      @open-score-dialog="matchScore.open"
+                    />
+                  </template>
+                </MatchManageTab>
+              </view>
+            </swiper-item>
+          </swiper>
         </view>
 
         <MatchDetailStickyBar
@@ -1030,12 +1080,28 @@ const metaPageStyle = computed(() => {
 }
 
 .mp-detail-body {
-  padding: 28rpx 24rpx calc(204rpx + env(safe-area-inset-bottom, 0px));
+  padding: 0 0 calc(204rpx + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
 }
 
 .mp-detail-body--with-ribbon {
   padding-bottom: calc(272rpx + env(safe-area-inset-bottom, 0px));
+}
+
+.mp-detail-swiper {
+  width: 100%;
+  transition: height 220ms cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+.mp-detail-swiper__item {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.mp-detail-pane {
+  width: 100%;
+  padding: 28rpx 24rpx 24rpx;
+  box-sizing: border-box;
 }
 
 .match-share-canvas {

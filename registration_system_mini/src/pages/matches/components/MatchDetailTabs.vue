@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import type { MatchDetailTabItem, MatchDetailTabKey } from "../detailRedesignState";
 
-defineProps<{
+const props = defineProps<{
   tabs: MatchDetailTabItem[];
   activeTab: MatchDetailTabKey;
 }>();
@@ -9,20 +10,39 @@ defineProps<{
 const emit = defineEmits<{
   (event: "select", tab: MatchDetailTabKey): void;
 }>();
+
+const activeIndex = computed(() => {
+  const idx = props.tabs.findIndex((tab) => tab.key === props.activeTab);
+  return idx >= 0 ? idx : 0;
+});
+
+const indicatorTrackStyle = computed(() => {
+  const count = Math.max(props.tabs.length, 1);
+  return {
+    width: `${100 / count}%`,
+    transform: `translateX(${activeIndex.value * 100}%)`,
+  };
+});
 </script>
 
 <template>
   <view class="detail-tabs">
-    <view
-      v-for="tab in tabs"
-      :key="tab.key"
-      :class="['detail-tab', activeTab === tab.key ? 'detail-tab--active' : '']"
-      hover-class="detail-tab--pressed"
-      @tap="emit('select', tab.key)"
-    >
-      <text class="detail-tab__label">{{ tab.label }}</text>
-      <text v-if="tab.badge" class="detail-tab__badge">{{ tab.badge }}</text>
-      <view v-if="activeTab === tab.key" class="detail-tab__indicator" />
+    <view class="detail-tabs__inner">
+      <view
+        v-for="tab in tabs"
+        :key="tab.key"
+        :class="['detail-tab', activeTab === tab.key ? 'detail-tab--active' : '']"
+        hover-class="detail-tab--pressed"
+        @tap="emit('select', tab.key)"
+      >
+        <view class="detail-tab__content">
+          <text class="detail-tab__label">{{ tab.label }}</text>
+          <text v-if="tab.badge" class="detail-tab__badge">{{ tab.badge }}</text>
+        </view>
+      </view>
+      <view v-if="tabs.length" class="detail-tabs__indicator-track" :style="indicatorTrackStyle" aria-hidden="true">
+        <view class="detail-tab__indicator" />
+      </view>
     </view>
   </view>
 </template>
@@ -32,12 +52,17 @@ const emit = defineEmits<{
   position: sticky;
   top: 0;
   z-index: 20;
-  display: flex;
-  align-items: stretch;
   background: #ffffff;
   border-bottom: 2rpx solid #eef1f6;
   padding: 0 24rpx;
   box-sizing: border-box;
+}
+
+.detail-tabs__inner {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
 }
 
 .detail-tab {
@@ -46,19 +71,33 @@ const emit = defineEmits<{
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8rpx;
   padding: 26rpx 12rpx 24rpx;
-  color: #374151;
+  color: #4b5563;
 }
 
 .detail-tab--pressed {
   opacity: 0.72;
 }
 
+.detail-tab__content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  transform: scale(1);
+  transform-origin: center bottom;
+  transition: transform 240ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.detail-tab--active .detail-tab__content {
+  transform: scale(1.12);
+}
+
 .detail-tab__label {
-  font-size: 30rpx;
+  font-size: 29rpx;
   font-weight: 500;
   line-height: 1.25;
+  transition: color 220ms ease;
 }
 
 .detail-tab--active .detail-tab__label {
@@ -66,11 +105,20 @@ const emit = defineEmits<{
   font-weight: 700;
 }
 
-.detail-tab__indicator {
+.detail-tabs__indicator-track {
   position: absolute;
+  left: 0;
   bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
+  height: 6rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: transform 260ms cubic-bezier(0.34, 1.28, 0.64, 1);
+  will-change: transform;
+}
+
+.detail-tab__indicator {
   width: 56rpx;
   height: 6rpx;
   border-radius: 6rpx 6rpx 0 0;

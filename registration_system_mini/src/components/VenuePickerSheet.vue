@@ -99,7 +99,19 @@ function handleSelect(venue: VenueOption) {
             />
           </view>
           <view class="venue-picker-field__action">
+            <!-- #ifdef MP-WEIXIN -->
+            <button
+              class="venue-picker-use-btn"
+              hover-class="venue-picker-use-btn--pressed"
+              :disabled="!canConfirmManual"
+              @tap="handleConfirmManual"
+            >
+              使用
+            </button>
+            <!-- #endif -->
+            <!-- #ifndef MP-WEIXIN -->
             <AppButton :disabled="!canConfirmManual" @click="handleConfirmManual">使用</AppButton>
+            <!-- #endif -->
           </view>
         </view>
       </view>
@@ -489,5 +501,25 @@ function handleSelect(venue: VenueOption) {
 .venue-picker-option__name { white-space: normal; overflow-wrap: anywhere; font-size: var(--ui-text-label); line-height: var(--ui-line-height-compact); }
 .venue-picker-option__map { border: 0; background: transparent; border-radius: var(--ui-control-radius); min-height: var(--ui-control-min-height); padding: 0 var(--ui-space-3); font-size: var(--ui-text-sm); }
 .venue-picker-list-head__state { color: var(--ui-color-text-secondary); font-size: var(--ui-text-sm); }
+.venue-picker-use-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  min-width: 132rpx;
+  margin: 0;
+  padding: 0 32rpx;
+  border: 0;
+  border-radius: var(--ui-radius-button);
+  background: #16b954;
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1;
+  box-sizing: border-box;
+}
+.venue-picker-use-btn::after { border: 0; }
+.venue-picker-use-btn--pressed { opacity: 0.86; }
+.venue-picker-use-btn[disabled] { background: var(--ui-color-disabled); color: var(--ui-color-text-disabled); }
 /* #endif */
 </style>

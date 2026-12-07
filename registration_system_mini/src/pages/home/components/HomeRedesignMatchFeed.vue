@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed } from "vue";
+import { useSwipeTabHeight } from "@/composables/useSwipeTabHeight";
 import MatchFeedCard, { type MatchFeedBadge } from "@/components/MatchFeedCard.vue";
 import type { HomeMatchCardViewModel } from "@/types/viewModels";
 import type { HomeRedesignMatchItem, HomeRedesignTabKey } from "../homeRedesignState";
@@ -34,12 +35,6 @@ const GREEN_TAB_WAVE_DATA_URI =
       'stroke="#16b954" stroke-width="8.2" stroke-linecap="butt" stroke-linejoin="round"/></svg>',
   );
 
-const MIN_SWIPER_HEIGHT_PX = 210;
-const instance = getCurrentInstance();
-const swiperHeightPx = ref<number>(MIN_SWIPER_HEIGHT_PX);
-let measureTimer: ReturnType<typeof setTimeout> | null = null;
-let measureVersion = 0;
-
 const activeIndex = computed(() => {
   const idx = TABS.findIndex((tab) => tab.key === props.activeTab);
   return idx >= 0 ? idx : 0;
@@ -47,10 +42,6 @@ const activeIndex = computed(() => {
 
 const waveTrackStyle = computed(() => ({
   transform: `translateX(${activeIndex.value * 100}%)`,
-}));
-
-const swiperStyle = computed(() => ({
-  height: `${Math.max(swiperHeightPx.value, MIN_SWIPER_HEIGHT_PX)}px`,
 }));
 
 const contentSignature = computed(() =>
@@ -70,38 +61,12 @@ function itemsForTab(tab: HomeRedesignTabKey): HomeRedesignMatchItem[] {
   return props.tabItems[tab] ?? [];
 }
 
-function runHeightMeasurement(targetTab: HomeRedesignTabKey, version: number) {
-  const proxy = instance?.proxy;
-  if (!proxy || typeof uni.createSelectorQuery !== "function") return;
-  const query = uni.createSelectorQuery().in(proxy);
-  query
-    .select(`#${paneId(targetTab)}`)
-    .boundingClientRect((rect) => {
-      if (version !== measureVersion) return;
-      const box = Array.isArray(rect) ? rect[0] : rect;
-      if (box && typeof box.height === "number" && box.height > 0) {
-        swiperHeightPx.value = Math.max(Math.ceil(box.height), MIN_SWIPER_HEIGHT_PX);
-      }
-    })
-    .exec();
-}
-
-function scheduleMeasureActivePane() {
-  const targetTab = props.activeTab;
-  const version = ++measureVersion;
-  if (measureTimer) {
-    clearTimeout(measureTimer);
-    measureTimer = null;
-  }
-  void nextTick(() => {
-    runHeightMeasurement(targetTab, version);
-    // 二次兜底测量：等待图片/字体撑开首帧后再校准一次高度，防止底部裁切。
-    measureTimer = setTimeout(() => {
-      measureTimer = null;
-      runHeightMeasurement(targetTab, version);
-    }, 80);
-  });
-}
+const { swiperStyle } = useSwipeTabHeight({
+  getActiveSelector: () => `#${paneId(props.activeTab)}`,
+  deps: contentSignature,
+  minHeightPx: 210,
+  settleDelayMs: 80,
+});
 
 function handleSwiperChange(event: { detail?: { current?: number } }) {
   const nextIndex = event?.detail?.current;
@@ -111,22 +76,6 @@ function handleSwiperChange(event: { detail?: { current?: number } }) {
     emit("selectTab", nextTab.key);
   }
 }
-
-watch(contentSignature, () => {
-  scheduleMeasureActivePane();
-});
-
-onMounted(() => {
-  scheduleMeasureActivePane();
-});
-
-onBeforeUnmount(() => {
-  measureVersion++;
-  if (measureTimer) {
-    clearTimeout(measureTimer);
-    measureTimer = null;
-  }
-});
 
 function buildBadges(item: HomeRedesignMatchItem): MatchFeedBadge[] {
   const badges: MatchFeedBadge[] = [

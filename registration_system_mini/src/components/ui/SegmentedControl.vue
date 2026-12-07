@@ -60,7 +60,7 @@ function handleSelect(option: SegmentOption) {
         :hover-class="option.disabled ? 'none' : 'ui-segmented-control__item--pressed'"
         @tap="handleSelect(option)"
       >
-        <text>{{ option.label }}</text>
+        <text class="ui-segmented-control__label">{{ option.label }}</text>
       </view>
     </view>
   </view>
@@ -96,6 +96,10 @@ function handleSelect(option: SegmentOption) {
   border-radius: var(--ui-segment-radius);
   background: var(--ui-segment-active-bg);
   transition: transform var(--ui-motion-switch-duration) var(--ui-motion-ease-out);
+  /* #ifdef MP-WEIXIN */
+  transition: transform 260ms cubic-bezier(0.34, 1.28, 0.64, 1);
+  will-change: transform;
+  /* #endif */
 }
 
 .ui-segmented-control__item {
@@ -116,10 +120,24 @@ function handleSelect(option: SegmentOption) {
   transition: color var(--ui-motion-switch-duration) var(--ui-motion-ease-out), opacity var(--ui-motion-press-duration) ease;
 }
 
+.ui-segmented-control__label {
+  display: inline-block;
+  /* #ifdef MP-WEIXIN */
+  transform: scale(1);
+  transition: transform 240ms cubic-bezier(0.34, 1.45, 0.64, 1);
+  /* #endif */
+}
+
 .ui-segmented-control__item--active {
   color: var(--ui-color-accent-fg);
   font-weight: 600;
 }
+
+/* #ifdef MP-WEIXIN */
+.ui-segmented-control__item--active .ui-segmented-control__label {
+  transform: scale(1.06);
+}
+/* #endif */
 
 .ui-segmented-control__item--pressed {
   opacity: 0.72;

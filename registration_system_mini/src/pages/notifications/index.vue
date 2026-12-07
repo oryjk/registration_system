@@ -3,6 +3,9 @@
 import AppIcon from "@/components/ui/AppIcon.vue";
 // #endif
 import { usePageRefresh } from "@/composables/usePageRefresh";
+// #ifdef MP-WEIXIN
+import { useSwipeTabHeight } from "@/composables/useSwipeTabHeight";
+// #endif
 import { useAccentTheme } from "@/stores/theme";
 import { computed, ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";
@@ -105,6 +108,38 @@ function handleBoardTabChange(value: string) {
   }
 }
 
+// #ifdef MP-WEIXIN
+const boardTabIndex = computed(() => (activeBoardTab.value === "captainMessages" ? 1 : 0));
+
+const noticeMeasureKey = computed(() =>
+  [
+    activeBoardTab.value,
+    notificationItems.value.length,
+    showInitialLoadingState.value ? "1" : "0",
+    errorMessage.value,
+    captainThreads.items.value.length,
+    captainThreads.isLoading.value ? "1" : "0",
+    captainThreads.errorMessage.value,
+  ].join("|"),
+);
+
+const { swiperStyle: noticeSwiperStyle } = useSwipeTabHeight({
+  getActiveSelector: () => `#notice-pane-${activeBoardTab.value}`,
+  deps: noticeMeasureKey,
+  minHeightPx: 240,
+  settleDelayMs: 90,
+});
+
+function handleNoticeSwiperChange(event: { detail?: { current?: number } }) {
+  const nextIndex = event?.detail?.current;
+  if (typeof nextIndex !== "number") return;
+  const nextTab: NoticeBoardTab = nextIndex === 1 ? "captainMessages" : "notifications";
+  if (nextTab !== activeBoardTab.value) {
+    handleBoardTabChange(nextTab);
+  }
+}
+// #endif
+
 onShow(() => {
   void loadNotifications();
   if (activeBoardTab.value === "captainMessages") {
@@ -128,6 +163,57 @@ usePageRefresh(async () => {
       @update:model-value="handleBoardTabChange"
     />
 
+    <!-- #ifdef MP-WEIXIN -->
+    <swiper
+      class="notice-board-swiper"
+      :current="boardTabIndex"
+      :duration="260"
+      :style="noticeSwiperStyle"
+      @change="handleNoticeSwiperChange"
+    >
+      <swiper-item class="notice-board-swiper__item">
+        <view id="notice-pane-notifications" class="notice-board-pane">
+          <view v-if="errorMessage" class="notice-empty ui-card-panel">{{ errorMessage }}</view>
+          <RunningLoader v-else-if="showInitialLoadingState" text="正在收取战报" />
+
+          <view v-else class="notice-loaded-content">
+            <view v-if="notificationItems.length" class="notice-summary"><text>未读 {{ unreadCount }} 条</text><text>点击通知标记已读</text></view>
+
+            <view v-if="notificationItems.length" class="notice-list">
+              <view v-for="item in notificationItems" :key="item.id" class="notice-item-shell" hover-class="notice-item-shell--pressed" role="button" @tap="void openNotification(item)">
+                <view class="notice-card-top">
+                  <text class="notice-card-title">{{ item.title }}</text>
+                  <text :class="['notice-kind-chip', item.read ? '' : 'notice-kind-chip-unread']">{{ item.kindLabel }}</text>
+                </view>
+                <text class="notice-card-copy">{{ item.content }}</text>
+                <view class="notice-card-bottom">
+                  <text class="notice-card-time">{{ item.createdAtLabel }}</text>
+                  <view class="notice-card-action"><text>{{ item.relatedPath ? "查看详情" : item.read ? "已读" : "标为已读" }}</text><AppIcon v-if="item.relatedPath" name="chevron-right" size="var(--ui-icon-sm)" tone="muted" /></view>
+                </view>
+              </view>
+            </view>
+            <view v-else class="notice-empty ui-card-panel">当前没有可展示的通知。</view>
+          </view>
+        </view>
+      </swiper-item>
+      <swiper-item class="notice-board-swiper__item">
+        <view id="notice-pane-captainMessages" class="notice-board-pane">
+          <CaptainThreadsSection
+            :items="captainThreads.items.value"
+            :is-loading="captainThreads.isLoading.value"
+            :is-loading-more="captainThreads.isLoadingMore.value"
+            :has-loaded-once="captainThreads.hasLoadedOnce.value"
+            :error-message="captainThreads.errorMessage.value"
+            :has-more="captainThreads.hasMore.value"
+            @open="openCaptainThread"
+            @retry="void captainThreads.loadPage()"
+            @load-more="void captainThreads.loadMore()"
+          />
+        </view>
+      </swiper-item>
+    </swiper>
+    <!-- #endif -->
+    <!-- #ifndef MP-WEIXIN -->
     <!-- key 绑定分区：仅通知/队长留言切换时重播轻淡入；已读、分页加载不重播。 -->
     <view :key="activeBoardTab" class="notice-board-content">
       <template v-if="activeBoardTab === 'captainMessages'">
@@ -152,20 +238,6 @@ usePageRefresh(async () => {
         <view v-if="notificationItems.length" class="notice-summary"><text>未读 {{ unreadCount }} 条</text><text>点击通知标记已读</text></view>
 
         <view v-if="notificationItems.length" class="notice-list">
-          <!-- #ifdef MP-WEIXIN -->
-          <view v-for="item in notificationItems" :key="item.id" class="notice-item-shell" hover-class="notice-item-shell--pressed" role="button" @tap="void openNotification(item)">
-            <view class="notice-card-top">
-              <text class="notice-card-title">{{ item.title }}</text>
-              <text :class="['notice-kind-chip', item.read ? '' : 'notice-kind-chip-unread']">{{ item.kindLabel }}</text>
-            </view>
-            <text class="notice-card-copy">{{ item.content }}</text>
-            <view class="notice-card-bottom">
-              <text class="notice-card-time">{{ item.createdAtLabel }}</text>
-              <view class="notice-card-action"><text>{{ item.relatedPath ? "查看详情" : item.read ? "已读" : "标为已读" }}</text><AppIcon v-if="item.relatedPath" name="chevron-right" size="var(--ui-icon-sm)" tone="muted" /></view>
-            </view>
-          </view>
-          <!-- #endif -->
-          <!-- #ifndef MP-WEIXIN -->
           <view v-for="item in notificationItems" :key="item.id" class="notice-item-shell">
             <AppSurface
               variant="raised"
@@ -184,12 +256,12 @@ usePageRefresh(async () => {
               </view>
             </AppSurface>
           </view>
-          <!-- #endif -->
         </view>
         <view v-else class="notice-empty ui-card-panel">当前没有可展示的通知。</view>
       </view>
     </template>
     </view>
+    <!-- #endif -->
   </view>
 </template>
 
@@ -210,6 +282,22 @@ usePageRefresh(async () => {
 .notice-board-content {
   animation: notice-content-fade-in var(--ui-motion-switch-duration) var(--ui-motion-ease-out);
 }
+
+/* #ifdef MP-WEIXIN */
+.notice-board-swiper {
+  width: calc(100% + 16rpx);
+  margin: 0 -8rpx;
+  transition: height 220ms cubic-bezier(0.33, 0, 0.2, 1);
+}
+.notice-board-swiper__item,
+.notice-board-pane {
+  width: 100%;
+  box-sizing: border-box;
+}
+.notice-board-pane {
+  padding: 0 8rpx 20rpx;
+}
+/* #endif */
 
 @keyframes notice-content-fade-in {
   from {

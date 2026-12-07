@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { usePageRefresh } from "@/composables/usePageRefresh";
+// #ifdef MP-WEIXIN
+import { useSwipeTabHeight } from "@/composables/useSwipeTabHeight";
+// #endif
 import { useAccentTheme } from "@/stores/theme";
 import { computed, ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";
@@ -7,6 +10,7 @@ import AppTabHeader from "@/components/AppTabHeader.vue";
 import SegmentedControl from "@/components/ui/SegmentedControl.vue";
 import HomeMatchList from "@/pages/home/components/HomeMatchList.vue";
 import { useTeamContext } from "@/stores/teamContext";
+import type { AppMatchSummary } from "@/types/match";
 import type { HomeMatchCardViewModel } from "@/types/viewModels";
 import { getCustomNavMetrics } from "@/utils/customNav";
 import { loadAllMyMatches } from "../myMatchesData";
@@ -20,8 +24,19 @@ const navMetrics = getCustomNavMetrics();
 const isLoading = ref(false);
 const errorMessage = ref("");
 const matchScope = ref<UserMatchScope>("future");
-const matches = ref<HomeMatchCardViewModel[]>([]);
+const rawMatches = ref<AppMatchSummary[]>([]);
+const hasLoadedOnce = ref(false);
 const navigatingMatchId = ref("");
+
+const futureMatches = computed<HomeMatchCardViewModel[]>(() =>
+  buildUserMatchCards({ matches: rawMatches.value, scope: "future" }),
+);
+const pastMatches = computed<HomeMatchCardViewModel[]>(() =>
+  buildUserMatchCards({ matches: rawMatches.value, scope: "past" }),
+);
+const matches = computed<HomeMatchCardViewModel[]>(() =>
+  matchScope.value === "past" ? pastMatches.value : futureMatches.value,
+);
 
 const contentStyle = computed(() => ({
   paddingTop: `${navMetrics.pageTopPadding + 8}px`,
@@ -43,8 +58,40 @@ const emptyText = computed(() =>
 
 function handleScopeChange(value: string) {
   matchScope.value = value === "past" ? "past" : "future";
-  void loadPageData();
+  if (!hasLoadedOnce.value) {
+    void loadPageData();
+  }
 }
+
+// #ifdef MP-WEIXIN
+const scopeIndex = computed(() => (matchScope.value === "past" ? 1 : 0));
+
+const scopeMeasureKey = computed(() =>
+  [
+    matchScope.value,
+    isLoading.value ? "1" : "0",
+    errorMessage.value,
+    futureMatches.value.length,
+    pastMatches.value.length,
+  ].join("|"),
+);
+
+const { swiperStyle: scopeSwiperStyle } = useSwipeTabHeight({
+  getActiveSelector: () => `#my-matches-pane-${matchScope.value}`,
+  deps: scopeMeasureKey,
+  minHeightPx: 220,
+  settleDelayMs: 90,
+});
+
+function handleScopeSwiperChange(event: { detail?: { current?: number } }) {
+  const nextIndex = event?.detail?.current;
+  if (typeof nextIndex !== "number") return;
+  const nextScope: UserMatchScope = nextIndex === 1 ? "past" : "future";
+  if (nextScope !== matchScope.value) {
+    handleScopeChange(nextScope);
+  }
+}
+// #endif
 
 function handleMatchTap(match: HomeMatchCardViewModel) {
   if (navigatingMatchId.value) return;
@@ -66,11 +113,8 @@ async function loadPageData() {
 
   try {
     await ensureSessionReady();
-    const allMatches = await loadAllMyMatches();
-    matches.value = buildUserMatchCards({
-      matches: allMatches,
-      scope: matchScope.value,
-    });
+    rawMatches.value = await loadAllMyMatches();
+    hasLoadedOnce.value = true;
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : "我的比赛加载失败";
   } finally {
@@ -98,6 +142,54 @@ usePageRefresh(loadPageData);
         @update:model-value="handleScopeChange"
       />
 
+      <!-- #ifdef MP-WEIXIN -->
+      <view v-if="isLoading && !hasLoadedOnce" class="empty-card ui-card-panel">
+        <text class="empty-text">正在加载我的比赛...</text>
+      </view>
+      <view v-else-if="errorMessage" class="empty-card ui-card-panel" @tap="loadPageData">
+        <text class="empty-text">{{ errorMessage }}，点击重试</text>
+      </view>
+      <swiper
+        v-else
+        class="my-matches-swiper"
+        :current="scopeIndex"
+        :duration="260"
+        :style="scopeSwiperStyle"
+        @change="handleScopeSwiperChange"
+      >
+        <swiper-item class="my-matches-swiper__item">
+          <view id="my-matches-pane-future" class="my-matches-pane">
+            <HomeMatchList
+              v-if="futureMatches.length"
+              :matches="futureMatches"
+              :grouped="false"
+              :hide-stage-label="false"
+              :navigating-match-id="navigatingMatchId"
+              @match-tap="handleMatchTap"
+            />
+            <view v-else class="empty-card ui-card-panel">
+              <text class="empty-text">暂时没有未结束的相关比赛。</text>
+            </view>
+          </view>
+        </swiper-item>
+        <swiper-item class="my-matches-swiper__item">
+          <view id="my-matches-pane-past" class="my-matches-pane">
+            <HomeMatchList
+              v-if="pastMatches.length"
+              :matches="pastMatches"
+              :grouped="true"
+              :hide-stage-label="true"
+              :navigating-match-id="navigatingMatchId"
+              @match-tap="handleMatchTap"
+            />
+            <view v-else class="empty-card ui-card-panel">
+              <text class="empty-text">暂时没有已结束的相关比赛。</text>
+            </view>
+          </view>
+        </swiper-item>
+      </swiper>
+      <!-- #endif -->
+      <!-- #ifndef MP-WEIXIN -->
       <view v-if="isLoading" class="empty-card ui-card-panel">
         <text class="empty-text">正在加载我的比赛...</text>
       </view>
@@ -107,25 +199,14 @@ usePageRefresh(loadPageData);
       <view v-else-if="!matches.length" class="empty-card ui-card-panel">
         <text class="empty-text">{{ emptyText }}</text>
       </view>
-      <template v-else>
-        <!-- #ifdef MP-WEIXIN -->
-        <HomeMatchList
-          :matches="matches"
-          :grouped="matchScope === 'past'"
-          :hide-stage-label="matchScope === 'past'"
-          :navigating-match-id="navigatingMatchId"
-          @match-tap="handleMatchTap"
-        />
-        <!-- #endif -->
-        <!-- #ifndef MP-WEIXIN -->
-        <HomeMatchList
-          :matches="matches"
-          :hide-stage-label="matchScope === 'past'"
-          :navigating-match-id="navigatingMatchId"
-          @match-tap="handleMatchTap"
-        />
-        <!-- #endif -->
-      </template>
+      <HomeMatchList
+        v-else
+        :matches="matches"
+        :hide-stage-label="matchScope === 'past'"
+        :navigating-match-id="navigatingMatchId"
+        @match-tap="handleMatchTap"
+      />
+      <!-- #endif -->
     </view>
   </view>
 </template>
@@ -150,6 +231,22 @@ usePageRefresh(loadPageData);
 .scope-segment {
   margin-top: 18rpx;
 }
+
+/* #ifdef MP-WEIXIN */
+.my-matches-swiper {
+  width: calc(100% + 16rpx);
+  margin: 0 -8rpx;
+  transition: height 220ms cubic-bezier(0.33, 0, 0.2, 1);
+}
+.my-matches-swiper__item,
+.my-matches-pane {
+  width: 100%;
+  box-sizing: border-box;
+}
+.my-matches-pane {
+  padding: 0 8rpx 16rpx;
+}
+/* #endif */
 
 .empty-card {
   margin-top: 18rpx;

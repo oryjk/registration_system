@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { beijingDateParts } from "@/utils/datetime";
 import { usePullRefresh } from "@/composables/usePullRefresh";
+// #ifdef MP-WEIXIN
+import { useSwipeTabHeight } from "@/composables/useSwipeTabHeight";
+// #endif
 import { APP_SCROLL_CONTROLLER, createAppScrollAnchor } from "@/components/appScroll";
 import { useAccentTheme } from "@/stores/theme";
 import { computed, provide, ref, watch } from "vue";
@@ -90,6 +93,40 @@ const statsTabOptions = [
 function handleStatsTabChange(value: string) {
   statsTab.value = value === "ranking" || value === "history" ? value : "records";
 }
+
+// #ifdef MP-WEIXIN
+const statsTabIndex = computed(() => {
+  const idx = statsTabOptions.findIndex((item) => item.value === statsTab.value);
+  return idx >= 0 ? idx : 0;
+});
+
+const statsMeasureKey = computed(() =>
+  [
+    statsTab.value,
+    hasLoadedOnce.value ? "1" : "0",
+    attendanceCalendarMonths.value.length,
+    rankingItems.value.length,
+    historyRankingItems.value.length,
+    currentTeam.value?.id ?? 0,
+  ].join("|"),
+);
+
+const { swiperStyle: statsSwiperStyle } = useSwipeTabHeight({
+  getActiveSelector: () => `#stats-pane-${statsTab.value}`,
+  deps: statsMeasureKey,
+  minHeightPx: 260,
+  settleDelayMs: 100,
+});
+
+function handleStatsSwiperChange(event: { detail?: { current?: number } }) {
+  const nextIndex = event?.detail?.current;
+  if (typeof nextIndex !== "number") return;
+  const next = statsTabOptions[nextIndex];
+  if (next && next.value !== statsTab.value) {
+    handleStatsTabChange(next.value);
+  }
+}
+// #endif
 
 function goJoinTeam() {
   uni.navigateTo({ url: "/pages/teams/join/index" });
@@ -304,6 +341,52 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
             />
           </view>
 
+          <!-- #ifdef MP-WEIXIN -->
+          <swiper
+            class="stats-tab-swiper"
+            :current="statsTabIndex"
+            :duration="260"
+            :style="statsSwiperStyle"
+            @change="handleStatsSwiperChange"
+          >
+            <swiper-item class="stats-tab-swiper__item">
+              <view id="stats-pane-records" class="stats-tab-pane">
+                <AttendanceCalendarCard
+                  :my-records-count="myRecords.length"
+                  :calendar-months="attendanceCalendarMonths"
+                  embedded
+                />
+              </view>
+            </swiper-item>
+            <swiper-item class="stats-tab-swiper__item">
+              <view id="stats-pane-ranking" class="stats-tab-pane">
+                <AttendanceRankingCard
+                  v-if="statsContext && currentTeam"
+                  :ranking-items="rankingItems"
+                  :cumulative-ranking-items="historyRankingItems"
+                  :team-id="statsContext.teamId"
+                  period="annual"
+                  embedded
+                  @avatar-click="openAvatarPreview"
+                />
+              </view>
+            </swiper-item>
+            <swiper-item class="stats-tab-swiper__item">
+              <view id="stats-pane-history" class="stats-tab-pane">
+                <AttendanceRankingCard
+                  v-if="statsContext && currentTeam"
+                  :ranking-items="historyRankingItems"
+                  :cumulative-ranking-items="historyRankingItems"
+                  :team-id="statsContext.teamId"
+                  period="history"
+                  embedded
+                  @avatar-click="openAvatarPreview"
+                />
+              </view>
+            </swiper-item>
+          </swiper>
+          <!-- #endif -->
+          <!-- #ifndef MP-WEIXIN -->
           <!-- key 绑定分页签：仅记录/排行切换时重播轻淡入；年月翻页、下拉刷新不重播。 -->
           <view :key="statsTab" class="stats-tab-content">
             <AttendanceCalendarCard
@@ -322,6 +405,7 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
               @avatar-click="openAvatarPreview"
             />
           </view>
+          <!-- #endif -->
         </view>
       </template>
       </template>
@@ -346,6 +430,17 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
 @import "@/styles/page-surfaces.css";
 @import "@/styles/list-surfaces.css";
 .stats-honor-share { margin-top: 24rpx; }
+/* #ifdef MP-WEIXIN */
+.stats-tab-swiper {
+  width: 100%;
+  transition: height 220ms cubic-bezier(0.33, 0, 0.2, 1);
+}
+.stats-tab-swiper__item,
+.stats-tab-pane {
+  width: 100%;
+  box-sizing: border-box;
+}
+/* #endif */
 .stats-page {
   min-height: 100vh;
   /* 左右留白放进滚动内容里：页面根节点带内边距会把 scroll-view 连同滚动条一起往里推。 */
