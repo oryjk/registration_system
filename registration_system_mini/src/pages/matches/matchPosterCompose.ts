@@ -481,17 +481,7 @@ export async function composeMatchFullPoster(
     }
   }
 
-  // 2. 双层主题礼宾细边框
-  ctx.save();
-  drawRoundRectPath(ctx, 16, 16, W - 32, H - 32, 22);
-  ctx.strokeStyle = theme.frameOuterColor;
-  ctx.lineWidth = theme.frameOuterWidth;
-  ctx.stroke();
-  drawRoundRectPath(ctx, 22, 22, W - 44, H - 44, 17);
-  ctx.strokeStyle = theme.frameInnerColor;
-  ctx.lineWidth = theme.frameInnerWidth;
-  ctx.stroke();
-  ctx.restore();
+  // 2. 全出血画面（不绘制外圈边框，保持通透大气的球场海报观感）
 
   // 3. 顶部双翼眉标 + 比赛标题
   const formatText = input.playersPerTeam && input.playersPerTeam > 0 ? `${input.playersPerTeam}人制` : "";
