@@ -32,6 +32,8 @@ const mysteryShieldAsset = HOME_REDESIGN_VISUAL_ASSETS.mysteryShield;
 
 export const MATCH_FULL_POSTER_WIDTH = 750;
 export const MATCH_FULL_POSTER_HEIGHT = 680;
+export const MATCH_POSTER_SHARE_WIDTH = 850;
+export const MATCH_POSTER_SHARE_HEIGHT = 680;
 export const MATCH_FULL_POSTER_CANVAS_ID = "match-full-poster-canvas";
 
 export interface MatchFullPosterInput {
@@ -61,6 +63,8 @@ export interface MatchFullPosterInput {
   /** 选择的预置背景主题；未传时若有 customBgImageUrl 则优先自定义背景，否则默认欧冠黑金。 */
   presetId?: MatchPosterPresetId;
   miniCodeUrl?: string;
+  /** 输出画幅：poster 为 750×680 邀请卡海报，share54 为 850×680（5:4）微信转发卡片（背景全出血、画面居中不裁切）。 */
+  outputAspect?: "poster" | "share54";
 }
 
 interface LoadedCanvasImg {
@@ -443,32 +447,42 @@ export async function composeMatchFullPoster(
 
   const W = MATCH_FULL_POSTER_WIDTH;
   const H = MATCH_FULL_POSTER_HEIGHT;
-  canvas.width = W;
-  canvas.height = H;
+  const isShare54 = input.outputAspect === "share54";
+  const canvasW = isShare54 ? MATCH_POSTER_SHARE_WIDTH : W;
+  const canvasH = isShare54 ? MATCH_POSTER_SHARE_HEIGHT : H;
+  const offsetX = Math.round((canvasW - W) / 2);
+
+  canvas.width = canvasW;
+  canvas.height = canvasH;
   const ctx = canvas.getContext("2d");
 
-  // 1. 主题底色与背景图
-  const baseGrad = ctx.createLinearGradient(0, 0, 0, H);
+  // 1. 主题底色与背景图（全出血铺满整个输出画幅）
+  const baseGrad = ctx.createLinearGradient(0, 0, 0, canvasH);
   baseGrad.addColorStop(0, theme.baseBg[0]);
   baseGrad.addColorStop(1, theme.baseBg[1]);
   ctx.fillStyle = baseGrad;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(0, 0, canvasW, canvasH);
 
   const backdrop = (preferCustomBg ? customBg : null) || presetBg || fallbackHeroBg;
   if (backdrop) {
-    drawCoverImage(ctx, backdrop, 0, 0, W, H, 0.5);
+    drawCoverImage(ctx, backdrop, 0, 0, canvasW, canvasH, 0.5);
   }
 
   // 主题自适应压暗/柔光遮罩
-  const shade = ctx.createLinearGradient(0, 0, 0, H);
+  const shade = ctx.createLinearGradient(0, 0, 0, canvasH);
   for (const [stop, color] of theme.shadeStops) {
     shade.addColorStop(stop, color);
   }
   ctx.fillStyle = shade;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(0, 0, canvasW, canvasH);
 
   if (theme.topGlow) {
-    drawRadialGlow(ctx, W / 2, 74, 290, theme.topGlow[0], theme.topGlow[1]);
+    drawRadialGlow(ctx, canvasW / 2, 74, 290, theme.topGlow[0], theme.topGlow[1]);
+  }
+
+  if (offsetX > 0) {
+    ctx.save();
+    ctx.translate(offsetX, 0);
   }
 
   if (theme.showBokeh) {
@@ -811,5 +825,9 @@ export async function composeMatchFullPoster(
   // 6. 卡片右侧：主题光环真实比赛小程序码
   drawThemedMiniCodeBadge(ctx, footX + footW - 76, footY + footH / 2, theme.footerCompact ? 53 : 56, miniCode, theme);
 
-  return exportCanvas2DToTempFile(canvas, isCurrent, W, H);
+  if (offsetX > 0) {
+    ctx.restore();
+  }
+
+  return exportCanvas2DToTempFile(canvas, isCurrent, canvasW, canvasH);
 }

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from "vue";
 import type { HomeRedesignDateOption } from "../homeRedesignState";
 
 const props = defineProps<{
@@ -15,16 +14,6 @@ function isChipActive(day: HomeRedesignDateOption, idx: number): boolean {
   if (props.selectedKey === "all") return idx === 0;
   return props.selectedKey === day.key;
 }
-
-const thumbStyle = computed(() => {
-  const total = Math.max(props.days.length, 1);
-  const idx = props.selectedKey === "all"
-    ? 0
-    : Math.max(0, props.days.findIndex((item) => item.key === props.selectedKey));
-  const maxOffset = 66; // 100% - 34% thumb width
-  const left = total > 1 ? Math.round((idx / (total - 1)) * maxOffset) : 0;
-  return { marginLeft: `${left}%` };
-});
 </script>
 
 <template>
@@ -54,9 +43,6 @@ const thumbStyle = computed(() => {
         </view>
       </view>
     </scroll-view>
-    <view class="date-rail-track" aria-hidden="true">
-      <view class="date-rail-track__thumb" :style="thumbStyle" />
-    </view>
   </view>
 </template>
 
@@ -130,21 +116,5 @@ const thumbStyle = computed(() => {
 
 .date-chip__dot--active {
   background: rgba(255, 255, 255, 0.92);
-}
-
-.date-rail-track {
-  height: 10rpx;
-  margin: 4rpx 4rpx 0;
-  border-radius: 999rpx;
-  background: #e8ecf4;
-  overflow: hidden;
-}
-
-.date-rail-track__thumb {
-  width: 34%;
-  height: 100%;
-  border-radius: 999rpx;
-  background: #d5dce9;
-  transition: margin-left 180ms cubic-bezier(0.33, 0, 0.2, 1);
 }
 </style>

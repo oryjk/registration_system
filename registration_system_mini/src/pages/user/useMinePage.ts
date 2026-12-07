@@ -1,6 +1,7 @@
 import { beijingStartOfDay, parseDateValue } from "@/utils/datetime";
 import { computed, ref } from "vue";
 import { getTeamAttendanceSummary } from "@/api/team";
+import { getTeamFundBalances } from "@/api/teamFund";
 import { getWallet } from "@/api/wallet";
 import type { MineMatchSummary, MineStatItem } from "./mineTypes";
 import {
@@ -220,11 +221,16 @@ export function useMinePage() {
       if (activeTeamId) {
         await ensureTeamDetailLoaded(activeTeamId);
       }
-      const [matches, wallet] = await Promise.all([
+      let shouldFetchTeamFundBalances = false;
+      // #ifdef MP-WEIXIN
+      shouldFetchTeamFundBalances = true;
+      // #endif
+      const [matches, wallet, teamFundBalances] = await Promise.all([
         loadAllMyMatches(),
         getWallet(),
+        shouldFetchTeamFundBalances ? getTeamFundBalances().catch(() => null) : Promise.resolve(null),
       ]);
-      const overview = buildMineOverviewState(matches, wallet);
+      const overview = buildMineOverviewState(matches, wallet, new Date(), teamFundBalances);
 
       myMatches.value = overview.matches;
       overviewDigest.value = {

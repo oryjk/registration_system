@@ -1,8 +1,8 @@
-import { computed, getCurrentScope, nextTick, onScopeDispose, ref, type ComputedRef, type Ref } from "vue";
+import { computed, getCurrentScope, nextTick, onScopeDispose, ref, watch, type ComputedRef, type Ref } from "vue";
 import { onUnload } from "@dcloudio/uni-app";
 import { getMatchDetailMiniCode } from "@/api/lineup";
 import type { MiniProgramEnv } from "@/types/lineup";
-import { createMatchShareImageLoader } from "./matchShareCardCompose";
+import { MATCH_SHARE_CARD_CANVAS_ID, createMatchShareImageLoader } from "./matchShareCardCompose";
 import {
   MATCH_FULL_POSTER_CANVAS_ID,
   composeMatchFullPoster,
@@ -24,6 +24,10 @@ export interface UseMatchFullPosterOptions {
   pageInstance: unknown;
   posterInput: MaybeReadonlyRef<MatchFullPosterInput | null>;
   canvasId?: string;
+  /** 微信转发 5:4 卡片独立隐藏 canvas（与弹窗全幅海报互不抢占）。 */
+  shareCardCanvasId?: string;
+  /** 转发卡片未就绪时的静态回落封面。 */
+  fallbackShareImageUrl?: MaybeReadonlyRef<string>;
 }
 
 function readStoredBuiltinPreset(): MatchPosterBuiltinPresetId {
@@ -58,12 +62,44 @@ function resolveCurrentMiniProgramEnv(): MiniProgramEnv {
   return "release";
 }
 
+function serializePosterInputKey(input: MatchFullPosterInput | null, presetId: MatchPosterPresetId): string {
+  if (!input) return "";
+  return JSON.stringify([
+    input.matchId ?? "",
+    input.name,
+    input.publicationMode ?? "",
+    input.playersPerTeam ?? null,
+    input.homeTeamLabel,
+    input.homeTeamLogoUrl ?? "",
+    input.homeShirtColor ?? "",
+    input.homeShortsColor ?? "",
+    input.homeSocksColor ?? "",
+    input.awayTeamLabel,
+    input.awayTeamLogoUrl ?? "",
+    input.awayShirtColor ?? "",
+    input.awayShortsColor ?? "",
+    input.awaySocksColor ?? "",
+    input.isAwayEmpty ? 1 : 0,
+    input.startTime ?? "",
+    input.endTime ?? "",
+    input.clockLabel,
+    input.location,
+    input.feeLabel,
+    input.isPickupMatch ? 1 : 0,
+    input.recordedScore ? `${input.recordedScore.host}:${input.recordedScore.away}` : "",
+    input.customBgImageUrl ?? "",
+    presetId,
+  ]);
+}
+
 /**
- * 仅在微信小程序端按需生成全幅比赛邀请卡，并管理左右滑动切换 10 套风格与当次会话缓存。
- * 与 5:4 微信卡片分享（useMatchShareCard）使用独立 canvas，互不干扰。
+ * 微信小程序比赛邀请卡与微信转发卡片统一引擎：
+ * - 弹窗内支持 750×680 全幅海报左右滑动切换 10 套风格与会话缓存；
+ * - 后台同步按当前风格合成 850×680（5:4）同款转发卡片，分享给好友与海报完全一致。
  */
 export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
   const canvasId = options.canvasId || MATCH_FULL_POSTER_CANVAS_ID;
+  const shareCardCanvasId = options.shareCardCanvasId || MATCH_SHARE_CARD_CANVAS_ID;
   const modalVisible = ref(false);
   const posterImagePath = ref("");
   /** 本次打开弹窗期间按风格 ID 缓存已合成的临时图路径，左右回滑零延迟秒出。 */
@@ -72,11 +108,39 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
   const errorMessage = ref("");
   const selectedPresetId = ref<MatchPosterPresetId>(readStoredBuiltinPreset());
 
+  // 微信转发 5:4 同款海报卡片状态
+  const composedShareCardPath = ref("");
+  const composedShareCardKey = ref("");
+
   const presetOptions = computed(() =>
     buildPosterPresetOptions(options.posterInput.value?.customBgImageUrl),
   );
 
+  const effectiveSharePresetId = computed<MatchPosterPresetId>(() => {
+    const hasCustom = Boolean(options.posterInput.value?.customBgImageUrl?.trim());
+    if (selectedPresetId.value === "custom" && !hasCustom) {
+      return readStoredBuiltinPreset();
+    }
+    return selectedPresetId.value;
+  });
+
+  const shareCardRenderKey = computed(() =>
+    serializePosterInputKey(options.posterInput.value, effectiveSharePresetId.value),
+  );
+
+  const shareCardImageUrl = computed(() => {
+    // #ifdef MP-WEIXIN
+    if (composedShareCardPath.value && composedShareCardKey.value === shareCardRenderKey.value) {
+      return composedShareCardPath.value;
+    }
+    // #endif
+    return options.fallbackShareImageUrl?.value ?? "";
+  });
+
   let renderVersion = 0;
+  let shareRenderVersion = 0;
+  let lastQueuedShareKey = "";
+  let activeRenderPromise: Promise<string> | null = null;
   let disposed = false;
   const imageLoader = createMatchShareImageLoader();
   const miniCodeUrlCache = new Map<string, string>();
@@ -106,27 +170,35 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
     return promise;
   }
 
-  async function renderPosterWithPreset(presetId: MatchPosterPresetId, forceRegenerate = false) {
+  async function refreshShareCard(refreshOptions?: { force?: boolean }): Promise<void> {
+    if (disposed) return;
     const input = options.posterInput.value;
-    if (!input) return;
-
-    const cachedPath = !forceRegenerate ? posterImagePaths.value[presetId] : "";
-    if (cachedPath) {
-      renderVersion++;
-      errorMessage.value = "";
-      isGenerating.value = false;
-      posterImagePath.value = cachedPath;
+    const key = shareCardRenderKey.value;
+    if (!input || !key) {
+      shareRenderVersion++;
+      lastQueuedShareKey = "";
+      composedShareCardPath.value = "";
+      composedShareCardKey.value = "";
       return;
     }
 
-    errorMessage.value = "";
-    posterImagePath.value = "";
-    isGenerating.value = true;
+    // #ifdef MP-WEIXIN
+    const force = !!refreshOptions?.force;
+    if (!force && (key === lastQueuedShareKey || (key === composedShareCardKey.value && composedShareCardPath.value))) {
+      return;
+    }
+    if (force && input.customBgImageUrl?.trim()) {
+      imageLoader.evict(input.customBgImageUrl.trim());
+    }
 
-    const version = ++renderVersion;
+    const version = ++shareRenderVersion;
+    const presetId = effectiveSharePresetId.value;
+    lastQueuedShareKey = key;
+
     const snapshot: MatchFullPosterInput = {
       ...input,
       presetId,
+      outputAspect: "share54",
     };
 
     try {
@@ -134,34 +206,106 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
         nextTick(),
         snapshot.miniCodeUrl ? Promise.resolve(snapshot.miniCodeUrl) : resolveMatchMiniCodeUrl(snapshot.matchId),
       ]);
-      if (disposed || version !== renderVersion) return;
+      if (disposed || version !== shareRenderVersion || shareCardRenderKey.value !== key) return;
       if (miniCodeUrl) {
         snapshot.miniCodeUrl = miniCodeUrl;
       }
 
       const tempPath = await composeMatchFullPoster(
-        canvasId,
+        shareCardCanvasId,
         options.pageInstance,
         snapshot,
         imageLoader.load,
-        () => !disposed && version === renderVersion,
+        () => !disposed && version === shareRenderVersion && shareCardRenderKey.value === key,
       );
-      if (!disposed && version === renderVersion) {
-        posterImagePaths.value = {
-          ...posterImagePaths.value,
-          [presetId]: tempPath,
-        };
-        posterImagePath.value = tempPath;
+      if (!disposed && version === shareRenderVersion && shareCardRenderKey.value === key) {
+        composedShareCardPath.value = tempPath;
+        composedShareCardKey.value = key;
       }
-    } catch (error) {
-      if (!disposed && version === renderVersion) {
-        errorMessage.value = error instanceof Error ? error.message : "海报生成失败，请重试";
-      }
-    } finally {
-      if (!disposed && version === renderVersion) {
-        isGenerating.value = false;
+    } catch {
+      if (version === shareRenderVersion && lastQueuedShareKey === key) {
+        lastQueuedShareKey = "";
       }
     }
+    // #endif
+  }
+
+  async function renderPosterWithPreset(presetId: MatchPosterPresetId, forceRegenerate = false): Promise<string> {
+    const input = options.posterInput.value;
+    if (!input) return "";
+
+    const cachedPath = !forceRegenerate ? posterImagePaths.value[presetId] : "";
+    if (cachedPath) {
+      renderVersion++;
+      activeRenderPromise = null;
+      errorMessage.value = "";
+      isGenerating.value = false;
+      posterImagePath.value = cachedPath;
+      return cachedPath;
+    }
+
+    errorMessage.value = "";
+    isGenerating.value = true;
+
+    const version = ++renderVersion;
+    const snapshot: MatchFullPosterInput = {
+      ...input,
+      presetId,
+      outputAspect: "poster",
+    };
+
+    const job = (async () => {
+      try {
+        const [, miniCodeUrl] = await Promise.all([
+          nextTick(),
+          snapshot.miniCodeUrl ? Promise.resolve(snapshot.miniCodeUrl) : resolveMatchMiniCodeUrl(snapshot.matchId),
+        ]);
+        if (disposed || version !== renderVersion) return "";
+        if (miniCodeUrl) {
+          snapshot.miniCodeUrl = miniCodeUrl;
+        }
+
+        const tempPath = await composeMatchFullPoster(
+          canvasId,
+          options.pageInstance,
+          snapshot,
+          imageLoader.load,
+          () => !disposed && version === renderVersion,
+        );
+        if (!disposed && version === renderVersion) {
+          posterImagePaths.value = {
+            ...posterImagePaths.value,
+            [presetId]: tempPath,
+          };
+          posterImagePath.value = tempPath;
+          return tempPath;
+        }
+        return "";
+      } catch (error) {
+        if (!disposed && version === renderVersion) {
+          errorMessage.value = error instanceof Error ? error.message : "海报生成失败，请重试";
+        }
+        return "";
+      } finally {
+        if (!disposed && version === renderVersion) {
+          isGenerating.value = false;
+          activeRenderPromise = null;
+        }
+      }
+    })();
+
+    activeRenderPromise = job;
+    return job;
+  }
+
+  async function resolveCurrentPosterPath(): Promise<string> {
+    const cached = posterImagePaths.value[selectedPresetId.value];
+    if (cached) return cached;
+    if (activeRenderPromise) {
+      const generated = await activeRenderPromise;
+      if (generated) return generated;
+    }
+    return posterImagePaths.value[selectedPresetId.value] || posterImagePath.value || "";
   }
 
   async function openPosterModal() {
@@ -202,20 +346,26 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
 
   function closePosterModal() {
     renderVersion++;
+    activeRenderPromise = null;
     modalVisible.value = false;
     isGenerating.value = false;
   }
 
-  function previewPosterImage() {
-    if (!posterImagePath.value) return;
+  async function previewPosterImage() {
+    const path = await resolveCurrentPosterPath();
+    if (!path) return;
     uni.previewImage({
-      urls: [posterImagePath.value],
-      current: posterImagePath.value,
+      urls: [path],
+      current: path,
     });
   }
 
-  function sharePosterToFriends() {
-    if (!posterImagePath.value) return;
+  async function sharePosterToFriends() {
+    const path = await resolveCurrentPosterPath();
+    if (!path) {
+      uni.showToast({ title: "海报正在生成，请稍候", icon: "none" });
+      return;
+    }
     // #ifdef MP-WEIXIN
     const wxApi = (
       globalThis as unknown as {
@@ -230,25 +380,29 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
     ).wx;
     if (wxApi?.showShareImageMenu) {
       wxApi.showShareImageMenu({
-        path: posterImagePath.value,
+        path,
         fail: (err) => {
           const msg = err?.errMsg || "";
           if (/cancel/i.test(msg)) return;
-          previewPosterImage();
+          void previewPosterImage();
         },
       });
       return;
     }
     // #endif
-    previewPosterImage();
+    void previewPosterImage();
   }
 
   async function savePosterToAlbum() {
-    if (!posterImagePath.value) return;
+    const path = await resolveCurrentPosterPath();
+    if (!path) {
+      uni.showToast({ title: "海报正在生成，请稍候", icon: "none" });
+      return;
+    }
     try {
       await new Promise<void>((resolve, reject) => {
         uni.saveImageToPhotosAlbum({
-          filePath: posterImagePath.value,
+          filePath: path,
           success: () => resolve(),
           fail: reject,
         });
@@ -276,8 +430,39 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
     if (disposed) return;
     disposed = true;
     renderVersion++;
+    shareRenderVersion++;
+    lastQueuedShareKey = "";
+    activeRenderPromise = null;
     imageLoader.clear();
   }
+
+  // #ifdef MP-WEIXIN
+  watch(
+    () => Boolean(options.posterInput.value?.customBgImageUrl?.trim()),
+    (hasCustom, prevHasCustom) => {
+      if (hasCustom && !prevHasCustom) {
+        selectedPresetId.value = "custom";
+      } else if (!hasCustom && selectedPresetId.value === "custom") {
+        selectedPresetId.value = readStoredBuiltinPreset();
+      }
+    },
+  );
+
+  watch(
+    shareCardRenderKey,
+    (nextKey) => {
+      if (!nextKey) {
+        shareRenderVersion++;
+        lastQueuedShareKey = "";
+        composedShareCardPath.value = "";
+        composedShareCardKey.value = "";
+        return;
+      }
+      void refreshShareCard();
+    },
+    { immediate: true },
+  );
+  // #endif
 
   if (getCurrentScope()) {
     onScopeDispose(cleanup);
@@ -286,6 +471,9 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
 
   return {
     canvasId,
+    shareCardCanvasId,
+    shareCardImageUrl,
+    refreshShareCard,
     modalVisible,
     posterImagePath,
     posterImagePaths,

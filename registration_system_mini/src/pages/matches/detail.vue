@@ -204,7 +204,8 @@ const shareCardRegistration = computed<MatchShareRegistrationInput | null>(() =>
 
 const pageInstance = getCurrentInstance();
 
-const { shareCardImageUrl, refreshShareCard } = useMatchShareCard({
+// #ifndef MP-WEIXIN
+const { shareCardImageUrl: h5ShareCardImageUrl, refreshShareCard } = useMatchShareCard({
   pageInstance,
   match,
   matchKindLabel,
@@ -224,14 +225,16 @@ const { shareCardImageUrl, refreshShareCard } = useMatchShareCard({
   registration: shareCardRegistration,
   fallbackImageUrl: shareImageUrl,
 });
+// #endif
 
 // #ifdef MP-WEIXIN
+let triggerPosterShareRefresh: (opts?: { force?: boolean }) => Promise<void> = async () => {};
 const shareBg = useMatchShareBg({
   match,
   sourceMatch,
   isGuestMode,
   currentTeam,
-  onShareBgChanged: () => refreshShareCard({ force: true }),
+  onShareBgChanged: () => triggerPosterShareRefresh({ force: true }),
 });
 // #endif
 
@@ -244,7 +247,12 @@ const { savedLineup, lineupSummaryText, myLineupRoleText, refreshLineup } = useM
 
 onShow(() => {
   void refreshShareCover();
+  // #ifdef MP-WEIXIN
+  void triggerPosterShareRefresh();
+  // #endif
+  // #ifndef MP-WEIXIN
   void refreshShareCard();
+  // #endif
   void refreshLineup();
 });
 
@@ -315,11 +323,22 @@ const mpRedesign = useMatchDetailRedesign({
   canManageShareBg: shareBg.canManageShareBg,
   canFinishMatch,
   canCancelMatch,
+  fallbackShareImageUrl: shareImageUrl,
   confirmRegistrationAction,
   handleSelectTeamMemberStand,
   handleSignupSheetCancelRegistration,
 });
+triggerPosterShareRefresh = mpRedesign.fullPoster.refreshShareCard;
 // #endif
+
+const shareCardImageUrl = computed(() => {
+  // #ifdef MP-WEIXIN
+  return mpRedesign.fullPoster.shareCardImageUrl.value;
+  // #endif
+  // #ifndef MP-WEIXIN
+  return h5ShareCardImageUrl.value;
+  // #endif
+});
 
 const shareTitle = computed(() => {
   if (!match.value) return "邀请你参加比赛报名";
@@ -1111,8 +1130,8 @@ const metaPageStyle = computed(() => {
   position: fixed;
   left: -4000px;
   top: 0;
-  width: 1000px;
-  height: 800px;
+  width: 850px;
+  height: 680px;
   pointer-events: none;
 }
 

@@ -143,7 +143,6 @@ function stepPreset(delta: -1 | 1) {
         <button
           class="poster-action-btn"
           hover-class="poster-btn--pressed"
-          :disabled="!imagePath || isGenerating"
           @tap="emit('shareFriends')"
         >
           <view class="poster-action-circle poster-action-circle--wechat">
@@ -155,7 +154,6 @@ function stepPreset(delta: -1 | 1) {
         <button
           class="poster-action-btn"
           hover-class="poster-btn--pressed"
-          :disabled="!imagePath || isGenerating"
           @tap="emit('saveAlbum')"
         >
           <view class="poster-action-circle poster-action-circle--album">

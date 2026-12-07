@@ -1,8 +1,10 @@
+import type { BackendTeamFundBalance } from "@/types/backend";
 import type { AppMatchSummary } from "@/types/match";
 import type { AppWalletAccount } from "@/types/wallet";
 import { beijingDateParts, formatDateLabel, parseDateValue } from "@/utils/datetime";
 import { resolveMatchPhase } from "@/pages/home/homeMatchState";
 import { attendanceStatusTone } from "@/utils/statusTone";
+import { buildTeamFundBalanceSummary, teamFundCentsLabel } from "@/utils/viewModels";
 import type { MineMatchSummary } from "./mineTypes";
 
 const DEFAULT_MATCH_DURATION_HOURS = 2;
@@ -54,6 +56,7 @@ export function buildMineOverviewState(
   matches: AppMatchSummary[],
   wallet: AppWalletAccount,
   now = new Date(),
+  teamFundBalances?: BackendTeamFundBalance[] | null,
 ): MineOverviewState {
   const currentYearMatches = matches.filter(
     (match) =>
@@ -74,12 +77,16 @@ export function buildMineOverviewState(
       actionLabel: "查看比赛",
     }));
 
+  const balanceLabel = Array.isArray(teamFundBalances)
+    ? teamFundCentsLabel(buildTeamFundBalanceSummary(teamFundBalances).totalCents)
+    : formatCents(wallet.balance_cents);
+
   return {
     activityCount: currentYearMatches.length,
     totalHoursLabel: formatHours(currentYearMatches),
     matches: upcomingMatches,
     walletSummary: {
-      balanceLabel: formatCents(wallet.balance_cents),
+      balanceLabel,
       totalExpenseLabel: formatCents(wallet.total_spent_cents),
       latestExpenseLabel: "进入账单查看",
     },

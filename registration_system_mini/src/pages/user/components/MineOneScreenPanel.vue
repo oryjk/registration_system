@@ -173,7 +173,7 @@ const serviceTiles = computed<ServiceTile[]>(() => {
             <view v-else-if="tile.activeDot" class="mine-tile-dot" aria-hidden="true" />
           </view>
           <text class="mine-tile-label">{{ tile.label }}</text>
-          <text v-if="tile.sub" class="mine-tile-sub">{{ tile.sub }}</text>
+          <text v-if="tile.sub" :class="['mine-tile-sub', tile.sub.startsWith('-') ? 'mine-tile-sub--debt' : '']">{{ tile.sub }}</text>
         </view>
       </view>
     </view>
@@ -336,6 +336,10 @@ const serviceTiles = computed<ServiceTile[]>(() => {
   font-weight: 600;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
+}
+
+.mine-tile-sub--debt {
+  color: #dc2626;
 }
 
 .mine-brand-footer {

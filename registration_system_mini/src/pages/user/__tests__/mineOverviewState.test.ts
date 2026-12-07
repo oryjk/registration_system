@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import type { BackendTeamFundBalance } from "@/types/backend";
 import type { AppMatchSummary } from "@/types/match";
 import type { MineOverviewState } from "../mineOverviewState";
 
@@ -29,10 +30,19 @@ const baseMatch: AppMatchSummary = {
   updated_at: "2026-08-01T10:00:00Z",
 };
 
-function buildOverview(matches: AppMatchSummary[], now: Date) {
+function buildOverview(
+  matches: AppMatchSummary[],
+  now: Date,
+  teamFundBalances?: BackendTeamFundBalance[] | null,
+) {
   const buildMineOverviewState = (
     overviewModule as {
-      buildMineOverviewState?: (matches: AppMatchSummary[], wallet: Record<string, number>, now: Date) => unknown;
+      buildMineOverviewState?: (
+        matches: AppMatchSummary[],
+        wallet: Record<string, number>,
+        now: Date,
+        teamFundBalances?: BackendTeamFundBalance[] | null,
+      ) => unknown;
     }
   ).buildMineOverviewState;
   expect(typeof buildMineOverviewState).toEqual("function");
@@ -47,6 +57,7 @@ function buildOverview(matches: AppMatchSummary[], now: Date) {
       version: 1,
     },
     now,
+    teamFundBalances,
   ) as MineOverviewState;
 }
 
@@ -170,4 +181,20 @@ test("mine yearly totals follow Beijing year boundaries", () => {
   ], new Date("2026-12-31T16:30:00Z"));
   expect(state.activityCount).toEqual(1);
   expect(state.totalHoursLabel).toEqual("2 h");
+});
+
+test("uses summed team fund balances for wallet label when provided", () => {
+  const positive = buildOverview([], new Date("2026-08-10T12:00:00Z"), [
+    { team_id: 1, team_name: "洺悦御府", balance_cents: 10002 },
+    { team_id: 2, team_name: "老男孩", balance_cents: 3000 },
+  ]);
+  expect(positive.walletSummary.balanceLabel).toEqual("¥130.02");
+
+  const debt = buildOverview([], new Date("2026-08-10T12:00:00Z"), [
+    { team_id: 1, team_name: "洺悦御府", balance_cents: -2000 },
+  ]);
+  expect(debt.walletSummary.balanceLabel).toEqual("-¥20.00");
+
+  const fallback = buildOverview([], new Date("2026-08-10T12:00:00Z"), null);
+  expect(fallback.walletSummary.balanceLabel).toEqual("¥123.45");
 });

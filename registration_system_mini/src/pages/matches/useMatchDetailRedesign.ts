@@ -43,6 +43,7 @@ export interface UseMatchDetailRedesignOptions {
   canManageShareBg: MaybeReadonlyRef<boolean>;
   canFinishMatch: MaybeReadonlyRef<boolean>;
   canCancelMatch: MaybeReadonlyRef<boolean>;
+  fallbackShareImageUrl?: MaybeReadonlyRef<string>;
   confirmRegistrationAction: (options: ConfirmDialogOptions) => Promise<boolean>;
   handleSelectTeamMemberStand: (stand: 0 | 1 | 2) => Promise<void>;
   handleSignupSheetCancelRegistration: () => Promise<void>;
@@ -166,6 +167,7 @@ export function useMatchDetailRedesign(options: UseMatchDetailRedesignOptions) {
   const fullPoster = useMatchFullPoster({
     pageInstance: options.pageInstance,
     posterInput: fullPosterInput,
+    fallbackShareImageUrl: options.fallbackShareImageUrl,
   });
 
   function handleHeroBack() {

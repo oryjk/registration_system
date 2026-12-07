@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 import {
   MATCH_FULL_POSTER_HEIGHT,
   MATCH_FULL_POSTER_WIDTH,
+  MATCH_POSTER_SHARE_HEIGHT,
+  MATCH_POSTER_SHARE_WIDTH,
   composeMatchFullPoster,
   type MatchFullPosterInput,
 } from "../matchPosterCompose";
@@ -293,6 +295,42 @@ describe("composeMatchFullPoster", () => {
       } finally {
         env.restore();
       }
+    }
+  });
+  test("exports exact 850x680 5:4 share card when outputAspect is share54", async () => {
+    const env = createFakeCanvasEnv();
+    try {
+      const path = await composeMatchFullPoster(
+        "match-share-card-canvas",
+        {},
+        {
+          name: "周末友谊赛",
+          publicationMode: "offline_confirmed",
+          playersPerTeam: 8,
+          homeTeamLabel: "洺悦御府",
+          homeShirtColor: "#ffffff",
+          awayTeamLabel: "对手待定",
+          startTime: "2026-12-06T11:00:00Z",
+          clockLabel: "19:00",
+          location: "滨江体育公园",
+          feeLabel: "队费扣除",
+          outputAspect: "share54",
+        },
+        async (src) => ({ path: src, width: 1000, height: 800 }),
+      );
+      expect(path).toEqual("/tmp/full-poster.png");
+      expect(env.canvasNode.width).toEqual(MATCH_POSTER_SHARE_WIDTH);
+      expect(env.canvasNode.height).toEqual(MATCH_POSTER_SHARE_HEIGHT);
+      expect(env.exportCalls).toEqual([
+        {
+          width: MATCH_POSTER_SHARE_WIDTH,
+          height: MATCH_POSTER_SHARE_HEIGHT,
+          destWidth: MATCH_POSTER_SHARE_WIDTH,
+          destHeight: MATCH_POSTER_SHARE_HEIGHT,
+        },
+      ]);
+    } finally {
+      env.restore();
     }
   });
 });
