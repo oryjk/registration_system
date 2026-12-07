@@ -74,7 +74,7 @@ function stepPreset(delta: -1 | 1) {
               v-if="imagePaths[item.id]"
               class="poster-img"
               :src="imagePaths[item.id]"
-              mode="aspectFit"
+              mode="aspectFill"
               show-menu-by-longpress
               @tap="emit('preview')"
             />
@@ -221,12 +221,12 @@ function stepPreset(delta: -1 | 1) {
 
 .poster-frame {
   width: 680rpx;
-  height: 616rpx;
+  height: 617rpx;
   max-width: 100%;
   border-radius: 32rpx;
   overflow: hidden;
-  background: #0a1410;
-  box-shadow: 0 32rpx 80rpx rgba(0, 0, 0, 0.55), 0 0 0 2rpx rgba(255, 255, 255, 0.14);
+  background: transparent;
+  box-shadow: 0 32rpx 80rpx rgba(0, 0, 0, 0.55);
 }
 
 .poster-swiper {

@@ -89,6 +89,7 @@ function createFakeCanvasEnv() {
     },
   };
 
+  const exportCalls: Array<{ width?: number; height?: number; destWidth?: number; destHeight?: number }> = [];
   const origUni = (globalThis as Record<string, unknown>).uni;
   const queryObj = {
     in: () => queryObj,
@@ -99,7 +100,20 @@ function createFakeCanvasEnv() {
   };
   (globalThis as Record<string, unknown>).uni = {
     createSelectorQuery: () => queryObj,
-    canvasToTempFilePath: ({ success }: { success: (res: { tempFilePath: string }) => void }) => {
+    canvasToTempFilePath: ({
+      width,
+      height,
+      destWidth,
+      destHeight,
+      success,
+    }: {
+      width?: number;
+      height?: number;
+      destWidth?: number;
+      destHeight?: number;
+      success: (res: { tempFilePath: string }) => void;
+    }) => {
+      exportCalls.push({ width, height, destWidth, destHeight });
       success({ tempFilePath: "/tmp/full-poster.png" });
     },
   };
@@ -109,6 +123,7 @@ function createFakeCanvasEnv() {
     drawnImages,
     fillRects,
     fillStyles,
+    exportCalls,
     canvasNode,
     restore() {
       (globalThis as Record<string, unknown>).uni = origUni;
@@ -149,6 +164,14 @@ describe("composeMatchFullPoster", () => {
       expect(path).toEqual("/tmp/full-poster.png");
       expect(env.canvasNode.width).toEqual(MATCH_FULL_POSTER_WIDTH);
       expect(env.canvasNode.height).toEqual(MATCH_FULL_POSTER_HEIGHT);
+      expect(env.exportCalls).toEqual([
+        {
+          width: MATCH_FULL_POSTER_WIDTH,
+          height: MATCH_FULL_POSTER_HEIGHT,
+          destWidth: MATCH_FULL_POSTER_WIDTH,
+          destHeight: MATCH_FULL_POSTER_HEIGHT,
+        },
+      ]);
       // 确认无底部白色块且已移除冗余 VS 文案。
       const whiteBottomRect = env.fillRects.find((r) => r.style === "#ffffff" && r.y > 400);
       expect(whiteBottomRect).toEqual(undefined);

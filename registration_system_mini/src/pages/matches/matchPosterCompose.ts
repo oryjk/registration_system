@@ -811,5 +811,5 @@ export async function composeMatchFullPoster(
   // 6. 卡片右侧：主题光环真实比赛小程序码
   drawThemedMiniCodeBadge(ctx, footX + footW - 76, footY + footH / 2, theme.footerCompact ? 53 : 56, miniCode, theme);
 
-  return exportCanvas2DToTempFile(canvas, isCurrent);
+  return exportCanvas2DToTempFile(canvas, isCurrent, W, H);
 }
