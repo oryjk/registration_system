@@ -43,6 +43,18 @@ page,
   /* 主按钮（CTA）与 hero 深底：默认薄荷底海军蓝字 / 海军蓝深底，其他主题分别覆盖。 */
   --ui-primitive-cta: #00ebc7;
   --ui-primitive-cta-fg: #00214d;
+  /* #ifdef MP-WEIXIN */
+  /* 微信端全站固定鲜活草坪绿实色底 + 纯白反字，确保 root-portal 弹层与原生组件同样继承白字。 */
+  --ui-primitive-accent: #16b954;
+  --ui-primitive-accent-fg: #ffffff;
+  --ui-primitive-accent-soft: #e8f8ee;
+  --ui-primitive-accent-deep: #137a3a;
+  --ui-primitive-accent-rgb: 22, 185, 84;
+  --ui-primitive-cta: #16b954;
+  --ui-primitive-cta-fg: #ffffff;
+  --ui-primitive-hero: #062116;
+  --ui-primitive-hero-fg: #ffffff;
+  /* #endif */
   /* 历史命名别名：保持既有引用不破，值随 accent 主题联动。 */
   --ui-primitive-lime: var(--ui-primitive-accent);
   --ui-primitive-lime-soft: var(--ui-primitive-accent-soft);
@@ -544,6 +556,9 @@ page,
   border-top: var(--ui-border-default);
   border-bottom: var(--ui-border-default);
   background: var(--ui-color-accent) !important;
+  /* #ifdef MP-WEIXIN */
+  background: var(--ui-color-accent-soft) !important;
+  /* #endif */
 }
 
 .wd-picker-view__mask {

@@ -112,7 +112,7 @@ function handleDotTap(dotIndex: number) {
   width: 100%;
   border-radius: 40rpx;
   overflow: hidden;
-  box-shadow: 0 20rpx 52rpx rgba(72, 86, 178, 0.16);
+  box-shadow: 0 18rpx 44rpx rgba(22, 185, 84, 0.14);
 }
 
 .hero-card--pressed {
@@ -139,13 +139,13 @@ function handleDotTap(dotIndex: number) {
   width: 12rpx;
   height: 12rpx;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.45);
+  background: rgba(15, 42, 28, 0.24);
   transition: width 180ms ease, background-color 180ms ease;
 }
 
 .banner-dot--active {
   width: 24rpx;
-  background: #ffffff;
+  background: #16b954;
 }
 
 .banner-dot--dark {

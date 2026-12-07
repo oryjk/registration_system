@@ -214,7 +214,7 @@ function handlePublishIndividual() {
 }
 
 .publish-menu-action-icon {
-  color: var(--ui-color-text);
+  color: var(--ui-color-accent-fg);
   font-size: 38rpx;
   font-weight: 600;
 }
@@ -236,7 +236,7 @@ function handlePublishIndividual() {
   margin-left: -48rpx;
   border-radius: var(--ui-radius-round);
   background: var(--ui-color-accent);
-  color: var(--ui-color-text);
+  color: var(--ui-color-accent-fg);
   box-shadow: var(--ui-shadow-card);
   opacity: 0;
   transform: translateY(72rpx) rotate(-90deg) scale(0.84);

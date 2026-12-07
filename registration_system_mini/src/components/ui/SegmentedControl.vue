@@ -117,7 +117,7 @@ function handleSelect(option: SegmentOption) {
 }
 
 .ui-segmented-control__item--active {
-  color: var(--ui-color-text);
+  color: var(--ui-color-accent-fg);
   font-weight: 600;
 }
 

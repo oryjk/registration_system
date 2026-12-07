@@ -18,7 +18,7 @@ import { buildHomeActionMatchCardState } from "./homeActionMatchCardState";
 export type HomeRedesignTabKey = "upcoming" | "ongoing" | "ended";
 
 export const HOME_REDESIGN_ASSETS = {
-  heroBg: HOME_REDESIGN_VISUAL_ASSETS.heroBg,
+  heroBg: HOME_REDESIGN_VISUAL_ASSETS.homeMatchHeroBg,
   homeBanner: HOME_REDESIGN_VISUAL_ASSETS.homeBanner,
   mysteryCrest: HOME_REDESIGN_VISUAL_ASSETS.mysteryShield,
   quickBgPurple: HOME_REDESIGN_VISUAL_ASSETS.quickBgPurple,

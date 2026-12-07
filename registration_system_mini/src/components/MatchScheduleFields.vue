@@ -408,8 +408,8 @@ function handleMatchEndTimeChange(event: Event) {
 .date-option-scroll { margin-top: var(--ui-space-4); }
 .date-option-row { gap: var(--ui-space-3); }
 .date-option-card { width: var(--ui-schedule-date-width); min-height: var(--ui-schedule-date-min-height); padding: var(--ui-space-4) var(--ui-space-3); border: var(--ui-input-border); border-radius: var(--ui-control-radius); background: var(--ui-color-surface); box-shadow: var(--ui-panel-shadow); }
-/* 薄荷色只表达“已选中”：未选中与时间输入保持中性，选中为实色底深色字。 */
-.date-option-active { border-color: var(--ui-color-accent); background: var(--ui-color-accent); }
+/* 主题色只表达“已选中”：未选中与时间输入保持中性，选中为实色底配高对比反色字。 */
+.date-option-active { border-color: var(--ui-color-accent); background: var(--ui-color-accent); color: var(--ui-color-accent-fg); }
 .date-option-active .date-option-top,
 .date-option-active .date-option-day,
 .date-option-active .date-option-month { color: var(--ui-color-accent-fg); }

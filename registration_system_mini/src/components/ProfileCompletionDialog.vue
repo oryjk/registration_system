@@ -203,7 +203,7 @@ function handleCancel() {
   border: var(--ui-button-border);
   border-radius: var(--ui-button-radius);
   background: var(--ui-color-accent);
-  color: var(--ui-color-text);
+  color: var(--ui-color-accent-fg);
   font-size: 24rpx;
   font-weight: 600;
   box-sizing: border-box;

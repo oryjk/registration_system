@@ -456,7 +456,7 @@ onShareTimeline(() => ({
 }
 
 .invite-kicker__text {
-  color: var(--ui-color-text);
+  color: var(--ui-color-accent-fg);
   font-size: 22rpx;
   font-weight: 600;
   letter-spacing: 2rpx;

@@ -49,7 +49,6 @@ function handleTap() {
   >
     <image v-if="minioImageSrc(HOME_REDESIGN_ASSETS.heroBg)" class="hero-bg-img" :src="minioImageSrc(HOME_REDESIGN_ASSETS.heroBg)" mode="aspectFill" aria-hidden="true" />
     <view class="hero-tint" aria-hidden="true" />
-    <view class="hero-bottom-edge" aria-hidden="true" />
 
     <!-- 对阵主区（按用户确认去掉顶部双胶囊 label，直接突出对阵、时间与球场） -->
     <view v-if="item.isTeamMatch" class="next-match-board">
@@ -151,8 +150,8 @@ function handleTap() {
   justify-content: space-between;
   min-height: 316rpx;
   padding: 34rpx 30rpx 26rpx;
-  background-color: #062116;
-  color: #ffffff;
+  background-color: #dcfce7;
+  color: #0b2419;
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -179,18 +178,7 @@ function handleTap() {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(180deg, rgba(4, 24, 16, 0.42) 0%, rgba(6, 30, 20, 0.22) 48%, rgba(4, 20, 14, 0.64) 100%);
-  pointer-events: none;
-}
-
-.hero-bottom-edge {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 4rpx;
-  z-index: 3;
-  background: linear-gradient(90deg, rgba(30, 201, 92, 0.85) 0%, rgba(16, 185, 129, 0.82) 55%, rgba(249, 115, 22, 0.85) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.34) 50%, rgba(255, 255, 255, 0.56) 100%);
   pointer-events: none;
 }
 
@@ -224,14 +212,14 @@ function handleTap() {
 .team-crest__img {
   width: 108rpx;
   height: 108rpx;
-  filter: drop-shadow(0 8rpx 16rpx rgba(0, 0, 0, 0.48));
+  filter: drop-shadow(0 6rpx 12rpx rgba(15, 42, 28, 0.22));
 }
 
 .team-crest__img--logo {
   width: 108rpx;
   height: 108rpx;
   background: transparent;
-  filter: drop-shadow(0 8rpx 16rpx rgba(0, 0, 0, 0.48));
+  filter: drop-shadow(0 6rpx 12rpx rgba(15, 42, 28, 0.22));
 }
 
 .team-crest__fallback {
@@ -241,13 +229,13 @@ function handleTap() {
   width: 96rpx;
   height: 96rpx;
   border-radius: 28rpx;
-  border: 3rpx solid rgba(255, 255, 255, 0.36);
-  background: linear-gradient(145deg, #1ec95c 0%, #10a34a 100%);
-  box-shadow: 0 8rpx 20rpx rgba(16, 122, 56, 0.36);
+  border: 3rpx solid rgba(255, 255, 255, 0.88);
+  background: #16b954;
+  box-shadow: 0 8rpx 20rpx rgba(16, 122, 56, 0.22);
 }
 
 .team-crest__fallback--away {
-  background: linear-gradient(145deg, #2563eb 0%, #1e3a8a 100%);
+  background: #2563eb;
 }
 
 .team-crest__initial {
@@ -260,13 +248,14 @@ function handleTap() {
 .next-match-team__name {
   max-width: 100%;
   overflow: hidden;
-  color: #ffffff;
+  color: #0b2419;
   font-size: 28rpx;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
   text-align: center;
   white-space: nowrap;
   text-overflow: ellipsis;
+  text-shadow: 0 2rpx 8rpx rgba(255, 255, 255, 0.90);
 }
 
 .next-match-mid {
@@ -292,29 +281,32 @@ function handleTap() {
 .next-match-solo__title {
   max-width: 100%;
   overflow: hidden;
-  color: #ffffff;
+  color: #0b2419;
   font-size: 32rpx;
   font-weight: 700;
   line-height: 1.25;
   white-space: nowrap;
   text-overflow: ellipsis;
+  text-shadow: 0 2rpx 8rpx rgba(255, 255, 255, 0.90);
 }
 
 .next-match-mid__date {
-  color: rgba(255, 255, 255, 0.94);
+  color: #14532d;
   font-size: 24rpx;
   font-weight: 600;
   line-height: 1.2;
+  text-shadow: 0 2rpx 8rpx rgba(255, 255, 255, 0.92);
 }
 
 .next-match-mid__time {
-  color: #ffffff;
+  font-family: "Helvetica Neue", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #0b2419;
   font-size: 68rpx;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.04;
   letter-spacing: -1rpx;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.28);
+  text-shadow: 0 2rpx 10rpx rgba(255, 255, 255, 0.90);
 }
 
 .next-match-mid__venue-row {
@@ -333,17 +325,18 @@ function handleTap() {
   width: 22rpx;
   height: 22rpx;
   flex-shrink: 0;
-  filter: brightness(0) invert(1);
-  opacity: 0.88;
+  opacity: 0.78;
 }
 
 .next-match-mid__venue {
   overflow: hidden;
-  color: rgba(255, 255, 255, 0.88);
+  color: #1e4633;
   font-size: 22rpx;
+  font-weight: 500;
   line-height: 1.25;
   white-space: nowrap;
   text-overflow: ellipsis;
+  text-shadow: 0 2rpx 8rpx rgba(255, 255, 255, 0.92);
 }
 
 .next-match-mid__venue--wide {
@@ -358,7 +351,7 @@ function handleTap() {
   justify-content: space-between;
   gap: 16rpx;
   padding-top: 16rpx;
-  border-top: 1rpx solid rgba(255, 255, 255, 0.20);
+  border-top: 1rpx solid rgba(15, 42, 28, 0.12);
 }
 
 .next-match-avatars {
@@ -408,9 +401,9 @@ function handleTap() {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: rgba(255, 255, 255, 0.92);
+  color: #133a27;
   font-size: 22rpx;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
 }

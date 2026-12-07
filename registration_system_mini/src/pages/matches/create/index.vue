@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { useMinioImages } from "@/composables/useMinioImages";
-import { beijingTodayAt, parseDateValue } from "@/utils/datetime";
+import { beijingDateParts, beijingTodayAt, formatTimeLabel, pad, parseDateValue } from "@/utils/datetime";
 import { usePageRefresh } from "@/composables/usePageRefresh";
 import { useAccentTheme } from "@/stores/theme";
 import { computed, reactive, ref } from "vue";
 import { onLoad, onShow } from "@dcloudio/uni-app";
 import AppTabHeader from "@/components/AppTabHeader.vue";
 // #ifdef MP-WEIXIN
-import AppPageIntro from "@/components/ui/AppPageIntro.vue";
+import KitPieceIcons from "../components/KitPieceIcons.vue";
+import { getMatchPublicationModeLabel } from "@/utils/matchPublicationMode";
 // #endif
 import MatchPublishForm from "./components/MatchPublishForm.vue";
 import AppButton from "@/components/ui/AppButton.vue";
@@ -130,6 +131,21 @@ const canSubmit = computed(
 const pageStyle = computed(() => ({
   paddingTop: `${navMetrics.pageTopPadding + 8}px`,
 }));
+
+// #ifdef MP-WEIXIN
+const liveMatchSummary = computed(() => {
+  const parts: string[] = [];
+  const modeLabel = getMatchPublicationModeLabel(form.publicationMode);
+  if (modeLabel) parts.push(modeLabel);
+  const players = Number(form.playersPerTeam);
+  if (players > 0) parts.push(`${players}人制`);
+  if (form.holdingDate > 0) {
+    const d = beijingDateParts(form.holdingDate);
+    parts.push(`${pad(d.month)}-${pad(d.day)} ${formatTimeLabel(form.holdingDate)}`);
+  }
+  return parts.join(" · ") || "完善下方信息即可发布比赛";
+});
+// #endif
 
 function defaultMatchDateTime() {
   return beijingTodayAt(20);
@@ -278,7 +294,39 @@ usePageRefresh(() => refreshSessionContext());
 
     <view class="create-page-content">
       <!-- #ifdef MP-WEIXIN -->
-      <AppPageIntro :title="currentTeam?.name || '当前球队'" :image-url="currentTeam?.logoUrl || ''" />
+      <view class="create-host-card">
+        <view class="create-host-card__accent" aria-hidden="true" />
+        <view class="create-host-card__body">
+          <view class="create-host-card__crest">
+            <image
+              v-if="currentTeam?.logoUrl"
+              class="create-host-card__logo"
+              :src="minioImageSrc(currentTeam.logoUrl)"
+              mode="aspectFit"
+            />
+            <text v-else class="create-host-card__initial">{{ (currentTeam?.name || "队").slice(0, 1) }}</text>
+          </view>
+
+          <view class="create-host-card__main">
+            <view class="create-host-card__title-row">
+              <text class="create-host-card__team">{{ currentTeam?.name || "当前球队" }}</text>
+              <view class="create-host-card__badge">
+                <text class="create-host-card__badge-text">{{ editId ? "修改比赛" : "主队发起" }}</text>
+              </view>
+            </view>
+            <text class="create-host-card__summary">{{ liveMatchSummary }}</text>
+          </view>
+
+          <view v-if="form.color || form.shortsColor || form.socksColor" class="create-host-card__kit">
+            <KitPieceIcons
+              :shirt-color="form.color"
+              :shorts-color="form.shortsColor"
+              :socks-color="form.socksColor"
+              size="sm"
+            />
+          </view>
+        </view>
+      </view>
       <!-- #endif -->
       <!-- #ifndef MP-WEIXIN -->
       <AppSurface variant="outlined" custom-class="create-hero">
@@ -394,5 +442,111 @@ usePageRefresh(() => refreshSessionContext());
 
 /* #ifdef MP-WEIXIN */
 .create-match-page { padding-inline: var(--ui-page-padding-inline); }
+
+.create-host-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--ui-card-radius);
+  background: var(--ui-card-bg);
+  box-shadow: var(--ui-card-shadow);
+}
+
+.create-host-card__accent {
+  height: 8rpx;
+  width: 100%;
+  background: #16b954;
+}
+
+.create-host-card__body {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 24rpx 26rpx;
+  box-sizing: border-box;
+}
+
+.create-host-card__crest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 22rpx;
+  background: #e8f8ee;
+  overflow: hidden;
+}
+
+.create-host-card__logo {
+  width: 72rpx;
+  height: 72rpx;
+}
+
+.create-host-card__initial {
+  color: #137a3a;
+  font-size: 34rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.create-host-card__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.create-host-card__title-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  min-width: 0;
+}
+
+.create-host-card__team {
+  color: var(--ui-color-text);
+  font-size: 32rpx;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.create-host-card__badge {
+  flex-shrink: 0;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: #e8f8ee;
+}
+
+.create-host-card__badge-text {
+  color: #137a3a;
+  font-size: 20rpx;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.create-host-card__summary {
+  color: var(--ui-color-text-secondary);
+  font-size: 23rpx;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.create-host-card__kit {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10rpx 14rpx;
+  border-radius: 20rpx;
+  background: #f5f7fb;
+}
 /* #endif */
 </style>

@@ -254,7 +254,7 @@ function handleSelect(teamId: number, isCurrent: boolean) {
   border: var(--ui-border-default);
   border-radius: var(--ui-radius-round);
   background: var(--ui-color-accent);
-  color: var(--ui-color-text);
+  color: var(--ui-color-accent-fg);
   font-size: 20rpx;
   font-weight: 600;
 }

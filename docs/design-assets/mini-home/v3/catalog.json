@@ -40,6 +40,19 @@
       "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/80316e3c9af2ccdb6f16b7c1.jpg"
     },
     {
+      "file": "home-match-hero-daylight.jpg",
+      "size": [
+        1000,
+        500
+      ],
+      "bytes": 89251,
+      "sha256": "3723122fbcaff13ac5df4e6a",
+      "mode": "RGB",
+      "object_key": "static/home/visuals/v3/3723122fbcaff13ac5df4e6a.jpg",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/3723122fbcaff13ac5df4e6a.jpg",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/3723122fbcaff13ac5df4e6a.jpg"
+    },
+    {
       "file": "home-banner.jpg",
       "size": [
         1000,
