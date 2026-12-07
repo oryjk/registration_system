@@ -137,13 +137,13 @@ flutter run --dart-define=ADMIN_API_BASE_URL=https://oryjk.cn:82/regist-v3
 
 ## 当前状态
 
-- **Go 新后端**（主开发）：已覆盖认证、用户/球队管理、四种比赛发布模式、报名/接约、比分、赛程编辑、微信支付 V2、个人钱包、队费结算/管理员入账、站内通知、队长留言、小程序审核与运行配置。头像支持本地文件存储，球队 Logo 可选本地或 MinIO；报名人数默认规则的配置管理 API 仍待实现。
+- **Go 新后端**（主开发）：已覆盖认证、用户/球队管理、四种比赛发布模式、报名/接约、比分、赛程编辑、比赛详情微信小程序码生成、球队 Logo 自动去纯白底、微信支付 V2、个人钱包、队费结算/管理员入账、站内通知、队长留言、小程序审核与运行配置。头像与球队 Logo 支持 MinIO 存储，小程序视觉资源统一托管于 MinIO；报名人数默认规则的配置管理 API 仍待实现。
 - **Rust 老后端**：已停止开发并**从工作区删除**（2026-08-30，git 历史可查）；线上旧库 `rs_*` 表仍保留作为迁移源。
 - **老版 Vue 管理后台**：已从工作区删除（git 历史可查），由新版 React 管理后台替代。
 - **新版 React 管理后台**：登录、鉴权、仪表盘、比赛（CRUD、状态、比分、球队申请）、球队（成员/队长/资料及队费入账）、比赛管理员、系统管理员、接入状态、小程序审核、打赏与系统设置已落地。入口为 `src/main.tsx` → `src/router.tsx`。
 - **小程序/H5**：**已对接 Go 后端**（`mini-rust-backend-final` 是最后一个 Rust 后端基线）；主流程使用 Go Match API；已删除无 Go 后端支持的旧约队详情、活动请求与旧报名分支，历史约队/活动通知仅保留内容、不提供跳转；`src/mock/` 仅作历史原型留存。
 - **移动管理 App**：已恢复 Android/iOS Flutter 工程并实现 Go 管理首版；范围与平台验收限制见 App README 和验收记录。
 
-## 当前部署（jd）
+## 当前部署（jd 入口 + peiqian 后端）
 
-Go 后端、报名 H5、管理端及 MinIO 已迁到 jd。发布使用 `./deploy_jd_go_h5.sh`，只读检查使用 `./deploy_jd_go_h5.sh --check`；详细说明见 [jd 部署文档](docs/deployment-jd.md)。旧脚本名仅兼容转调 jd。
+公网入口、Nginx、mini H5、Go 管理端、缠观 H5 与 MinIO 位于 `jd`；Go 后端（`peiqian:/data/registration-go-v3`）与缠观后端（`peiqian:/data/chanlun`）已迁至 `peiqian` 与 PostgreSQL 同机运行，由 `jd` 的 Nginx 经 WireGuard（`10.8.10.1 ↔ 10.8.10.2`）反向代理。发布继续使用 `./deploy_jd_go_h5.sh`，只读检查使用 `./deploy_jd_go_h5.sh --check`；详细说明见 [jd 部署文档](docs/deployment-jd.md)。旧脚本名仅兼容转调 jd。

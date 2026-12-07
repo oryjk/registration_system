@@ -42,12 +42,10 @@
 
 页面声明位于 `src/pages.json`。
 
-当前底部 tab 为 4 个：
+`src/pages.json` 保留 4 个主包 Tab 路由（`pages/home/index`、`pages/activities/index`、`pages/teams/index`、`pages/user/index`），其余 21 个业务子页均已拆分为普通分包。
 
-- 首页
-- 约队
-- 统计
-- 我的
+- 微信小程序端底部 `BottomTabBar.vue` 采用 **3 槽位弧形底栏**（发现 / 中央绿色 `+` 发布 / 我的；审核态无创建权限时退化为 2 槽位），约球大厅与统计从首页快捷卡片及「我的」页进入；
+- H5 端继续保留原有 4 Tab 底部导航。
 
 非 tab 页面包括：
 

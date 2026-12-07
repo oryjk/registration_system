@@ -103,7 +103,7 @@ src/
 - 开始任何界面工作先读 [`docs/mini-design-system.md`](docs/mini-design-system.md)，这是 H5 / 小程序唯一现行视觉规范。当前为轻量赛事 UI（历史方案代号 D），Neo / Soft Neo 旧视觉规范已废止。
 - **视觉图片资源红线（MinIO 统一托管，禁止塞进包内）**：除极小 UI 图标和 `tabBar` 原生图标外，背景图、插画、3D 图标、比赛封面、海报底图等视觉素材**一律上传 `jd` MinIO**（`registration/static/...` 内容哈希命名，只增不覆盖旧对象；素材清单记录在根目录 `docs/design-assets/`），集中配置于 `src/config/homeVisualAssets.ts`（走 `publicAssetOrigin`），页面 `<image>` 通过 `useMinioImages().minioImageSrc(...)`、Canvas 通过 `resolveMinioImage(...)` 读取本地永久缓存。**禁止将大图/插画放进 `src/static/` 或分包目录**，且本地包内**严禁使用 `.webp`**（安卓微信 `<image>` 不支持本地包 WebP，MinIO 视觉素材也优先使用 PNG/JPG 以兼顾 Android/iOS 与 Canvas）。
 - 微信采用浅底、独立圆角卡片与柔和阴影：页面使用 `ui-card-page` / `page-surfaces.css`，外卡复用 `AppSurface` 或 `ui-card-panel/list` 及 `--ui-card-*`；卡内 `--ui-panel-*` 保持平面，不叠阴影。新增尺寸/颜色引用 `design-tokens.css`，H5 原样式通过条件编译隔离。
-- 微信固定薄荷蓝，不读取历史主题偏好、不提供主题切换入口或 setter；H5 的主题功能保留，不能因共享主题代码而恢复微信切换。
+- 微信固定**鲜活草坪绿（`#16b954`）**，不读取历史主题偏好、不提供主题切换入口或 setter；H5 的五套主题功能保留，不能因共享主题代码而恢复微信切换。
 - 旧设计稿、基线 patch、迁移计划仅供追溯，不能覆盖现行规范；不要重新创建 `Neo*` / `D*` 风格组件、`components/neo` 或 `--neo-*`。命名按组件职责，主题与状态色通过 token 表达。
 - 主任务卡与只读比赛卡要有主次；布局对齐、叠卡、头像横滑和头像预览的最新规则均见现行规范。不要从过期方案推断默认只显示 5 个头像或旧式展开交互。
 
@@ -122,7 +122,7 @@ src/
 - 登录态桥接用**一次性 code 换 token**（token 不进 URL / nginx 日志）：`navigateToWebView` 先调 `POST /auth/webview-codes` 签发 60s 一次性 code 拼进 URL query（`webview_code` 及身份选择参数）；H5 启动时 `src/main.ts` 调 `ingestWebViewAuthFromUrl()` 立即抹掉地址栏参数，再异步调 `POST /auth/webview-codes/exchange` 换正式 token 写入 `authStorage`；`appSession.ensureSessionReady` 开始前会 `await waitWebViewAuthIngest()` 等待兑换落地，避免误判游客态。兑换失败（code 过期/已用/网络异常）保持游客态。
 - H5 端 web-view 由 uni-app 编译为 iframe。
 - **H5-only 页面的归属**：后续专门跑在 H5 环境的页面（web-view 嵌页、微信内浏览器页面）不再加入本 uni-app 项目，统一放到独立项目 `registration_system_h5/`（规划待创建，纯 Web 技术栈，静态产物推送到 jd 服务器 nginx，经 `match.oryjk.cn` 对外服务）。该项目必须实现上述一次性 code 兑换协议（`webview_code`/`webview_identity_*` 参数 + 两个 `/auth/webview-codes*` 接口）作为登录态契约；本项目 `src/utils/webview.ts` 与 `src/main.ts` 里的桥接代码即为该协议的参考实现。
-- **缠观（行情 H5）入口**：`src/pages/chanlun/index.vue` 是统一落地页（缠观 H5 内 `wx.miniProgram.redirectTo` 回跳、微信外 URL Link 都进这里），先 `ensureSessionReady` 完成默认登录，再 `navigateToWebView(..., { replace: true })` 打开 `src/config/chanlun.ts` 的缠观地址。微信 development 编译默认打开 local233 的 `http://172.16.60.233:5173/`，可用 `VITE_MP_DEV_CHANLUN_H5_URL` 覆盖；H5 沿用 `VITE_CHANLUN_H5_URL`。正式版仍预留 `https://match.oryjk.cn/chanlun/`，截至 2026-11-03 该公网路径尚未部署缠观，当前返回导航页，上线前必须部署对应 H5 与 API 路由。`path` 回跳参数只接受 `[A-Za-z0-9._=&-]`，与 Go `POST /mini-links/chanlun` 规则一致。「我的」页入口已于 2026-11-08 按用户要求暂时移除。该页仍注册在 `app.json` 中，审核员可直接打开（1.0.96 即因此被驳回，要求补「金融业-股票信息服务平台」类目），因此审核中（`useMiniReviewStatus().shouldHideCreationEntrances`，正式环境审核状态未知时同样视为审核中）不加载缠观，改为展示开发者微信二维码，导航标题为「联系开发者」；`pages.json` 中该页静态标题留空，不出现「缠观」字样。
+- **缠观（行情 H5）入口**：`src/pages/chanlun/index.vue` 是统一落地页（缠观 H5 内 `wx.miniProgram.redirectTo` 回跳、微信外 URL Link 都进这里），先 `ensureSessionReady` 完成默认登录，再 `navigateToWebView(..., { replace: true })` 打开 `src/config/chanlun.ts` 的缠观地址。微信 development 编译默认打开 local233 的 `http://172.16.60.233:5173/`，可用 `VITE_MP_DEV_CHANLUN_H5_URL` 覆盖；H5 沿用 `VITE_CHANLUN_H5_URL`；正式版访问 `https://match.oryjk.cn/chanlun/`（缠观 H5 已部署在 `jd`，后端位于 `peiqian:/data/chanlun`）。`path` 回跳参数只接受 `[A-Za-z0-9._=&-]`，与 Go `POST /mini-links/chanlun` 规则一致。「我的」页入口已于 2026-11-08 按用户要求暂时移除。该页仍注册在 `app.json` 中，审核员可直接打开（1.0.96 即因此被驳回，要求补「金融业-股票信息服务平台」类目），因此审核中（`useMiniReviewStatus().shouldHideCreationEntrances`，正式环境审核状态未知时同样视为审核中）不加载缠观，改为展示开发者微信二维码，导航标题为「联系开发者」；`pages.json` 中该页静态标题留空，不出现「缠观」字样。
 - 微信侧前置条件（仓库外手动配置）：公众平台为小程序 `wx0b5cef0e7f1af280` 配置业务域名 `match.oryjk.cn`（443 端口 HTTPS，需 ICP 备案），校验文件需放到该域名根路径（jd 的 nginx-server 层操作）。
 - **业务域名硬限制**：web-view 的 src 必须是 443 默认端口的 HTTPS（业务域名不能配端口，而服务器域名/request 合法域名可以）。因此验收环境现有的 `https://oryjk.cn:82/mini-v3/` 不能直接用于 web-view，`match.oryjk.cn` 的 443 入口需指向同一份 H5 静态文件，`:82` 入口保留给浏览器直连与 API。开发者工具勾选「不校验业务域名」可绕过该限制做本地调试。
 
@@ -150,7 +150,7 @@ src/
 
 ### 微信普通分包
 
-- `src/pages.json` 目前配置三个普通分包：`pages/matches`（比赛详情、创建、接约）、`pages/teams/manage`（球队管理）、`pages/challenges`（散人约球发布）。四个 Tab 页面必须留在主包。
+- `src/pages.json` 目前配置 **21 个普通分包**（4 个 Tab 页 `home`/`activities`/`teams`/`user` 留在主包，其余全部业务/详情/球队/账单/通知/个人中心/webview/chanlun 子页均已独立分包，主包 `__APP__` 约 `1.35 MB`，远低于 2 MB 上限）。
 - 分包根目录沿用现有目录，完整页面 URL 不变；不要为分包迁移页面路径，避免历史分享链接失效。
 - 主包不能同步引用分包内的 JS、组件、样式或模板，分包之间也不能互相同步引用；公共依赖留在主包。新增跨模块共享代码时先检查它所属的包。
 - 普通分包由 `pages.json.subPackages` 配置；`manifest.json` 的 `optimization.subPackages` 是另一个编译优化开关，不是普通分包的启用条件。

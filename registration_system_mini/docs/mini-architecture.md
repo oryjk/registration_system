@@ -56,14 +56,15 @@ src/pages/<domain>/
 当前已按上述模式拆分的页面：
 
 - `src/pages/home/index.vue`
-  - 局部组件：`HomeSkeleton`、`HomeHeroSection`、`HomeMatchSearch`、`HomeMatchList`、`HomeMatchCard`
+  - 微信新版组件：`HomeRedesignHeroCard`、`HomeRedesignQuickGrid`、`HomeRedesignDateStrip`、`HomeRedesignMatchFeed`（状态转换在 `homeRedesignState.ts`）；
+  - 通用/H5 局部组件：`HomeSkeleton`、`HomeHeroSection`、`HomeMatchSearch`、`HomeMatchList`、`HomeMatchCard`；
   - 页面级状态：`homeMatchState.ts` 负责首页阶段分组，`homeMatchSearchState.ts` 负责每页 5 场的搜索分页合并和全状态卡片映射。
   - 父页面保留首页精选数据加载、服务端搜索、触底分页、登录态、跳转和刷新逻辑；`HomeMatchSearch` 通过底部可见性观察补发快速滑动时的加载意图，展示组件不调用 API。
 - `src/pages/matches/detail.vue`
-  - 页面门面：`useMatchDetailPage.ts`，负责 Go Match 加载、生命周期与报名组展示模型。
-  - 业务组合模块：`useMatchRegistration.ts`、`useMatchRegistrationPayment.ts`、`useMatchTeamApplications.ts`、`useMatchEdit.ts`、`useMatchFinish.ts`、`useMatchScore.ts`。
-  - 局部模块：`detailData.ts`（只请求 Go Match）、`detailState.ts`、`detailActions.ts`（Go 报名组提交/取消）。
-  - 展示由 `MatchIndividualRegistration`、报名人数面板、球队申请、编辑、比分、收尾和留言等组件组合。
+  - 页面门面：`useMatchDetailPage.ts`，负责 Go Match 加载、生命周期与报名组展示模型；微信新版编排收拢在 `useMatchDetailRedesign.ts` 与 `detailRedesignState.ts`。
+  - 业务组合模块：`useMatchRegistration.ts`、`useMatchRegistrationPayment.ts`、`useMatchTeamApplications.ts`、`useMatchEdit.ts`、`useMatchFinish.ts`、`useMatchScore.ts`、`useMatchFullPoster.ts`。
+  - 局部模块：`detailData.ts`（只请求 Go Match，含 32 位十六进制 `scene` 还原 UUID）、`detailState.ts`、`detailActions.ts`、`matchPosterCompose.ts`、`matchPosterPresets.ts`、`matchShareCardCompose.ts`。
+  - 微信新版展示由 `MatchDetailHero`、`MatchDetailStickyBar`、`MatchSignupTab`、`MatchLineupTab`、`MatchInfoTab`、`MatchManageTab`、`MatchRosterSheet`、`MatchPosterModal` 等局部组件组合；H5 保留 `MatchIndividualRegistration` 原展示分支。
   - 旧活动的球队代报名、签到/互评区块已删除；Go 接约使用球队申请，不创建旧版派生活动。
 - `src/pages/teams/manage/index.vue`
   - 页面门面：`useTeamManagePage.ts`

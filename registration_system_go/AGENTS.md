@@ -43,7 +43,7 @@
 - Go 模块下载使用 `GOPROXY=https://goproxy.cn,direct`，校验使用 `GOSUMDB=sum.golang.google.cn`；不要关闭公开依赖的 checksum 校验。
 - 不记录 JWT、微信 code、AppSecret、数据库连接串等敏感信息。
 - 已实现首版微信支付 V2 充值与个人钱包；新增资金行为必须保持订单、流水和余额原子一致，并通过唯一来源键保证幂等。
-- 已实现站内通知与管理员队费入账；当前无通用人工调账、退款、提现、微信内 H5 支付和签到接口，不要将已有入账能力扩展为任意余额修改。
+- 已实现站内通知、管理员队费入账、球队 Logo 上传自动去纯白底（`logo_cutout.go` 转透明 PNG）、以及比赛详情真实微信小程序码生成（`GET /api/v1/app/matches/:id/mini-code`，`scene` 为 32 位十六进制 UUID）；当前无通用人工调账、退款、提现、微信内 H5 支付和签到接口，不要将已有入账能力扩展为任意余额修改。
 - PostgreSQL 集成测试只使用显式 `TEST_DATABASE_URL`，不得回退连接 `DATABASE_URL` 或为测试启动 Docker。
 
 ## 验证
@@ -61,4 +61,4 @@ go build -o /tmp/registration-system-go-api ./cmd/api
 
 ## 当前部署位置
 
-Go API 已迁移到 jd，使用根目录 `deploy_jd_go_h5.sh`，拓扑和运维约定见 [jd 部署文档](../docs/deployment-jd.md)。服务器环境文件为 `/root/docker_data/registration-go-v3/backend.env`，数据库仍为原远端 PostgreSQL。不要读取旧 out109 环境文件来覆盖 jd 配置。新镜像启动后必须 reload `nginx-server`，刷新容器上游 IP。普通部署不自动变更 schema；需要时显式使用 `--migrate`，数据库迁移无法随镜像回滚。
+当前为 **jd 入口 + peiqian 后端** 架构（2026-11-04 迁移完成）：公网入口、Nginx、mini H5、Go 管理端与 MinIO 位于 `jd`；Go API 运行在 `peiqian:/data/registration-go-v3` 与 PostgreSQL 同机，由 `jd` 的 Nginx 经 WireGuard（`10.8.10.1 ↔ 10.8.10.2`）反向代理。发布继续使用根目录 `deploy_jd_go_h5.sh`（只读检查先跑 `--check`），拓扑、环境文件与回滚步骤见 [jd 部署文档](../docs/deployment-jd.md)。不要读取旧 out109 环境文件覆盖配置。普通部署不自动变更 schema；需要时显式使用 `--migrate`，数据库迁移无法随镜像回滚。
