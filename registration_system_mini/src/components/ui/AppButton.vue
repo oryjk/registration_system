@@ -165,11 +165,28 @@ function handleClick(event: { stopPropagation?: () => void }) {
 }
 
 /* #ifdef MP-WEIXIN */
-.ui-button { text-align: center; }
-/* Both historical primary variants share one mobile color contract. H5 keeps its palette behavior. */
+.ui-button {
+  text-align: center;
+  border-radius: 999rpx;
+}
+/* 微信端所有主按钮统一为无边框鲜活草坪绿实心大药丸，与 H5 隔离。 */
 .ui-button--dark,
-.ui-button--lime { --ui-button-current-bg: var(--ui-button-bg); --ui-button-current-fg: var(--ui-button-fg); }
-.ui-button--outline { --ui-button-current-bg: var(--ui-button-outline-bg); --ui-button-current-fg: var(--ui-color-text); border: var(--ui-button-outline-border); }
+.ui-button--lime {
+  --ui-button-current-bg: linear-gradient(135deg, #1ec95c 0%, #10a34a 100%);
+  --ui-button-current-fg: #ffffff;
+  border: 0;
+  box-shadow: 0 8rpx 22rpx rgba(22, 185, 84, 0.28);
+}
+.ui-button--secondary {
+  --ui-button-current-bg: #f1f5f9;
+  --ui-button-current-fg: #334155;
+  border: 0;
+}
+.ui-button--outline {
+  --ui-button-current-bg: #e8f8ee;
+  --ui-button-current-fg: #137a3a;
+  border: 0;
+}
 .ui-button--sm { min-height: var(--ui-control-min-height); }
 /* #endif */
 

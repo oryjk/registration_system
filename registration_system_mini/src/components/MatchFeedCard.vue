@@ -335,8 +335,8 @@ const clampedPct = computed(() => Math.max(0, Math.min(100, props.progressPct ??
 }
 
 .feed-badge--primary {
-  background: #eef0ff;
-  color: #5260f0;
+  background: #e8f8ee;
+  color: #137a3a;
 }
 
 .feed-badge--warning {
@@ -456,8 +456,8 @@ const clampedPct = computed(() => Math.max(0, Math.min(100, props.progressPct ??
 }
 
 .feed-cta--primary {
-  background: linear-gradient(135deg, #6876ff 0%, #5563f5 100%);
-  box-shadow: 0 8rpx 18rpx rgba(88, 102, 246, 0.24);
+  background: linear-gradient(135deg, #1ec95c 0%, #10a34a 100%);
+  box-shadow: 0 8rpx 18rpx rgba(22, 185, 84, 0.28);
 }
 
 .feed-cta--joined {

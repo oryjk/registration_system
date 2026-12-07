@@ -112,6 +112,6 @@ const emit = defineEmits<{
 .mine-wallet-strip__label,.mine-wallet-strip__meta { color: #64748b; font-size: 22rpx; }
 .mine-wallet-strip__value { margin-top: 6rpx; color: #111827; font-size: 40rpx; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .mine-wallet-strip__meta { margin-top: 8rpx; line-height: 1.5; }
-.wallet-action { gap: 4rpx; min-height: 60rpx; padding: 0 22rpx; border: 2rpx solid #dfe5ff; border-radius: 999rpx; background: #eef0ff; color: #3b4be0; font-size: 24rpx; font-weight: 600; }
+.wallet-action { gap: 4rpx; min-height: 60rpx; padding: 0 22rpx; border: 0; border-radius: 999rpx; background: #e8f8ee; color: #137a3a; font-size: 24rpx; font-weight: 600; }
 /* #endif */
 </style>

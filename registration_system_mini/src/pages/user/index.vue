@@ -304,12 +304,12 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
 
 /* #ifdef MP-WEIXIN */
 .mine-page {
-  background: linear-gradient(180deg, #b5caff 0%, #d4e0ff 240rpx, #eef2fc 420rpx, #f4f6fb 540rpx, #f4f6fb 100%);
+  background: linear-gradient(180deg, #a1e9bc 0%, #ccf4da 240rpx, #eef9f2 420rpx, #f4f6fb 540rpx, #f4f6fb 100%);
 }
 .mine-page-content {
   min-height: 100vh;
   padding: 0 28rpx;
-  background: linear-gradient(180deg, #b5caff 0%, #d4e0ff 240rpx, #eef2fc 420rpx, #f4f6fb 540rpx, #f4f6fb 100%);
+  background: linear-gradient(180deg, #a1e9bc 0%, #ccf4da 240rpx, #eef9f2 420rpx, #f4f6fb 540rpx, #f4f6fb 100%);
 }
 .mine-services,.mine-tools {
   margin-top: 24rpx;

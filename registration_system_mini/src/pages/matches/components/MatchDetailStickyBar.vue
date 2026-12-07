@@ -103,13 +103,13 @@ const dockStatus = computed(() => {
     </view>
 
     <view class="sticky-bar">
-    <!-- 独立微信卡片分享按钮 -->
+    <!-- 独立微信卡片分享按钮（纯白无边框轻量图标操作） -->
     <button
       class="bar-icon-btn bar-icon-btn--share"
       open-type="share"
       hover-class="bar-btn--pressed"
     >
-      <AppIcon name="share-2" size="30rpx" />
+      <AppIcon name="share-2" size="38rpx" />
       <text class="bar-icon-btn__label">分享</text>
     </button>
 
@@ -120,7 +120,7 @@ const dockStatus = computed(() => {
       hover-class="bar-btn--pressed"
       @tap="emit('openPoster')"
     >
-      <AppIcon name="image" size="30rpx" />
+      <AppIcon name="image" size="38rpx" />
       <text class="bar-icon-btn__label bar-icon-btn__label--poster">海报</text>
     </button>
 
@@ -390,7 +390,7 @@ const dockStatus = computed(() => {
   display: flex;
   align-items: center;
   gap: 16rpx;
-  padding: 18rpx 24rpx calc(22rpx + env(safe-area-inset-bottom, 0px));
+  padding: 18rpx 26rpx calc(22rpx + env(safe-area-inset-bottom, 0px));
   background: rgba(255, 255, 255, 0.98);
   box-sizing: border-box;
 }
@@ -398,14 +398,16 @@ const dockStatus = computed(() => {
 .bar-icon-btn {
   width: 92rpx;
   height: 88rpx;
-  border-radius: 24rpx;
+  border: 0;
+  border-radius: 16rpx;
   margin: 0;
   padding: 0;
+  background: transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4rpx;
+  gap: 6rpx;
   flex-shrink: 0;
   line-height: 1.1;
   box-sizing: border-box;
@@ -415,38 +417,34 @@ const dockStatus = computed(() => {
   border: 0;
 }
 
-.bar-icon-btn--share {
-  border: 2rpx solid #dde3ee;
-  background: #f8fafc;
-}
-
+.bar-icon-btn--share,
 .bar-icon-btn--poster {
-  border: 2rpx solid rgba(91, 108, 249, 0.28);
-  background: #eef0ff;
+  border: 0;
+  background: transparent;
 }
 
 .bar-icon-btn__label {
-  font-size: 20rpx;
+  font-size: 21rpx;
   font-weight: 600;
   color: #334155;
 }
 
 .bar-icon-btn__label--poster {
-  font-weight: 700;
-  color: #3b4be0;
+  font-weight: 600;
+  color: #334155;
 }
 
 .bar-secondary-btn {
   height: 88rpx;
-  padding: 0 26rpx;
+  padding: 0 34rpx;
   margin: 0;
-  border-radius: 24rpx;
-  border: 2rpx solid #dde3ee;
-  background: #ffffff;
+  border-radius: 999rpx;
+  border: 0;
+  background: #f1f5f9;
   color: #334155;
-  font-size: 26rpx;
-  font-weight: 600;
-  line-height: 84rpx;
+  font-size: 27rpx;
+  font-weight: 700;
+  line-height: 88rpx;
   flex-shrink: 0;
   white-space: nowrap;
   box-sizing: border-box;
@@ -461,10 +459,10 @@ const dockStatus = computed(() => {
   min-width: 0;
   height: 88rpx;
   margin: 0;
-  padding: 0 24rpx;
-  border-radius: 24rpx;
+  padding: 0 28rpx;
+  border-radius: 999rpx;
   border: 0;
-  background: linear-gradient(135deg, #1ec95c 0%, #13a94b 100%);
+  background: linear-gradient(135deg, #1ec95c 0%, #10a34a 100%);
   color: #ffffff;
   font-size: 30rpx;
   font-weight: 700;
@@ -473,7 +471,7 @@ const dockStatus = computed(() => {
   align-items: center;
   justify-content: center;
   gap: 10rpx;
-  box-shadow: 0 8rpx 28rpx rgba(22, 185, 84, 0.36);
+  box-shadow: 0 10rpx 28rpx rgba(22, 185, 84, 0.34);
   box-sizing: border-box;
 }
 
@@ -482,29 +480,29 @@ const dockStatus = computed(() => {
 }
 
 .bar-primary-btn--leave {
-  background: #fffbeb;
-  color: #92400e;
+  background: #f1f5f9;
+  color: #334155;
   box-shadow: none;
-  border: 2rpx solid #fcd34d;
-  line-height: 84rpx;
+  border: 0;
+  line-height: 88rpx;
 }
 
 .bar-primary-btn--pay {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  box-shadow: 0 8rpx 28rpx rgba(217, 119, 6, 0.3);
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  box-shadow: 0 10rpx 28rpx rgba(234, 88, 12, 0.32);
 }
 
 .bar-primary-btn--report {
-  background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
-  box-shadow: 0 8rpx 28rpx rgba(124, 58, 237, 0.28);
+  background: linear-gradient(135deg, #1ec95c 0%, #10a34a 100%);
+  box-shadow: 0 10rpx 28rpx rgba(22, 185, 84, 0.34);
 }
 
 .bar-primary-btn--joined {
   background: #e8f8ee;
   color: #137a3a;
   box-shadow: none;
-  border: 2rpx solid rgba(22, 185, 84, 0.28);
-  line-height: 84rpx;
+  border: 0;
+  line-height: 88rpx;
 }
 
 .bar-primary-btn--muted {

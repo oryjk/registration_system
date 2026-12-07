@@ -133,7 +133,7 @@ const emit = defineEmits<{
   width: 100%;
   border-radius: 36rpx;
   overflow: hidden;
-  background: #1a0633;
+  background: #0a1410;
   box-shadow: 0 36rpx 88rpx rgba(0, 0, 0, 0.55), 0 0 0 2rpx rgba(255, 255, 255, 0.14);
 }
 

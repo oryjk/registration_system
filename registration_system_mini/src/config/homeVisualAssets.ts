@@ -12,14 +12,14 @@ export const HOME_VISUAL_ASSETS = {
 
 /** 2026-12 新版微信端首页、约球大厅与比赛详情/海报视觉素材（v3，PNG/JPG，MinIO 内容哈希永久缓存，不进包）。 */
 export const HOME_REDESIGN_VISUAL_ASSETS = {
-  heroBg: `${publicAssetOrigin}/registration/static/home/visuals/v3/26b749cf545e903c130afa5b.jpg`,
+  heroBg: `${publicAssetOrigin}/registration/static/home/visuals/v3/80316e3c9af2ccdb6f16b7c1.jpg`,
   posterBg: `${publicAssetOrigin}/registration/static/home/visuals/v3/5cbf7dc22588ebaeca360e65.jpg`,
   homeBanner: `${publicAssetOrigin}/registration/static/home/visuals/v3/0928c03905304f76c9e7eeaf.jpg`,
   mysteryShield: `${publicAssetOrigin}/registration/static/home/visuals/v3/7ced9a7c830dcfe409817279.png`,
   quickBgPurple: `${publicAssetOrigin}/registration/static/home/visuals/v3/5d93110fac2e94afafbd1da9.png`,
   quickBgBlue: `${publicAssetOrigin}/registration/static/home/visuals/v3/c28cd81a2b31b2daed26f77a.png`,
   quickBgGreen: `${publicAssetOrigin}/registration/static/home/visuals/v3/c9302fabb985e91c477045d3.png`,
-  findGame: `${publicAssetOrigin}/registration/static/home/visuals/v3/2795b2d7b52cd7eba853e1aa.png`,
+  findGame: `${publicAssetOrigin}/registration/static/home/visuals/v3/df0d8f016255d9fa5d98f15e.png`,
   venueMap: `${publicAssetOrigin}/registration/static/home/visuals/v3/0767d36bd3c90b2a647f4d54.png`,
   createTeam: `${publicAssetOrigin}/registration/static/home/visuals/v3/eaef089a821f1343107f8267.png`,
   tabWave: `${publicAssetOrigin}/registration/static/home/visuals/v3/994f8608cb957cf6e698c542.png`,

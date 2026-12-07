@@ -269,7 +269,7 @@ const rightKitDots = computed(() => (props.isVenueMatch ? [] : awayKit.value.dot
 .broadcast-hero {
   position: relative;
   width: 100%;
-  background: #14062b;
+  background: #062116;
   color: #ffffff;
   overflow: hidden;
   padding-bottom: 40rpx;
@@ -289,9 +289,9 @@ const rightKitDots = computed(() => (props.isVenueMatch ? [] : awayKit.value.dot
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(12, 4, 26, 0.44) 0%,
-    rgba(18, 6, 38, 0.24) 48%,
-    rgba(12, 4, 24, 0.62) 100%
+    rgba(4, 24, 16, 0.44) 0%,
+    rgba(6, 30, 20, 0.22) 48%,
+    rgba(4, 20, 14, 0.64) 100%
   );
   pointer-events: none;
 }
@@ -304,8 +304,8 @@ const rightKitDots = computed(() => (props.isVenueMatch ? [] : awayKit.value.dot
   height: 4rpx;
   background: linear-gradient(
     90deg,
-    rgba(139, 92, 246, 0.55) 0%,
-    rgba(22, 185, 84, 0.78) 65%,
+    rgba(30, 201, 92, 0.85) 0%,
+    rgba(16, 185, 129, 0.82) 55%,
     rgba(249, 115, 22, 0.85) 100%
   );
   pointer-events: none;

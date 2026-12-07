@@ -160,7 +160,7 @@ function handleDotTap(dotIndex: number) {
 /* ===== 空态阳光足球欢迎横幅 ===== */
 .hero-card--welcome {
   height: 352rpx;
-  background: #7c8cf8;
+  background: #10a34a;
 }
 
 .welcome-bg {
@@ -176,7 +176,7 @@ function handleDotTap(dotIndex: number) {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(95deg, rgba(60, 74, 188, 0.58) 0%, rgba(74, 88, 210, 0.26) 52%, rgba(74, 88, 210, 0) 82%);
+  background: linear-gradient(95deg, rgba(6, 78, 59, 0.62) 0%, rgba(16, 122, 66, 0.28) 52%, rgba(16, 122, 66, 0) 82%);
   pointer-events: none;
 }
 
@@ -198,7 +198,7 @@ function handleDotTap(dotIndex: number) {
   font-style: italic;
   line-height: 1.16;
   letter-spacing: 1.2rpx;
-  text-shadow: 0 6rpx 20rpx rgba(34, 48, 128, 0.45);
+  text-shadow: 0 6rpx 20rpx rgba(6, 60, 36, 0.45);
 }
 
 .welcome-title {
@@ -209,7 +209,7 @@ function handleDotTap(dotIndex: number) {
   font-style: italic;
   line-height: 1.14;
   letter-spacing: 1.6rpx;
-  text-shadow: 0 8rpx 28rpx rgba(34, 48, 128, 0.48);
+  text-shadow: 0 8rpx 28rpx rgba(6, 60, 36, 0.48);
 }
 
 .welcome-sub-row {
@@ -228,11 +228,11 @@ function handleDotTap(dotIndex: number) {
 }
 
 .welcome-sub {
-  color: #eef4ff;
+  color: #ecfdf5;
   font-size: 22rpx;
   font-weight: 600;
   letter-spacing: 0.6rpx;
-  text-shadow: 0 4rpx 12rpx rgba(24, 38, 108, 0.45);
+  text-shadow: 0 4rpx 12rpx rgba(6, 60, 36, 0.45);
 }
 
 .welcome-cta {
@@ -242,12 +242,12 @@ function handleDotTap(dotIndex: number) {
   margin-top: 20rpx;
   padding: 10rpx 24rpx;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 6rpx 16rpx rgba(34, 48, 128, 0.20);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 6rpx 16rpx rgba(6, 60, 36, 0.20);
 }
 
 .welcome-cta-text {
-  color: #3b4be0;
+  color: #137a3a;
   font-size: 24rpx;
   font-weight: 700;
   line-height: 1;

@@ -203,7 +203,7 @@ const emit = defineEmits<{
   height: 100rpx;
   border-radius: 50%;
   border: 4rpx solid rgba(255, 255, 255, 0.92);
-  background: #eef2ff;
+  background: #e8f8ee;
   box-shadow: 0 8rpx 22rpx rgba(67, 86, 178, 0.16);
 }
 
@@ -240,7 +240,7 @@ const emit = defineEmits<{
   padding: 2rpx 12rpx;
   border-radius: 999rpx;
   background: rgba(255, 255, 255, 0.72);
-  color: #4b62e8;
+  color: #137a3a;
   font-size: 20rpx;
   font-weight: 600;
   line-height: 1.35;
@@ -273,7 +273,7 @@ const emit = defineEmits<{
   border: 0;
   border-radius: 999rpx;
   background: rgba(255, 255, 255, 0.96);
-  color: #4b64f0;
+  color: #137a3a;
   font-size: 26rpx;
   font-weight: 600;
   line-height: 1;
@@ -299,7 +299,7 @@ const emit = defineEmits<{
   border: 0;
   border-radius: 22rpx;
   background: rgba(255, 255, 255, 0.78);
-  color: #3b4be0;
+  color: #137a3a;
   font-size: 23rpx;
   font-weight: 600;
 }

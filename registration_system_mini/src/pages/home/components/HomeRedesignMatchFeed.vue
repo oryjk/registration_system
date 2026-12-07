@@ -1,13 +1,7 @@
 <script setup lang="ts">
-import { computed } from "vue";
 import MatchFeedCard, { type MatchFeedBadge } from "@/components/MatchFeedCard.vue";
-import { useMinioImages } from "@/composables/useMinioImages";
 import type { HomeMatchCardViewModel } from "@/types/viewModels";
-import {
-  HOME_REDESIGN_ASSETS,
-  type HomeRedesignMatchItem,
-  type HomeRedesignTabKey,
-} from "../homeRedesignState";
+import type { HomeRedesignMatchItem, HomeRedesignTabKey } from "../homeRedesignState";
 
 const props = defineProps<{
   activeTab: HomeRedesignTabKey;
@@ -29,9 +23,6 @@ const TABS: ReadonlyArray<{ key: HomeRedesignTabKey; label: string }> = [
   { key: "ongoing", label: "进行中" },
   { key: "ended", label: "历史战报" },
 ];
-
-const { minioImageSrc } = useMinioImages();
-const tabWaveSrc = computed(() => minioImageSrc(HOME_REDESIGN_ASSETS.tabWave));
 
 function buildBadges(item: HomeRedesignMatchItem): MatchFeedBadge[] {
   const badges: MatchFeedBadge[] = [
@@ -62,7 +53,7 @@ function emptyCopy(): string {
 
 <template>
   <view class="feed-section">
-    <!-- 分类 Tab：全宽均匀分布 + 蓝紫双波浪下划线 -->
+    <!-- 分类 Tab：全宽均匀分布 + 鲜活绿茵下划线 -->
     <view class="home-tabs" role="tablist">
       <view
         v-for="tab in TABS"
@@ -74,14 +65,7 @@ function emptyCopy(): string {
         @tap="emit('selectTab', tab.key)"
       >
         <text class="home-tab__label">{{ tab.label }}</text>
-        <image
-          v-if="activeTab === tab.key && tabWaveSrc"
-          class="home-tab__wave"
-          :src="tabWaveSrc"
-          mode="aspectFit"
-          aria-hidden="true"
-        />
-        <view v-else-if="activeTab === tab.key" class="home-tab__wave-fallback" aria-hidden="true" />
+        <view v-if="activeTab === tab.key" class="home-tab__wave-fallback" aria-hidden="true" />
       </view>
     </view>
 
@@ -185,10 +169,10 @@ function emptyCopy(): string {
   left: 50%;
   bottom: 6rpx;
   transform: translateX(-50%);
-  width: 72rpx;
+  width: 68rpx;
   height: 8rpx;
   border-radius: 999rpx;
-  background: linear-gradient(90deg, #6876ff 0%, #8f99ff 100%);
+  background: linear-gradient(90deg, #16b954 0%, #4ade80 100%);
 }
 
 .match-list {
@@ -210,7 +194,7 @@ function emptyCopy(): string {
 }
 
 .feed-more-link__text {
-  color: #5260f0;
+  color: #137a3a;
   font-size: 25rpx;
   font-weight: 600;
 }
@@ -233,11 +217,11 @@ function emptyCopy(): string {
 .feed-empty__action {
   padding: 12rpx 28rpx;
   border-radius: 999rpx;
-  background: #eef0ff;
+  background: #e8f8ee;
 }
 
 .feed-empty__action-text {
-  color: #3b4be0;
+  color: #137a3a;
   font-size: 25rpx;
   font-weight: 600;
 }

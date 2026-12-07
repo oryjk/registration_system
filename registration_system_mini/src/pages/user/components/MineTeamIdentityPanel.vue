@@ -97,16 +97,16 @@ function handleSwitchTeam(teamId: number) {
   box-shadow: 0 12rpx 40rpx rgba(31, 41, 88, 0.06);
 }
 .section-heading { margin: 0 0 16rpx; font-size: 32rpx; font-weight: 600; color: #111827; }
-.text-action { min-height: 56rpx; padding: 0 20rpx; border: 2rpx solid #dfe5ff; border-radius: 999rpx; background: #eef0ff; color: #3b4be0; font-size: 22rpx; font-weight: 600; }
+.text-action { min-height: 56rpx; padding: 0 20rpx; border: 0; border-radius: 999rpx; background: #e8f8ee; color: #137a3a; font-size: 22rpx; font-weight: 600; }
 .team-list { border: 0; border-radius: 0; background: transparent; }
 .team-row { align-items: center; gap: 20rpx; min-height: 92rpx; padding: 20rpx 0; }
 .team-row + .team-row { border-top: 2rpx solid #eef1f6; }
 .team-row--pressed { background: #f8fafc; }
-.team-logo { width: 84rpx; height: 84rpx; border-radius: 24rpx; background: #f1f5ff; color: #3b4be0; font-weight: 600; }
+.team-logo { width: 84rpx; height: 84rpx; border-radius: 24rpx; background: #e8f8ee; color: #137a3a; font-weight: 600; }
 .team-name-row { flex-wrap: wrap; gap: 12rpx; }
 .team-name { font-size: 30rpx; font-weight: 600; color: #111827; }
 .team-meta { gap: 10rpx; margin-top: 6rpx; color: #64748b; font-size: 24rpx; }
-.team-current { background: #eef0ff; color: #3b4be0; border-radius: 999rpx; padding: 4rpx 14rpx; font-size: 20rpx; font-weight: 600; }
+.team-current { background: #e8f8ee; color: #137a3a; border-radius: 999rpx; padding: 4rpx 14rpx; font-size: 20rpx; font-weight: 600; }
 .team-empty { padding: 20rpx 0; color: #64748b; font-size: 24rpx; }
 /* #endif */
 </style>

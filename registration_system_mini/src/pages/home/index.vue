@@ -879,7 +879,7 @@ onShareTimeline(() => {
   padding-right: 32rpx;
   padding-left: 32rpx;
   padding-bottom: calc(var(--ui-tabbar-clearance) + 32rpx);
-  background: linear-gradient(180deg, #aab7ff 0%, #cdd6ff 196rpx, #eef2ff 408rpx, #f6f7fb 620rpx, #f6f7fb 100%);
+  background: linear-gradient(180deg, #9ae8b8 0%, #c6f2d6 196rpx, #ecf9f1 408rpx, #f6f7fb 620rpx, #f6f7fb 100%);
   box-sizing: border-box;
 }
 

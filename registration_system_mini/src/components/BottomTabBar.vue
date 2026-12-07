@@ -593,7 +593,7 @@ function handleCreateIndividualChallenge() {
 }
 
 .mp-dock-item--active {
-  color: #5b6cf9;
+  color: #16b954;
 }
 
 .mp-dock-icon-wrap {
@@ -618,7 +618,7 @@ function handleCreateIndividualChallenge() {
 }
 
 .mp-dock-icon--discover-active {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%235b6cf9%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2210%22/%3E%3Cpath d=%22M15.6 8.4l-2.3 5.7-5.7 2.3 2.3-5.7 5.7-2.3z%22 fill=%22%23ffffff%22/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%2316b954%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2210%22/%3E%3Cpath d=%22M15.6 8.4l-2.3 5.7-5.7 2.3 2.3-5.7 5.7-2.3z%22 fill=%22%23ffffff%22/%3E%3C/svg%3E");
 }
 
 .mp-dock-icon--mine {
@@ -626,7 +626,7 @@ function handleCreateIndividualChallenge() {
 }
 
 .mp-dock-icon--mine-active {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%235b6cf9%22%3E%3Ccircle cx=%2212%22 cy=%228.2%22 r=%224.2%22/%3E%3Cpath d=%22M5 19.6c0-3.3 3.1-5.6 7-5.6s7 2.3 7 5.6a1.4 1.4 0 0 1-1.4 1.4H6.4A1.4 1.4 0 0 1 5 19.6z%22/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%2316b954%22%3E%3Ccircle cx=%2212%22 cy=%228.2%22 r=%224.2%22/%3E%3Cpath d=%22M5 19.6c0-3.3 3.1-5.6 7-5.6s7 2.3 7 5.6a1.4 1.4 0 0 1-1.4 1.4H6.4A1.4 1.4 0 0 1 5 19.6z%22/%3E%3C/svg%3E");
 }
 
 .mp-dock-dot {
@@ -655,8 +655,8 @@ function handleCreateIndividualChallenge() {
   width: 116rpx;
   height: 116rpx;
   border-radius: 50%;
-  background: linear-gradient(145deg, #6876ff 0%, #5563f5 100%);
-  box-shadow: 0 16rpx 44rpx rgba(88, 102, 246, 0.42);
+  background: linear-gradient(145deg, #1ec95c 0%, #10a34a 100%);
+  box-shadow: 0 16rpx 44rpx rgba(22, 185, 84, 0.40);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -907,8 +907,8 @@ function handleCreateIndividualChallenge() {
 }
 
 .create-menu-action-button {
-  background: linear-gradient(145deg, #6876ff 0%, #5563f5 100%);
-  box-shadow: 0 12rpx 32rpx rgba(88, 102, 246, 0.34);
+  background: linear-gradient(145deg, #1ec95c 0%, #10a34a 100%);
+  box-shadow: 0 12rpx 32rpx rgba(22, 185, 84, 0.34);
 }
 
 .create-menu-icon-match,
@@ -925,7 +925,7 @@ function handleCreateIndividualChallenge() {
 
 .create-menu-field-circle {
   border-color: #ffffff;
-  background: #5b6cf9;
+  background: #16b954;
 }
 /* #endif */
 

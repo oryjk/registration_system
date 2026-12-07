@@ -73,8 +73,8 @@ function handleBarTap() {
   z-index: 30;
   padding-left: 32rpx;
   padding-bottom: 14rpx;
-  /* 与首页顶部柔紫蓝渐变无缝衔接，滚动时呈现轻量雾面。 */
-  background: linear-gradient(180deg, rgba(164, 178, 255, 0.94) 0%, rgba(180, 192, 255, 0.86) 100%);
+  /* 与首页顶部清新绿茵渐变无缝衔接，滚动时呈现轻量雾面。 */
+  background: linear-gradient(180deg, rgba(154, 232, 184, 0.94) 0%, rgba(176, 238, 200, 0.88) 100%);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
   box-sizing: border-box;

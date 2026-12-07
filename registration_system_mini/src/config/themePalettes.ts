@@ -276,6 +276,41 @@ export function buildAccentThemePageStyle(theme: AccentThemeId): string {
   ].join(";");
 }
 
+/** 微信小程序专用「鲜活草坪绿」全站品牌主色（H5 端保持原主题体系不受影响）。 */
+export const MP_EMERALD_ACCENT_PALETTE: AccentThemePalette = {
+  id: "mint",
+  label: "鲜活草坪绿",
+  accent: "#16b954",
+  accentFg: "#ffffff",
+  accentSoft: "#e8f8ee",
+  accentDeep: "#137a3a",
+  accentRgb: "22, 185, 84",
+  cta: "#16b954",
+  ctaFg: "#ffffff",
+  hero: "#062116",
+  heroFg: "#ffffff",
+};
+
+export function buildMpEmeraldThemePageStyle(): string {
+  const palette = MP_EMERALD_ACCENT_PALETTE;
+  return [
+    ...Object.entries(basePrimitives).map(([key, value]) => `--ui-primitive-${key}:${value}`),
+    `--now-color-accent:${palette.accent}`,
+    `--now-color-on-accent:${palette.accentFg}`,
+    `--now-color-accent-text:${palette.accentDeep}`,
+    `--now-color-soft:${palette.accentSoft}`,
+    `--ui-primitive-accent:${palette.accent}`,
+    `--ui-primitive-accent-fg:${palette.accentFg}`,
+    `--ui-primitive-accent-soft:${palette.accentSoft}`,
+    `--ui-primitive-accent-deep:${palette.accentDeep}`,
+    `--ui-primitive-accent-rgb:${palette.accentRgb}`,
+    `--ui-primitive-cta:${palette.cta}`,
+    `--ui-primitive-cta-fg:${palette.ctaFg}`,
+    `--ui-primitive-hero:${palette.hero}`,
+    `--ui-primitive-hero-fg:${palette.heroFg}`,
+  ].join(";");
+}
+
 /** Native pull-to-refresh and rubber-band areas cannot read CSS variables. */
 export function getThemeWindowBackground(theme: AccentThemeId): string {
   return themePrimitives[theme].canvas;

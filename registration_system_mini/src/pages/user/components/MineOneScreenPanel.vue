@@ -331,7 +331,7 @@ const serviceTiles = computed<ServiceTile[]>(() => {
 
 .mine-tile-sub {
   margin-top: -4rpx;
-  color: #4f6cf7;
+  color: #137a3a;
   font-size: 20rpx;
   font-weight: 600;
   line-height: 1.15;
@@ -347,12 +347,12 @@ const serviceTiles = computed<ServiceTile[]>(() => {
 }
 
 .mine-brand-name {
-  color: #5b6ef8;
+  color: #16b954;
   font-size: 32rpx;
   font-weight: 800;
   font-style: italic;
   letter-spacing: 3rpx;
-  opacity: 0.72;
+  opacity: 0.78;
 }
 
 .mine-brand-version {
@@ -362,52 +362,52 @@ const serviceTiles = computed<ServiceTile[]>(() => {
   font-variant-numeric: tabular-nums;
 }
 
-/* 统一蓝紫 (#4f6cf7) + 暖橙 (#ff8a3d) 双色矢量图标（SVG data-URI，零包体积、双端高清） */
+/* 统一鲜活草坪绿 (#16b954) + 暖橙 (#ff8a3d) 双色矢量图标（SVG data-URI，零包体积、双端高清） */
 .mine-core-icon--matches {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22 fill=%22none%22%3E%3Ccircle cx=%2219%22 cy=%2219%22 r=%2214%22 fill=%22%234f6cf7%22/%3E%3Cpath d=%22M19 9l4.5 3.4-1.7 5.4h-5.6l-1.7-5.4L19 9z%22 fill=%22%23ffffff%22/%3E%3Cpath d=%22M19 5v4M29 14l-5.5-1.6M26 27l-4.2-9.2M12 27l4.2-9.2M9 14l5.5-1.6%22 stroke=%22%23dbe4ff%22 stroke-width=%221.8%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2229%22 cy=%2228%22 r=%227%22 fill=%22%23ff8a3d%22 stroke=%22%23ffffff%22 stroke-width=%222%22/%3E%3Cpath d=%22M26.5 28.2l1.8 1.8 3.4-3.6%22 stroke=%22%23ffffff%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22 fill=%22none%22%3E%3Ccircle cx=%2219%22 cy=%2219%22 r=%2214%22 fill=%22%2316b954%22/%3E%3Cpath d=%22M19 9l4.5 3.4-1.7 5.4h-5.6l-1.7-5.4L19 9z%22 fill=%22%23ffffff%22/%3E%3Cpath d=%22M19 5v4M29 14l-5.5-1.6M26 27l-4.2-9.2M12 27l4.2-9.2M9 14l5.5-1.6%22 stroke=%22%23dcfce7%22 stroke-width=%221.8%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2229%22 cy=%2228%22 r=%227%22 fill=%22%23ff8a3d%22 stroke=%22%23ffffff%22 stroke-width=%222%22/%3E%3Cpath d=%22M26.5 28.2l1.8 1.8 3.4-3.6%22 stroke=%22%23ffffff%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E");
 }
 
 .mine-core-icon--stats {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22 fill=%22none%22%3E%3Crect x=%225%22 y=%228%22 width=%2226%22 height=%2224%22 rx=%225%22 fill=%22%234f6cf7%22/%3E%3Crect x=%2210%22 y=%224%22 width=%223.5%22 height=%227%22 rx=%221.75%22 fill=%22%237d93ff%22/%3E%3Crect x=%2222.5%22 y=%224%22 width=%223.5%22 height=%227%22 rx=%221.75%22 fill=%22%237d93ff%22/%3E%3Crect x=%2210%22 y=%2222%22 width=%223.5%22 height=%226%22 rx=%221.5%22 fill=%22%23ffffff%22/%3E%3Crect x=%2216%22 y=%2217%22 width=%223.5%22 height=%2211%22 rx=%221.5%22 fill=%22%23ffffff%22/%3E%3Crect x=%2222%22 y=%2213%22 width=%223.5%22 height=%2215%22 rx=%221.5%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%2230%22 cy=%2228%22 r=%227%22 fill=%22%23ff8a3d%22 stroke=%22%23ffffff%22 stroke-width=%222%22/%3E%3Cpath d=%22M30 24.5l1 2.2 2.4.3-1.8 1.7.4 2.3-2-1.1-2 1.1.4-2.3-1.8-1.7 2.4-.3 1-2.2z%22 fill=%22%23ffffff%22/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22 fill=%22none%22%3E%3Crect x=%225%22 y=%228%22 width=%2226%22 height=%2224%22 rx=%225%22 fill=%22%2316b954%22/%3E%3Crect x=%2210%22 y=%224%22 width=%223.5%22 height=%227%22 rx=%221.75%22 fill=%22%234ade80%22/%3E%3Crect x=%2222.5%22 y=%224%22 width=%223.5%22 height=%227%22 rx=%221.75%22 fill=%22%234ade80%22/%3E%3Crect x=%2210%22 y=%2222%22 width=%223.5%22 height=%226%22 rx=%221.5%22 fill=%22%23ffffff%22/%3E%3Crect x=%2216%22 y=%2217%22 width=%223.5%22 height=%2211%22 rx=%221.5%22 fill=%22%23ffffff%22/%3E%3Crect x=%2222%22 y=%2213%22 width=%223.5%22 height=%2215%22 rx=%221.5%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%2230%22 cy=%2228%22 r=%227%22 fill=%22%23ff8a3d%22 stroke=%22%23ffffff%22 stroke-width=%222%22/%3E%3Cpath d=%22M30 24.5l1 2.2 2.4.3-1.8 1.7.4 2.3-2-1.1-2 1.1.4-2.3-1.8-1.7 2.4-.3 1-2.2z%22 fill=%22%23ffffff%22/%3E%3C/svg%3E");
 }
 
 .mine-core-icon--team {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22 fill=%22none%22%3E%3Cpath d=%22M19 5l12 4.5v9.8c0 7.4-5.1 13.6-12 15.7-6.9-2.1-12-8.3-12-15.7V9.5L19 5z%22 fill=%22%234f6cf7%22/%3E%3Ccircle cx=%2219%22 cy=%2216%22 r=%223.6%22 fill=%22%23ffffff%22/%3E%3Cpath d=%22M13 24.5c0-2.8 2.7-4.5 6-4.5s6 1.7 6 4.5%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%2230%22 cy=%2228%22 r=%227%22 fill=%22%23ff8a3d%22 stroke=%22%23ffffff%22 stroke-width=%222%22/%3E%3Cpath d=%22M27.5 28h5M30 25.5v5%22 stroke=%22%23ffffff%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22 fill=%22none%22%3E%3Cpath d=%22M19 5l12 4.5v9.8c0 7.4-5.1 13.6-12 15.7-6.9-2.1-12-8.3-12-15.7V9.5L19 5z%22 fill=%22%2316b954%22/%3E%3Ccircle cx=%2219%22 cy=%2216%22 r=%223.6%22 fill=%22%23ffffff%22/%3E%3Cpath d=%22M13 24.5c0-2.8 2.7-4.5 6-4.5s6 1.7 6 4.5%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%2230%22 cy=%2228%22 r=%227%22 fill=%22%23ff8a3d%22 stroke=%22%23ffffff%22 stroke-width=%222%22/%3E%3Cpath d=%22M27.5 28h5M30 25.5v5%22 stroke=%22%23ffffff%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3C/svg%3E");
 }
 
 .mine-tile-icon--team {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22%3E%3Cpath d=%22M15 4l10 3.8v7.7c0 5.8-4.1 10.8-10 12.5-5.9-1.7-10-6.7-10-12.5V7.8L15 4z%22 fill=%22%234f6cf7%22/%3E%3Cpath d=%22M11 14h8M11 18h5%22 stroke=%22%23ffffff%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2224%22 cy=%2222%22 r=%225%22 fill=%22%23ff8a3d%22/%3E%3Ccircle cx=%2224%22 cy=%2222%22 r=%221.8%22 fill=%22%23ffffff%22/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22%3E%3Cpath d=%22M15 4l10 3.8v7.7c0 5.8-4.1 10.8-10 12.5-5.9-1.7-10-6.7-10-12.5V7.8L15 4z%22 fill=%22%2316b954%22/%3E%3Cpath d=%22M11 14h8M11 18h5%22 stroke=%22%23ffffff%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2224%22 cy=%2222%22 r=%225%22 fill=%22%23ff8a3d%22/%3E%3Ccircle cx=%2224%22 cy=%2222%22 r=%221.8%22 fill=%22%23ffffff%22/%3E%3C/svg%3E");
 }
 
 .mine-tile-icon--honor {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22%3E%3Cpath d=%22M16 4l3.5 7.2 8 1.2-5.8 5.6 1.4 8-7.1-3.8-7.1 3.8 1.4-8-5.8-5.6 8-1.2L16 4z%22 fill=%22%234f6cf7%22/%3E%3Cpath d=%22M16 4l3.5 7.2 8 1.2-5.8 5.6 1.4 8-7.1-3.8V4z%22 fill=%22%23ff8a3d%22 fill-opacity=%220.88%22/%3E%3Ccircle cx=%2216%22 cy=%2215.5%22 r=%222.5%22 fill=%22%23ffffff%22/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22%3E%3Cpath d=%22M16 4l3.5 7.2 8 1.2-5.8 5.6 1.4 8-7.1-3.8-7.1 3.8 1.4-8-5.8-5.6 8-1.2L16 4z%22 fill=%22%2316b954%22/%3E%3Cpath d=%22M16 4l3.5 7.2 8 1.2-5.8 5.6 1.4 8-7.1-3.8V4z%22 fill=%22%23ff8a3d%22 fill-opacity=%220.88%22/%3E%3Ccircle cx=%2216%22 cy=%2215.5%22 r=%222.5%22 fill=%22%23ffffff%22/%3E%3C/svg%3E");
 }
 
 .mine-tile-icon--wallet {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22%3E%3Crect x=%224%22 y=%227%22 width=%2222%22 height=%2218%22 rx=%224.5%22 fill=%22%234f6cf7%22/%3E%3Crect x=%2218%22 y=%2213%22 width=%2210%22 height=%226.5%22 rx=%223.25%22 fill=%22%23ff8a3d%22/%3E%3Ccircle cx=%2221.5%22 cy=%2216.25%22 r=%221.5%22 fill=%22%23ffffff%22/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22%3E%3Crect x=%224%22 y=%227%22 width=%2222%22 height=%2218%22 rx=%224.5%22 fill=%22%2316b954%22/%3E%3Crect x=%2218%22 y=%2213%22 width=%2210%22 height=%226.5%22 rx=%223.25%22 fill=%22%23ff8a3d%22/%3E%3Ccircle cx=%2221.5%22 cy=%2216.25%22 r=%221.5%22 fill=%22%23ffffff%22/%3E%3C/svg%3E");
 }
 
 .mine-tile-icon--bell {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22%3E%3Cpath d=%22M16 5a7.5 7.5 0 0 0-7.5 7.5v4.8L6.5 21v1.5h19V21l-2-3.7v-4.8A7.5 7.5 0 0 0 16 5z%22 fill=%22%234f6cf7%22/%3E%3Cpath d=%22M13 24a3 3 0 0 0 6 0h-6z%22 fill=%22%23ff8a3d%22/%3E%3Ccircle cx=%2222.5%22 cy=%229%22 r=%223.2%22 fill=%22%23ff8a3d%22/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22%3E%3Cpath d=%22M16 5a7.5 7.5 0 0 0-7.5 7.5v4.8L6.5 21v1.5h19V21l-2-3.7v-4.8A7.5 7.5 0 0 0 16 5z%22 fill=%22%2316b954%22/%3E%3Cpath d=%22M13 24a3 3 0 0 0 6 0h-6z%22 fill=%22%23ff8a3d%22/%3E%3Ccircle cx=%2222.5%22 cy=%229%22 r=%223.2%22 fill=%22%23ff8a3d%22/%3E%3C/svg%3E");
 }
 
 .mine-tile-icon--help {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22%3E%3Crect x=%226%22 y=%224%22 width=%2218%22 height=%2224%22 rx=%224%22 fill=%22%234f6cf7%22/%3E%3Cpath d=%22M10.5 11h9M10.5 16h6%22 stroke=%22%23ffffff%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M19 21l6-6 2.5 2.5-6 6H19V21z%22 fill=%22%23ff8a3d%22/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22%3E%3Crect x=%226%22 y=%224%22 width=%2218%22 height=%2224%22 rx=%224%22 fill=%22%2316b954%22/%3E%3Cpath d=%22M10.5 11h9M10.5 16h6%22 stroke=%22%23ffffff%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M19 21l6-6 2.5 2.5-6 6H19V21z%22 fill=%22%23ff8a3d%22/%3E%3C/svg%3E");
 }
 
 .mine-tile-icon--contact {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22%3E%3Crect x=%224%22 y=%226%22 width=%2222%22 height=%2216%22 rx=%224.5%22 fill=%22%234f6cf7%22/%3E%3Cpath d=%22M8 22v4.5l5-4.5H8z%22 fill=%22%234f6cf7%22/%3E%3Ccircle cx=%2211%22 cy=%2214%22 r=%221.6%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%2215.5%22 cy=%2214%22 r=%221.6%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%2220%22 cy=%2214%22 r=%221.6%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%2224.5%22 cy=%2210%22 r=%224%22 fill=%22%23ff8a3d%22/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22%3E%3Crect x=%224%22 y=%226%22 width=%2222%22 height=%2216%22 rx=%224.5%22 fill=%22%2316b954%22/%3E%3Cpath d=%22M8 22v4.5l5-4.5H8z%22 fill=%22%2316b954%22/%3E%3Ccircle cx=%2211%22 cy=%2214%22 r=%221.6%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%2215.5%22 cy=%2214%22 r=%221.6%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%2220%22 cy=%2214%22 r=%221.6%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%2224.5%22 cy=%2210%22 r=%224%22 fill=%22%23ff8a3d%22/%3E%3C/svg%3E");
 }
 
 .mine-tile-icon--settings {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22%3E%3Crect x=%225%22 y=%226%22 width=%2222%22 height=%2220%22 rx=%225%22 fill=%22%234f6cf7%22/%3E%3Cpath d=%22M10 13h12M10 19h12%22 stroke=%22%23ffffff%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2214%22 cy=%2213%22 r=%222.6%22 fill=%22%23ff8a3d%22/%3E%3Ccircle cx=%2219%22 cy=%2219%22 r=%222.6%22 fill=%22%23ff8a3d%22/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22%3E%3Crect x=%225%22 y=%226%22 width=%2222%22 height=%2220%22 rx=%225%22 fill=%22%2316b954%22/%3E%3Cpath d=%22M10 13h12M10 19h12%22 stroke=%22%23ffffff%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2214%22 cy=%2213%22 r=%222.6%22 fill=%22%23ff8a3d%22/%3E%3Ccircle cx=%2219%22 cy=%2219%22 r=%222.6%22 fill=%22%23ff8a3d%22/%3E%3C/svg%3E");
 }
 
 .mine-tile-icon--logout {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22%3E%3Crect x=%225%22 y=%225%22 width=%2214%22 height=%2222%22 rx=%224%22 fill=%22%234f6cf7%22/%3E%3Cpath d=%22M15 16h11M22 11.5L26.5 16 22 20.5%22 stroke=%22%23ff8a3d%22 stroke-width=%222.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22%3E%3Crect x=%225%22 y=%225%22 width=%2214%22 height=%2222%22 rx=%224%22 fill=%22%2316b954%22/%3E%3Cpath d=%22M15 16h11M22 11.5L26.5 16 22 20.5%22 stroke=%22%23ff8a3d%22 stroke-width=%222.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E");
 }
 
 .mine-tile-icon--tools {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2211%22 fill=%22%234f6cf7%22/%3E%3Cpath d=%22M11 14l4-4 6 6-4 4-6-6z%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%2222%22 cy=%2222%22 r=%224.5%22 fill=%22%23ff8a3d%22/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2211%22 fill=%22%2316b954%22/%3E%3Cpath d=%22M11 14l4-4 6 6-4 4-6-6z%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%2222%22 cy=%2222%22 r=%224.5%22 fill=%22%23ff8a3d%22/%3E%3C/svg%3E");
 }
 </style>

@@ -422,27 +422,28 @@ page,
   --ui-lineup-sub-badge-fg: #00214d;
 
   /* #ifdef MP-WEIXIN */
-  /* Shared native icon/navigation colors extend the approved homepage palette. */
+  /* 微信小程序全站统一鲜活草坪绿 (#16b954) + 无边框全圆药丸主按钮体系，与 H5 隔离。 */
   --ui-color-icon-muted: #65758b;
   --ui-color-text-secondary: #65758b;
-  --ui-tabbar-active: #00cfb3;
+  --ui-tabbar-active: #16b954;
   --ui-tabbar-radius: var(--ui-space-8);
-  --ui-header-control-radius: var(--ui-radius-button);
+  --ui-header-control-radius: 999rpx;
+  --ui-button-radius: 999rpx;
   --ui-card-radius: 36rpx;
   --ui-card-padding: var(--ui-space-7);
   --ui-panel-soft-bg: var(--ui-color-page-muted);
-  --ui-control-subtle-bg: rgba(var(--ui-primitive-accent-rgb), 0.16);
-  --ui-control-border: 2rpx solid rgba(var(--ui-primitive-accent-rgb), 0.42);
-  --ui-button-outline-bg: var(--ui-color-accent-soft);
-  --ui-button-outline-border: 2rpx solid rgba(var(--ui-primitive-accent-rgb), 0.48);
-  /* Approved homepage, 2026-11-03. Kept separate from other pages and H5. */
+  --ui-control-subtle-bg: rgba(22, 185, 84, 0.12);
+  --ui-control-border: 2rpx solid rgba(22, 185, 84, 0.30);
+  --ui-button-outline-bg: #e8f8ee;
+  --ui-button-outline-border: 0;
+  /* Approved homepage, 2026-12 emerald theme. Kept separate from H5. */
   --ui-home-muted: #65758b;
-  --ui-home-positive: #16b979;
-  --ui-home-ready-bg: #dcf9e5;
-  --ui-home-map-bg: #b9ede2;
-  --ui-home-map-pressed-bg: #a2e4d4;
-  --ui-home-map-muted: #315e59;
-  --ui-home-active: #00cfb3;
+  --ui-home-positive: #16b954;
+  --ui-home-ready-bg: #e8f8ee;
+  --ui-home-map-bg: #d9f5e6;
+  --ui-home-map-pressed-bg: #c1edd6;
+  --ui-home-map-muted: #1e6042;
+  --ui-home-active: #16b954;
   --ui-home-inset: var(--ui-space-5);
   --ui-home-padding: var(--ui-space-7);
   --ui-home-radius: 36rpx;

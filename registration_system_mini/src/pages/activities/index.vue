@@ -599,9 +599,9 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
 /* #endif */
 
 /* #ifdef MP-WEIXIN */
-.hall-page { background: linear-gradient(180deg, #9fb0ff 0%, #c6d0ff 210rpx, #eef1fb 420rpx, #f5f7fb 580rpx, #f5f7fb 100%); }
+.hall-page { background: linear-gradient(180deg, #9ae8b8 0%, #c6f2d6 210rpx, #ecf9f1 420rpx, #f5f7fb 580rpx, #f5f7fb 100%); }
 .hall-guest-card, .hall-empty { border: 2rpx solid rgba(120, 134, 210, 0.12); box-shadow: 0 8rpx 26rpx rgba(30, 41, 82, 0.055); border-radius: 34rpx; background: #ffffff; padding: 32rpx 28rpx; }
 .hall-content { padding-inline: 28rpx; padding-bottom: calc(env(safe-area-inset-bottom) + 48rpx); }
-.hall-empty-action, .hall-load-more { border: 2rpx solid rgba(88, 102, 246, 0.22); background: #eef0ff; color: #3b4be0; border-radius: 999rpx; font-weight: 600; }
+.hall-empty-action, .hall-load-more { border: 0; background: #e8f8ee; color: #137a3a; border-radius: 999rpx; font-weight: 600; }
 /* #endif */
 </style>

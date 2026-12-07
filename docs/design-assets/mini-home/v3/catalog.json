@@ -19,25 +19,25 @@
         256,
         256
       ],
-      "bytes": 71490,
-      "sha256": "2795b2d7b52cd7eba853e1aae8c802e92c3b6eb269bbdadd8f7519e28e64df95",
+      "bytes": 78584,
+      "sha256": "df0d8f016255d9fa5d98f15e5adf430133b3e5cecffd3dfe44ecc3bbf8699eef",
       "mode": "RGBA",
-      "object_key": "static/home/visuals/v3/2795b2d7b52cd7eba853e1aa.png",
-      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/2795b2d7b52cd7eba853e1aa.png",
-      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/2795b2d7b52cd7eba853e1aa.png"
+      "object_key": "static/home/visuals/v3/df0d8f016255d9fa5d98f15e.png",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/df0d8f016255d9fa5d98f15e.png",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/df0d8f016255d9fa5d98f15e.png"
     },
     {
       "file": "hero-bg.jpg",
       "size": [
         1000,
-        747
+        750
       ],
-      "bytes": 57644,
-      "sha256": "26b749cf545e903c130afa5b1ec2d689ba6c1bc0a60a1b548e4536f8299eaa08",
+      "bytes": 72973,
+      "sha256": "80316e3c9af2ccdb6f16b7c1f581829f4aedfed64b5d6e1724c00aad4376cae4",
       "mode": "RGB",
-      "object_key": "static/home/visuals/v3/26b749cf545e903c130afa5b.jpg",
-      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/26b749cf545e903c130afa5b.jpg",
-      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/26b749cf545e903c130afa5b.jpg"
+      "object_key": "static/home/visuals/v3/80316e3c9af2ccdb6f16b7c1.jpg",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/80316e3c9af2ccdb6f16b7c1.jpg",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/80316e3c9af2ccdb6f16b7c1.jpg"
     },
     {
       "file": "home-banner.jpg",

@@ -151,7 +151,7 @@ function handleTap() {
   justify-content: space-between;
   min-height: 316rpx;
   padding: 34rpx 30rpx 26rpx;
-  background-color: #14062b;
+  background-color: #062116;
   color: #ffffff;
   box-sizing: border-box;
   overflow: hidden;
@@ -179,7 +179,7 @@ function handleTap() {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(180deg, rgba(12, 4, 26, 0.42) 0%, rgba(18, 6, 38, 0.24) 48%, rgba(12, 4, 24, 0.62) 100%);
+  background: linear-gradient(180deg, rgba(4, 24, 16, 0.42) 0%, rgba(6, 30, 20, 0.22) 48%, rgba(4, 20, 14, 0.64) 100%);
   pointer-events: none;
 }
 
@@ -190,7 +190,7 @@ function handleTap() {
   bottom: 0;
   height: 4rpx;
   z-index: 3;
-  background: linear-gradient(90deg, rgba(139, 92, 246, 0.60) 0%, rgba(22, 185, 84, 0.78) 65%, rgba(249, 115, 22, 0.85) 100%);
+  background: linear-gradient(90deg, rgba(30, 201, 92, 0.85) 0%, rgba(16, 185, 129, 0.82) 55%, rgba(249, 115, 22, 0.85) 100%);
   pointer-events: none;
 }
 
@@ -242,8 +242,8 @@ function handleTap() {
   height: 96rpx;
   border-radius: 28rpx;
   border: 3rpx solid rgba(255, 255, 255, 0.36);
-  background: linear-gradient(145deg, #4f5ef2 0%, #3743c8 100%);
-  box-shadow: 0 8rpx 20rpx rgba(24, 32, 92, 0.36);
+  background: linear-gradient(145deg, #1ec95c 0%, #10a34a 100%);
+  box-shadow: 0 8rpx 20rpx rgba(16, 122, 56, 0.36);
 }
 
 .team-crest__fallback--away {
