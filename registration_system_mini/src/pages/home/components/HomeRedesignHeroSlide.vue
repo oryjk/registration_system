@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
+import AppIcon from "@/components/ui/AppIcon.vue";
 import { useMinioImages } from "@/composables/useMinioImages";
 import { HOME_REDESIGN_ASSETS, type HomeRedesignHeroViewModel } from "../homeRedesignState";
 
@@ -134,9 +135,19 @@ function handleTap() {
       </view>
       <view
         class="next-match-go"
-        :class="{ 'next-match-go--pulse': item.ctaPulse }"
+        :class="[
+          `next-match-go--${item.ctaVariant}`,
+          { 'next-match-go--pulse': item.ctaPulse },
+        ]"
       >
+        <view v-if="item.ctaVariant === 'joined'" class="next-match-go__dot" aria-hidden="true" />
         <text class="next-match-go__text">{{ item.ctaLabel }}</text>
+        <AppIcon
+          v-if="item.ctaVariant === 'joined' || item.ctaVariant === 'subtle'"
+          name="chevron-right"
+          size="22rpx"
+          tone="muted"
+        />
       </view>
     </view>
   </view>
@@ -412,18 +423,51 @@ function handleTap() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8rpx;
   flex-shrink: 0;
-  height: 56rpx;
-  padding: 0 28rpx;
+  height: 54rpx;
+  padding: 0 24rpx;
   border-radius: 999rpx;
   background: #16b954;
-  box-shadow: 0 8rpx 24rpx rgba(22, 185, 84, 0.36);
+  color: #ffffff;
+  box-shadow: 0 6rpx 16rpx rgba(22, 185, 84, 0.24);
+  box-sizing: border-box;
+}
+
+.next-match-go--pay {
+  background: #f97316;
+  color: #ffffff;
+  box-shadow: 0 6rpx 16rpx rgba(234, 88, 12, 0.24);
+}
+
+.next-match-go--joined {
+  padding: 0 18rpx 0 20rpx;
+  background: rgba(255, 255, 255, 0.90);
+  color: #137a3a;
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 4rpx 12rpx rgba(15, 42, 28, 0.08);
+}
+
+.next-match-go--subtle {
+  padding: 0 18rpx 0 22rpx;
+  background: rgba(255, 255, 255, 0.88);
+  color: #133a27;
+  border: 1rpx solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4rpx 12rpx rgba(15, 42, 28, 0.08);
+}
+
+.next-match-go__dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 999rpx;
+  background: #16b954;
+  flex-shrink: 0;
 }
 
 .next-match-go__text {
-  color: #ffffff;
+  color: inherit;
   font-size: 24rpx;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
 }

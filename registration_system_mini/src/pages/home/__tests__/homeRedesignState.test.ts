@@ -73,7 +73,8 @@ describe("homeRedesignState", () => {
     expect(hero.useMysteryCrest).toEqual(true);
     expect(hero.dateLabel).toEqual("12-06 今天");
     expect(hero.timeLabel).toEqual("19:00");
-    expect(hero.ctaLabel).toEqual("去报名 ›");
+    expect(hero.ctaLabel).toEqual("去报名");
+    expect(hero.ctaVariant).toEqual("primary");
     expect(hero.ctaPulse).toEqual(true);
     expect(hero.progressText).toEqual("已报 9/14人 · 剩5位");
 
@@ -82,7 +83,8 @@ describe("homeRedesignState", () => {
       "upcoming",
     );
     const joinedHero = buildHomeRedesignHero(joinedCard, null, now);
-    expect(joinedHero.ctaLabel).toEqual("看详情 ›");
+    expect(joinedHero.ctaLabel).toEqual("已报名");
+    expect(joinedHero.ctaVariant).toEqual("joined");
     expect(joinedHero.ctaPulse).toEqual(false);
 
     // 有客队队名（如 homie）但无 logo 时，同样展示神秘之师盾徽。
@@ -135,7 +137,8 @@ describe("homeRedesignState", () => {
     const awayHero = buildHomeRedesignHero(card, detailWithAwayLogo, now);
     expect(awayHero.awayName).toEqual("云山竞技");
     expect(awayHero.useMysteryCrest).toEqual(false);
-    expect(awayHero.ctaLabel).toEqual("改报名 ›");
+    expect(awayHero.ctaLabel).toEqual("改报名");
+    expect(awayHero.ctaVariant).toEqual("primary");
     expect(awayHero.ctaPulse).toEqual(false);
   });
 

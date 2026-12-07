@@ -56,6 +56,7 @@ export interface HomeRedesignHeroViewModel {
   avatars: HomeRedesignAvatarItem[];
   progressText: string;
   ctaLabel: string;
+  ctaVariant: "primary" | "pay" | "joined" | "subtle";
   ctaPulse: boolean;
   sourceCard: HomeMatchCardViewModel;
 }
@@ -249,17 +250,23 @@ export function buildHomeRedesignHero(
     ? (group.my_registration?.status ?? "unknown")
     : (card.myStatus === "参加" ? "attending" : card.myStatus === "请假" ? "leave" : "unknown");
 
-  let ctaLabel = "去报名 ›";
+  let ctaLabel = "去报名";
+  let ctaVariant: HomeRedesignHeroViewModel["ctaVariant"] = "primary";
   let ctaPulse = false;
   if (myStatus === "attending") {
-    ctaLabel = actionState.statusLabel.includes("待支付") ? "去支付 ›" : "看详情 ›";
-    ctaPulse = actionState.statusLabel.includes("待支付");
+    const needPay = actionState.statusLabel.includes("待支付");
+    ctaLabel = needPay ? "去支付" : "已报名";
+    ctaVariant = needPay ? "pay" : "joined";
+    ctaPulse = needPay;
   } else if (myStatus === "leave") {
-    ctaLabel = "改报名 ›";
+    ctaLabel = "改报名";
+    ctaVariant = "primary";
   } else if (actionState.availability && actionState.availability !== "报名状态待确认") {
-    ctaLabel = "看详情 ›";
+    ctaLabel = "看详情";
+    ctaVariant = "subtle";
   } else {
-    ctaLabel = "去报名 ›";
+    ctaLabel = "去报名";
+    ctaVariant = "primary";
     ctaPulse = actionState.phase === "upcoming";
   }
 
@@ -280,6 +287,7 @@ export function buildHomeRedesignHero(
     avatars,
     progressText,
     ctaLabel,
+    ctaVariant,
     ctaPulse,
     sourceCard: card,
   };
