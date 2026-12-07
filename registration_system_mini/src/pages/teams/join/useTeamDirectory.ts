@@ -32,25 +32,51 @@ export function useTeamDirectory(keyword: Ref<string>, fetchPage: (offset: numbe
     const current = ++version;
     loading.value = true;
     error.value = "";
-    pending = (async () => {
-      try {
-        const all = new Map<number, BackendTeamSummary>();
-        for (let offset = 0; ; offset += TEAM_SEARCH_PAGE_SIZE) {
-          const batch = await Promise.resolve().then(() => fetchPage(offset));
+    // 避免在分包 async 循环中使用 for..of / 展开迭代器，防止微信 summer-compiler
+    // 生成缺失的 @babel/runtime/helpers/regeneratorValues 依赖导致分包白屏。
+    const all: BackendTeamSummary[] = [];
+    const indexById: Record<number, number> = {};
+
+    const fetchStep = (offset: number): Promise<void> =>
+      Promise.resolve()
+        .then(() => fetchPage(offset))
+        .then((batch) => {
           if (current !== version) return;
-          const previousSize = all.size;
-          for (const item of batch) all.set(item.id, item);
-          if (batch.length && all.size === previousSize) throw new Error("球队列表加载异常，请稍后重试");
-          if (batch.length < TEAM_SEARCH_PAGE_SIZE) break;
+          const previousSize = all.length;
+          for (let i = 0; i < batch.length; i++) {
+            const item = batch[i];
+            if (!item) continue;
+            const existingIndex = indexById[item.id];
+            if (existingIndex !== undefined) {
+              all[existingIndex] = item;
+            } else {
+              indexById[item.id] = all.length;
+              all.push(item);
+            }
+          }
+          if (batch.length && all.length === previousSize) {
+            throw new Error("球队列表加载异常，请稍后重试");
+          }
+          if (batch.length < TEAM_SEARCH_PAGE_SIZE) {
+            teams.value = all;
+            loaded.value = true;
+            return;
+          }
+          return fetchStep(offset + TEAM_SEARCH_PAGE_SIZE);
+        });
+
+    pending = fetchStep(0)
+      .catch((cause) => {
+        if (current === version) {
+          error.value = cause instanceof Error ? cause.message : "球队列表加载失败，请重试";
         }
-        teams.value = [...all.values()];
-        loaded.value = true;
-      } catch (cause) {
-        if (current === version) error.value = cause instanceof Error ? cause.message : "球队列表加载失败，请重试";
-      } finally {
-        if (current === version) { loading.value = false; pending = undefined; }
-      }
-    })();
+      })
+      .finally(() => {
+        if (current === version) {
+          loading.value = false;
+          pending = undefined;
+        }
+      });
     return pending;
   }
 
