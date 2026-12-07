@@ -70,7 +70,8 @@ interface LoadedCanvasImg {
 }
 
 const FONT_FAMILY = "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
-const NUM_FONT_FAMILY = "'DIN Alternate', 'Helvetica Neue', 'Arial Narrow', -apple-system, sans-serif";
+// 避免 iOS 上 DIN Alternate 仅含 Bold 字重导致时刻数字偏粗，优先使用标准细/常规无衬线体。
+const NUM_FONT_FAMILY = "'Helvetica Neue', 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif";
 
 const BOKEH_DOTS: ReadonlyArray<{ x: number; y: number; r: number; a: number }> = [
   { x: 118, y: 114, r: 2.4, a: 0.56 },
@@ -560,9 +561,9 @@ export async function composeMatchFullPoster(
   const centerOffsetY = theme.centerOffsetY;
 
   const drawDateLabel = (text: string, cy: number, fontSize: number) => {
-    const fitted = fitText(ctx, text, 240, fontSize, 17, 600);
+    const fitted = fitText(ctx, text, 240, fontSize, 17, 500);
     ctx.save();
-    ctx.font = `600 ${fitted.size}px ${FONT_FAMILY}`;
+    ctx.font = `500 ${fitted.size}px ${FONT_FAMILY}`;
     if (theme.datePillBg) {
       const textW = Math.min(232, ctx.measureText(fitted.text).width);
       const pw = textW + 28;
@@ -585,7 +586,7 @@ export async function composeMatchFullPoster(
     ctx.save();
     ctx.translate(W / 2, centerY);
     ctx.scale(scaleX, 1);
-    ctx.font = `700 ${fontSize}px ${NUM_FONT_FAMILY}`;
+    ctx.font = `400 ${fontSize}px ${NUM_FONT_FAMILY}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     if (theme.clockStroke && typeof ctx.strokeText === "function") {
@@ -593,15 +594,15 @@ export async function composeMatchFullPoster(
       ctx.lineWidth = theme.clockStroke.width;
       ctx.strokeStyle = theme.clockStroke.color;
       ctx.shadowColor = theme.clockShadow;
-      ctx.shadowBlur = 14;
-      ctx.shadowOffsetY = 5;
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 4;
       ctx.strokeText(text, 0, 0);
       ctx.shadowBlur = 0;
       ctx.shadowOffsetY = 0;
     } else {
       ctx.shadowColor = theme.clockShadow;
-      ctx.shadowBlur = 16;
-      ctx.shadowOffsetY = 5;
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 4;
     }
     const clockGrad = ctx.createLinearGradient(0, -fontSize * 0.55, 0, fontSize * 0.55);
     clockGrad.addColorStop(0, theme.clockStops[0]);
@@ -712,7 +713,7 @@ export async function composeMatchFullPoster(
     );
 
     drawDateLabel(dateLabel, 202 + centerOffsetY, 21);
-    drawClockNumber(score ? `${score.host} : ${score.away}` : input.clockLabel || "待定", 276 + centerOffsetY, 94, 0.90);
+    drawClockNumber(score ? `${score.host} : ${score.away}` : input.clockLabel || "待定", 276 + centerOffsetY, 92, 0.88);
 
     const centerPillText = score
       ? `已完赛 · ${input.clockLabel} 开赛`
@@ -722,7 +723,7 @@ export async function composeMatchFullPoster(
     drawCenterStatusPill(centerPillText, 356 + centerOffsetY);
   } else {
     drawDateLabel(dateLabel, 196 + centerOffsetY, 23);
-    drawClockNumber(score ? `${score.host} : ${score.away}` : input.clockLabel || "待定", 278 + centerOffsetY, 108, 0.92);
+    drawClockNumber(score ? `${score.host} : ${score.away}` : input.clockLabel || "待定", 278 + centerOffsetY, 104, 0.90);
     drawCenterStatusPill(score ? `已完赛 · ${input.clockLabel} 开赛` : `散人约球 · ${feeShort}`, 362 + centerOffsetY);
   }
 

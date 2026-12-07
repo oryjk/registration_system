@@ -292,7 +292,7 @@ export const MATCH_POSTER_PRESETS: readonly MatchPosterTheme[] = [
     dateShadow: "rgba(255, 255, 255, 0.5)",
     clockStops: ["#ffffff", "#ffffff", "#e0f2fe"],
     clockShadow: "rgba(11, 34, 71, 0.44)",
-    clockStroke: { color: "#10326b", width: 5.5 },
+    clockStroke: { color: "#10326b", width: 3.6 },
     statusPillBg: "#ef4444",
     statusPillBorder: "#ffffff",
     statusPillText: "#ffffff",
