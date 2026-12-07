@@ -13,7 +13,7 @@ export const HOME_VISUAL_ASSETS = {
 /** 2026-12 新版微信端首页、约球大厅与比赛详情/海报视觉素材（v3，PNG/JPG，MinIO 内容哈希永久缓存，不进包）。 */
 export const HOME_REDESIGN_VISUAL_ASSETS = {
   heroBg: `${publicAssetOrigin}/registration/static/home/visuals/v3/80316e3c9af2ccdb6f16b7c1.jpg`,
-  posterBg: `${publicAssetOrigin}/registration/static/home/visuals/v3/5cbf7dc22588ebaeca360e65.jpg`,
+  posterBg: `${publicAssetOrigin}/registration/static/home/visuals/v3/393dddc11e1d53bebccce3a1.jpg`,
   homeBanner: `${publicAssetOrigin}/registration/static/home/visuals/v3/0928c03905304f76c9e7eeaf.jpg`,
   mysteryShield: `${publicAssetOrigin}/registration/static/home/visuals/v3/7ced9a7c830dcfe409817279.png`,
   quickBgPurple: `${publicAssetOrigin}/registration/static/home/visuals/v3/5d93110fac2e94afafbd1da9.png`,
@@ -23,6 +23,20 @@ export const HOME_REDESIGN_VISUAL_ASSETS = {
   venueMap: `${publicAssetOrigin}/registration/static/home/visuals/v3/0767d36bd3c90b2a647f4d54.png`,
   createTeam: `${publicAssetOrigin}/registration/static/home/visuals/v3/eaef089a821f1343107f8267.png`,
   tabWave: `${publicAssetOrigin}/registration/static/home/visuals/v3/994f8608cb957cf6e698c542.png`,
+} as const;
+
+/** 比赛邀请卡 10 套预置背景底图（MinIO v3 内容哈希永久缓存，1000×907 JPG，不打入小程序包）。 */
+export const POSTER_PRESET_BG_ASSETS = {
+  blackgold: `${publicAssetOrigin}/registration/static/home/visuals/v3/393dddc11e1d53bebccce3a1.jpg`,
+  emerald: `${publicAssetOrigin}/registration/static/home/visuals/v3/05c69d1fc87dee646cfb7948.jpg`,
+  arena: `${publicAssetOrigin}/registration/static/home/visuals/v3/7ebe123c7b3c6178fbc849bf.jpg`,
+  tsubasa: `${publicAssetOrigin}/registration/static/home/visuals/v3/d0d74f6a444f1efe1b0f6920.jpg`,
+  sunlight: `${publicAssetOrigin}/registration/static/home/visuals/v3/9dc926dd165c975a2051caa2.jpg`,
+  sunset: `${publicAssetOrigin}/registration/static/home/visuals/v3/c48a69d7bf6f21c415f74b1c.jpg`,
+  cyber: `${publicAssetOrigin}/registration/static/home/visuals/v3/6b296a47c056273baf0c3541.jpg`,
+  vintage: `${publicAssetOrigin}/registration/static/home/visuals/v3/d314c5b2775f94505c730bab.jpg`,
+  ink: `${publicAssetOrigin}/registration/static/home/visuals/v3/613b668f6f7237e4efbc46a5.jpg`,
+  derby: `${publicAssetOrigin}/registration/static/home/visuals/v3/469f3c3bdbdb45ddae322f65.jpg`,
 } as const;
 
 /** 十张默认比赛缩略图；保持顺序稳定，比赛 ID 决定分配结果。 */

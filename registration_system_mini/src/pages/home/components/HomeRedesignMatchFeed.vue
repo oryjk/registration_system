@@ -24,6 +24,18 @@ const TABS: ReadonlyArray<{ key: HomeRedesignTabKey; label: string }> = [
   { key: "ended", label: "历史战报" },
 ];
 
+/** 绿茵主色双峰波浪下划线（内联 SVG Data URI，高清无锯齿、零网络请求）。 */
+const GREEN_TAB_WAVE_DATA_URI =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="24" viewBox="0 0 120 24" fill="none">' +
+      '<defs><linearGradient id="g" x1="0" y1="12" x2="120" y2="12" gradientUnits="userSpaceOnUse">' +
+      '<stop offset="0%" stop-color="#16b954"/><stop offset="100%" stop-color="#4ade80"/>' +
+      "</linearGradient></defs>" +
+      '<path d="M8 18 C22 5, 38 5, 50 14 C62 22, 76 7, 90 13 C100 17, 108 14, 114 8" ' +
+      'stroke="url(#g)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  );
+
 function buildBadges(item: HomeRedesignMatchItem): MatchFeedBadge[] {
   const badges: MatchFeedBadge[] = [
     { label: item.kindLabel, tone: item.kindTone === "green" ? "green" : "primary" },
@@ -65,7 +77,13 @@ function emptyCopy(): string {
         @tap="emit('selectTab', tab.key)"
       >
         <text class="home-tab__label">{{ tab.label }}</text>
-        <view v-if="activeTab === tab.key" class="home-tab__wave-fallback" aria-hidden="true" />
+        <image
+          v-if="activeTab === tab.key"
+          class="home-tab__wave"
+          :src="GREEN_TAB_WAVE_DATA_URI"
+          mode="aspectFit"
+          aria-hidden="true"
+        />
       </view>
     </view>
 

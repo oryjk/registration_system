@@ -1,4 +1,4 @@
-import { getCurrentScope, nextTick, onScopeDispose, ref, type ComputedRef, type Ref } from "vue";
+import { computed, getCurrentScope, nextTick, onScopeDispose, ref, type ComputedRef, type Ref } from "vue";
 import { onUnload } from "@dcloudio/uni-app";
 import { getMatchDetailMiniCode } from "@/api/lineup";
 import type { MiniProgramEnv } from "@/types/lineup";
@@ -8,13 +8,42 @@ import {
   composeMatchFullPoster,
   type MatchFullPosterInput,
 } from "./matchPosterCompose";
+import {
+  DEFAULT_MATCH_POSTER_PRESET_ID,
+  buildPosterPresetOptions,
+  isBuiltinPosterPresetId,
+  type MatchPosterBuiltinPresetId,
+  type MatchPosterPresetId,
+} from "./matchPosterPresets";
 
 type MaybeReadonlyRef<T> = Ref<T> | ComputedRef<T>;
+
+const STORAGE_KEY_POSTER_PRESET = "match_poster_preset_id_v1";
 
 export interface UseMatchFullPosterOptions {
   pageInstance: unknown;
   posterInput: MaybeReadonlyRef<MatchFullPosterInput | null>;
   canvasId?: string;
+}
+
+function readStoredBuiltinPreset(): MatchPosterBuiltinPresetId {
+  try {
+    const saved = uni.getStorageSync(STORAGE_KEY_POSTER_PRESET);
+    if (typeof saved === "string" && isBuiltinPosterPresetId(saved)) {
+      return saved;
+    }
+  } catch {
+    // 忽略本地存储读取异常
+  }
+  return DEFAULT_MATCH_POSTER_PRESET_ID;
+}
+
+function persistBuiltinPreset(presetId: MatchPosterBuiltinPresetId) {
+  try {
+    uni.setStorageSync(STORAGE_KEY_POSTER_PRESET, presetId);
+  } catch {
+    // 忽略本地存储写入异常
+  }
 }
 
 function resolveCurrentMiniProgramEnv(): MiniProgramEnv {
@@ -30,7 +59,7 @@ function resolveCurrentMiniProgramEnv(): MiniProgramEnv {
 }
 
 /**
- * 仅在微信小程序端按需生成全幅欧冠黑金足球海报并管理预览弹层状态。
+ * 仅在微信小程序端按需生成全幅比赛邀请卡并管理预览弹层与 10 套背景切换状态。
  * 与 5:4 微信卡片分享（useMatchShareCard）使用独立 canvas，互不干扰。
  */
 export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
@@ -39,6 +68,11 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
   const posterImagePath = ref("");
   const isGenerating = ref(false);
   const errorMessage = ref("");
+  const selectedPresetId = ref<MatchPosterPresetId>(readStoredBuiltinPreset());
+
+  const presetOptions = computed(() =>
+    buildPosterPresetOptions(options.posterInput.value?.customBgImageUrl),
+  );
 
   let renderVersion = 0;
   let disposed = false;
@@ -70,17 +104,21 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
     return promise;
   }
 
-  async function openPosterModal() {
+  async function renderPosterWithPreset(presetId: MatchPosterPresetId, clearExisting: boolean) {
     const input = options.posterInput.value;
     if (!input) return;
 
-    modalVisible.value = true;
     errorMessage.value = "";
-    posterImagePath.value = "";
+    if (clearExisting) {
+      posterImagePath.value = "";
+    }
     isGenerating.value = true;
 
     const version = ++renderVersion;
-    const snapshot: MatchFullPosterInput = { ...input };
+    const snapshot: MatchFullPosterInput = {
+      ...input,
+      presetId,
+    };
 
     try {
       const [, miniCodeUrl] = await Promise.all([
@@ -111,6 +149,37 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
         isGenerating.value = false;
       }
     }
+  }
+
+  async function openPosterModal() {
+    const input = options.posterInput.value;
+    if (!input) return;
+
+    const hasCustomBg = Boolean(input.customBgImageUrl?.trim());
+    if (hasCustomBg && !modalVisible.value) {
+      selectedPresetId.value = "custom";
+    } else if (!hasCustomBg && selectedPresetId.value === "custom") {
+      selectedPresetId.value = readStoredBuiltinPreset();
+    }
+
+    modalVisible.value = true;
+    await renderPosterWithPreset(selectedPresetId.value, true);
+  }
+
+  async function selectPreset(presetId: MatchPosterPresetId) {
+    if (presetId === selectedPresetId.value && posterImagePath.value && !errorMessage.value) {
+      return;
+    }
+    selectedPresetId.value = presetId;
+    if (isBuiltinPosterPresetId(presetId)) {
+      persistBuiltinPreset(presetId);
+    }
+    if (!modalVisible.value) return;
+    await renderPosterWithPreset(presetId, false);
+  }
+
+  async function retryPoster() {
+    await renderPosterWithPreset(selectedPresetId.value, true);
   }
 
   function closePosterModal() {
@@ -203,7 +272,11 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
     posterImagePath,
     isGenerating,
     errorMessage,
+    presetOptions,
+    selectedPresetId,
     openPosterModal,
+    retryPoster,
+    selectPreset,
     closePosterModal,
     previewPosterImage,
     sharePosterToFriends,

@@ -5,18 +5,21 @@ import {
   composeMatchFullPoster,
   type MatchFullPosterInput,
 } from "../matchPosterCompose";
+import { MATCH_POSTER_PRESETS, buildPosterPresetOptions } from "../matchPosterPresets";
 import { resolveMatchDetailIdFromOptions } from "../detailData";
 
 function createFakeCanvasEnv() {
   const fillTexts: string[] = [];
   const drawnImages: Array<{ src: string; w: number; h: number }> = [];
   const fillRects: Array<{ x: number; y: number; w: number; h: number; style: unknown }> = [];
+  const fillStyles: string[] = [];
 
   const ctx = {
     fillStyle: "",
     strokeStyle: "",
     lineWidth: 1,
     lineCap: "butt",
+    lineJoin: "miter",
     font: "",
     textAlign: "left",
     textBaseline: "alphabetic",
@@ -33,8 +36,11 @@ function createFakeCanvasEnv() {
     arcTo() {},
     quadraticCurveTo() {},
     clip() {},
-    fill() {},
+    fill() {
+      if (typeof ctx.fillStyle === "string") fillStyles.push(ctx.fillStyle);
+    },
     stroke() {},
+    strokeText() {},
     translate() {},
     scale() {},
     setLineDash() {},
@@ -102,6 +108,7 @@ function createFakeCanvasEnv() {
     fillTexts,
     drawnImages,
     fillRects,
+    fillStyles,
     canvasNode,
     restore() {
       (globalThis as Record<string, unknown>).uni = origUni;
@@ -186,6 +193,83 @@ describe("composeMatchFullPoster", () => {
       expect(env.fillTexts.some((t) => t.includes("直达本场战报"))).toEqual(true);
     } finally {
       env.restore();
+    }
+  });
+
+  test("renders vector shirt, shorts, and socks icons with full kit summary", async () => {
+    const env = createFakeCanvasEnv();
+    try {
+      await composeMatchFullPoster(
+        "match-full-poster-canvas",
+        {},
+        {
+          name: "尖峰杯焦点战",
+          publicationMode: "offline_confirmed",
+          playersPerTeam: 8,
+          homeTeamLabel: "洺悦御府",
+          homeShirtColor: "#2f6bff",
+          homeShortsColor: "#111310",
+          homeSocksColor: "#ffffff",
+          awayTeamLabel: "云山竞技",
+          awayShirtColor: "#ffffff",
+          awayShortsColor: "#ef4444",
+          startTime: "2026-12-06T11:00:00Z",
+          endTime: "2026-12-06T13:00:00Z",
+          clockLabel: "19:00",
+          location: "滨江体育公园",
+          feeLabel: "队费扣除",
+          presetId: "blackgold",
+        },
+        async (src) => ({ path: src, width: 1000, height: 907 }),
+      );
+
+      expect(env.fillTexts.some((t) => t.includes("蓝衣") && t.includes("黑裤") && t.includes("白袜"))).toEqual(true);
+      expect(env.fillTexts.some((t) => t.includes("白衣") && t.includes("红裤"))).toEqual(true);
+      // 球衣、球裤、球袜均使用自身色值填充绘制矢量图形。
+      expect(env.fillStyles.includes("#2f6bff")).toEqual(true);
+      expect(env.fillStyles.includes("#111310")).toEqual(true);
+      expect(env.fillStyles.includes("#ef4444")).toEqual(true);
+    } finally {
+      env.restore();
+    }
+  });
+
+  test("supports all 10 built-in dark/light poster presets and overrides customBg when explicit preset selected", async () => {
+    expect(MATCH_POSTER_PRESETS.length).toEqual(10);
+    expect(MATCH_POSTER_PRESETS.filter((p) => p.tone === "dark").length).toEqual(5);
+    expect(MATCH_POSTER_PRESETS.filter((p) => p.tone === "light").length).toEqual(5);
+    expect(buildPosterPresetOptions().length).toEqual(10);
+    expect(buildPosterPresetOptions("https://example.com/custom.jpg")[0]?.id).toEqual("custom");
+
+    for (const preset of MATCH_POSTER_PRESETS) {
+      const env = createFakeCanvasEnv();
+      try {
+        const path = await composeMatchFullPoster(
+          "match-full-poster-canvas",
+          {},
+          {
+            name: "周末友谊赛",
+            publicationMode: "offline_confirmed",
+            playersPerTeam: 8,
+            homeTeamLabel: "洺悦御府",
+            homeShirtColor: "#ffffff",
+            homeShortsColor: "#2f6bff",
+            awayTeamLabel: "对手待定",
+            startTime: "2026-12-06T11:00:00Z",
+            clockLabel: "19:00",
+            location: "滨江体育公园",
+            feeLabel: "队费扣除",
+            customBgImageUrl: "https://example.com/custom-bg.jpg",
+            presetId: preset.id,
+          },
+          async (src) => ({ path: src, width: 1000, height: 907 }),
+        );
+        expect(path).toEqual("/tmp/full-poster.png");
+        expect(env.drawnImages.some((img) => img.src === preset.bgUrl)).toEqual(true);
+        expect(env.drawnImages.some((img) => img.src === "https://example.com/custom-bg.jpg")).toEqual(false);
+      } finally {
+        env.restore();
+      }
     }
   });
 });

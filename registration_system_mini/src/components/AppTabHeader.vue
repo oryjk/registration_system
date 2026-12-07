@@ -113,6 +113,9 @@ function handleHome() {
             <wd-icon name="arrow-left" size="36rpx" />
             <!-- #endif -->
           </view>
+          <!-- #ifdef MP-WEIXIN -->
+          <view v-if="props.showBack && showHomeEntry" class="app-tab-header-capsule-divider" aria-hidden="true" />
+          <!-- #endif -->
           <view
             v-if="showHomeEntry"
             class="app-tab-header-capsule-side"
@@ -184,26 +187,60 @@ function handleHome() {
   flex: 1;
   display: flex;
   align-items: center;
+  /* #ifdef MP-WEIXIN */
+  gap: 12rpx;
+  /* #endif */
+  /* #ifndef MP-WEIXIN */
   gap: 14rpx;
+  /* #endif */
   min-width: 0;
 }
 
 .app-tab-header-capsule {
   display: inline-flex;
+  /* #ifdef MP-WEIXIN */
+  align-items: center;
+  gap: 0;
+  padding: 0 4rpx;
+  background: var(--ui-color-neutral-bg);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 999rpx;
+  box-sizing: border-box;
+  /* #endif */
+  /* #ifndef MP-WEIXIN */
   align-items: stretch;
   gap: 8rpx;
+  /* #endif */
   flex-shrink: 0;
 }
 
+/* #ifdef MP-WEIXIN */
+.app-tab-header-capsule-divider {
+  width: 2rpx;
+  height: 26rpx;
+  background: rgba(15, 23, 42, 0.14);
+  border-radius: 1rpx;
+  flex-shrink: 0;
+}
+/* #endif */
+
 .app-tab-header-capsule-side {
+  /* #ifdef MP-WEIXIN */
+  width: 50rpx;
+  height: 100%;
+  background: transparent;
+  border-radius: 999rpx;
+  /* #endif */
+  /* #ifndef MP-WEIXIN */
   width: 60rpx;
+  background: var(--ui-color-neutral-bg);
+  border-radius: 18rpx;
+  /* #endif */
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   color: var(--ui-color-text);
-  background: var(--ui-color-neutral-bg);
-  border-radius: 18rpx;
   transition: transform var(--ui-motion-press-duration) var(--ui-motion-ease-out), background-color var(--ui-motion-press-duration) ease;
 }
 

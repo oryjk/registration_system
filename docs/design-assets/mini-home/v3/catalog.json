@@ -142,6 +142,136 @@
       "object_key": "static/home/visuals/v3/0767d36bd3c90b2a647f4d54.png",
       "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/0767d36bd3c90b2a647f4d54.png",
       "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/0767d36bd3c90b2a647f4d54.png"
+    },
+    {
+      "file": "poster-bg-blackgold.jpg",
+      "size": [
+        1000,
+        907
+      ],
+      "bytes": 185587,
+      "sha256": "393dddc11e1d53bebccce3a15255d803d6a15e89d97f074ef5f90323b368fc38",
+      "mode": "RGB",
+      "object_key": "static/home/visuals/v3/393dddc11e1d53bebccce3a1.jpg",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/393dddc11e1d53bebccce3a1.jpg",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/393dddc11e1d53bebccce3a1.jpg"
+    },
+    {
+      "file": "poster-bg-emerald.jpg",
+      "size": [
+        1000,
+        907
+      ],
+      "bytes": 241307,
+      "sha256": "05c69d1fc87dee646cfb7948523ee9596c93c5d738a7e2f186b6d06e36aeb122",
+      "mode": "RGB",
+      "object_key": "static/home/visuals/v3/05c69d1fc87dee646cfb7948.jpg",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/05c69d1fc87dee646cfb7948.jpg",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/05c69d1fc87dee646cfb7948.jpg"
+    },
+    {
+      "file": "poster-bg-arena.jpg",
+      "size": [
+        1000,
+        907
+      ],
+      "bytes": 279964,
+      "sha256": "7ebe123c7b3c6178fbc849bf173869a38fee187f7170e96870ed43ed132a8f6b",
+      "mode": "RGB",
+      "object_key": "static/home/visuals/v3/7ebe123c7b3c6178fbc849bf.jpg",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/7ebe123c7b3c6178fbc849bf.jpg",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/7ebe123c7b3c6178fbc849bf.jpg"
+    },
+    {
+      "file": "poster-bg-tsubasa.jpg",
+      "size": [
+        1000,
+        907
+      ],
+      "bytes": 219228,
+      "sha256": "d0d74f6a444f1efe1b0f69201a2eacbfb8be94ec54ec0eb7f0703a4cd1672539",
+      "mode": "RGB",
+      "object_key": "static/home/visuals/v3/d0d74f6a444f1efe1b0f6920.jpg",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/d0d74f6a444f1efe1b0f6920.jpg",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/d0d74f6a444f1efe1b0f6920.jpg"
+    },
+    {
+      "file": "poster-bg-sunlight.jpg",
+      "size": [
+        1000,
+        907
+      ],
+      "bytes": 237794,
+      "sha256": "9dc926dd165c975a2051caa238d317e42264ee62b82f5b09571f3e8abf8599ed",
+      "mode": "RGB",
+      "object_key": "static/home/visuals/v3/9dc926dd165c975a2051caa2.jpg",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/9dc926dd165c975a2051caa2.jpg",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/9dc926dd165c975a2051caa2.jpg"
+    },
+    {
+      "file": "poster-bg-sunset.jpg",
+      "size": [
+        1000,
+        907
+      ],
+      "bytes": 211536,
+      "sha256": "c48a69d7bf6f21c415f74b1cb98a1e675eb27351277ec8ffdf2bd84b3fd6099a",
+      "mode": "RGB",
+      "object_key": "static/home/visuals/v3/c48a69d7bf6f21c415f74b1c.jpg",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/c48a69d7bf6f21c415f74b1c.jpg",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/c48a69d7bf6f21c415f74b1c.jpg"
+    },
+    {
+      "file": "poster-bg-cyber.jpg",
+      "size": [
+        1000,
+        907
+      ],
+      "bytes": 210801,
+      "sha256": "6b296a47c056273baf0c354117d03ca9fa2d6280ed618416dc85e1f5d7739dde",
+      "mode": "RGB",
+      "object_key": "static/home/visuals/v3/6b296a47c056273baf0c3541.jpg",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/6b296a47c056273baf0c3541.jpg",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/6b296a47c056273baf0c3541.jpg"
+    },
+    {
+      "file": "poster-bg-vintage.jpg",
+      "size": [
+        1000,
+        907
+      ],
+      "bytes": 270553,
+      "sha256": "d314c5b2775f94505c730bab0f6c0b20ae36714ac19b5a09424d098f862e0858",
+      "mode": "RGB",
+      "object_key": "static/home/visuals/v3/d314c5b2775f94505c730bab.jpg",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/d314c5b2775f94505c730bab.jpg",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/d314c5b2775f94505c730bab.jpg"
+    },
+    {
+      "file": "poster-bg-ink.jpg",
+      "size": [
+        1000,
+        907
+      ],
+      "bytes": 242004,
+      "sha256": "613b668f6f7237e4efbc46a5d4c28878f6488d8f4c2a1428ebdf437cffbed753",
+      "mode": "RGB",
+      "object_key": "static/home/visuals/v3/613b668f6f7237e4efbc46a5.jpg",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/613b668f6f7237e4efbc46a5.jpg",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/613b668f6f7237e4efbc46a5.jpg"
+    },
+    {
+      "file": "poster-bg-derby.jpg",
+      "size": [
+        1000,
+        907
+      ],
+      "bytes": 260681,
+      "sha256": "469f3c3bdbdb45ddae322f651bb72bca6605c4f6c43aad8ce8933489dd5bd572",
+      "mode": "RGB",
+      "object_key": "static/home/visuals/v3/469f3c3bdbdb45ddae322f65.jpg",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/469f3c3bdbdb45ddae322f65.jpg",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/469f3c3bdbdb45ddae322f65.jpg"
     }
   ]
 }
