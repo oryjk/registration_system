@@ -49,9 +49,9 @@ const indicatorTrackStyle = computed(() => {
 
 <style scoped>
 .detail-tabs {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 20;
+  flex-shrink: 0;
   background: #ffffff;
   border-bottom: 2rpx solid #eef1f6;
   padding: 0 24rpx;
