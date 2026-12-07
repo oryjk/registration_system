@@ -2,12 +2,9 @@
 // #ifdef MP-WEIXIN
 import AppIcon from "@/components/ui/AppIcon.vue";
 // #endif
-import { computed, shallowRef, watch } from "vue";
+import { computed } from "vue";
 import { useMinioImages } from "@/composables/useMinioImages";
 import AppButton from "@/components/ui/AppButton.vue";
-// #ifdef MP-WEIXIN
-import StickyActionBar from "@/components/ui/StickyActionBar.vue";
-// #endif
 import type { BackendTeamSummary } from "@/types/backend";
 
 const { minioImageSrc } = useMinioImages();
@@ -48,24 +45,16 @@ const safeKeyword = computed(() => (props.searchKeyword ?? "").trim());
 const safeResults = computed(() => (Array.isArray(props.searchResults) ? props.searchResults : []));
 const safeJoinedIds = computed(() => (Array.isArray(props.joinedTeamIds) ? props.joinedTeamIds : []));
 
-// Keep only public display metadata while the fixed panel animates out.
-// The live selection remains the sole source for actual join actions.
-const liveConfirmation = computed(() => props.selectedTeam && !props.inactive ? {
-  team: props.selectedTeam,
-  isMember: props.selectedTeamIsMember,
-  requiresPassword: props.selectedTeamRequiresPassword,
-} : null);
-const lastConfirmation = shallowRef(liveConfirmation.value);
-watch(liveConfirmation, value => { if (value) lastConfirmation.value = value; }, { flush: "sync" });
-const confirmation = computed(() => {
-  // #ifdef MP-WEIXIN
-  return liveConfirmation.value ?? lastConfirmation.value;
-  // #endif
-  // #ifndef MP-WEIXIN
-  return liveConfirmation.value;
-  // #endif
-});
-const confirmationVisible = computed(() => !!props.selectedTeam && !props.inactive);
+const confirmation = computed(() =>
+  props.selectedTeam && !props.inactive
+    ? {
+        team: props.selectedTeam,
+        isMember: props.selectedTeamIsMember,
+        requiresPassword: props.selectedTeamRequiresPassword,
+      }
+    : null,
+);
+const confirmationVisible = computed(() => Boolean(confirmation.value));
 
 const emit = defineEmits<{
   (event: "update:searchKeyword", value: string): void;
@@ -73,6 +62,7 @@ const emit = defineEmits<{
   (event: "search"): void;
   (event: "selectTeam", team: BackendTeamSummary): void;
   (event: "join"): void;
+  (event: "createTeam"): void;
 }>();
 
 function updateSearchKeyword(event: Event) {
@@ -116,7 +106,9 @@ function handleJoin() {
       <view class="search-action"><AppButton block size="sm" variant="lime" :loading="searching" :disabled="searching" @click="handleSearch">搜索</AppButton></view>
     </view>
     <!-- #ifdef MP-WEIXIN -->
-    <view v-if="showCreateEntry" class="directory-create-entry"><slot name="createTeam" /></view>
+    <view v-if="showCreateEntry" class="directory-create-entry">
+      <AppButton variant="secondary" block @click="emit('createTeam')">没有找到？创建自己的球队</AppButton>
+    </view>
     <view class="results-heading"><text>{{ safeKeyword ? '筛选结果' : '全部球队' }}</text><text class="results-count">{{ searching ? '正在加载…' : hasSearched ? `${safeResults.length} 支球队` : '' }}</text></view>
     <view v-if="loadError" class="directory-error ui-soft-panel" @tap="handleSearch"><text>{{ loadError }}</text><text>点击重试</text></view>
     <!-- #endif -->
@@ -156,21 +148,35 @@ function handleJoin() {
     <!-- #endif -->
     <!-- #ifdef MP-WEIXIN -->
     </view>
-    <StickyActionBar :visible="confirmationVisible" flat reserve-space enter-from-bottom leave-to-bottom>
+    <view v-if="confirmationVisible && confirmation" class="mp-join-sticky-bar">
+      <view class="join-panel ui-card-panel">
+        <text class="join-panel-title">{{ confirmation.isMember ? '你已加入' : '加入' }} {{ confirmation.team.name }}</text>
+        <text class="join-panel-note">{{ confirmation.isMember ? '你已经是该球队成员，可直接查看球队详情。' : confirmation.requiresPassword ? '该球队设置了入队密码，请向队长获取。' : '该球队开放加入，确认后即可成为队员。' }}</text>
+        <input
+          v-if="confirmation.requiresPassword && !confirmation.isMember"
+          :value="joinPassword"
+          class="password-input"
+          placeholder="请输入入队密码"
+          password
+          :adjust-position="true"
+          :cursor-spacing="120"
+          @input="updateJoinPassword"
+        />
+        <view class="join-action">
+          <AppButton block :disabled="!canJoin" :loading="submitting" @click="handleJoin">
+            {{ confirmation.isMember ? '查看球队' : submitting ? '加入中…' : '确认加入球队' }}
+          </AppButton>
+        </view>
+      </view>
+    </view>
     <!-- #endif -->
+    <!-- #ifndef MP-WEIXIN -->
     <view v-if="confirmation" class="join-panel ui-card-panel">
       <text class="join-panel-title">{{ confirmation.isMember ? '你已加入' : '加入' }} {{ confirmation.team.name }}</text>
       <text class="join-panel-note">{{ confirmation.isMember ? '你已经是该球队成员，可直接查看球队详情。' : confirmation.requiresPassword ? '该球队设置了入队密码，请向队长获取。' : '该球队开放加入，确认后即可成为队员。' }}</text>
       <input v-if="confirmation.requiresPassword && !confirmation.isMember" :value="joinPassword" class="password-input" :disabled="!confirmationVisible" placeholder="请输入入队密码" password @input="updateJoinPassword" />
-      <!-- #ifdef MP-WEIXIN -->
-      <view class="join-action"><AppButton block :disabled="!confirmationVisible || !canJoin" :loading="submitting" @click="handleJoin">{{ confirmation.isMember ? '查看球队' : submitting ? '加入中…' : '确认加入球队' }}</AppButton></view>
-      <!-- #endif -->
-      <!-- #ifndef MP-WEIXIN -->
       <view class="join-action"><AppButton block :disabled="!confirmationVisible || !canJoin" :loading="submitting" @click="handleJoin">{{ confirmation.isMember ? '查看球队 →' : submitting ? '加入中…' : '确认加入球队' }}</AppButton></view>
-      <!-- #endif -->
     </view>
-    <!-- #ifdef MP-WEIXIN -->
-    </StickyActionBar>
     <!-- #endif -->
   </view>
 </template>
@@ -248,5 +254,16 @@ function handleJoin() {
 .team-result-card-active { border-radius: var(--ui-radius-button); }
 .team-result-card-active .team-result-title { color: var(--ui-color-text); }
 .empty-box { color: var(--ui-color-text-secondary); }
+.mp-join-sticky-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  padding: 20rpx 28rpx calc(24rpx + env(safe-area-inset-bottom, 0px));
+  background: rgba(244, 246, 251, 0.96);
+  box-shadow: 0 -10rpx 32rpx rgba(15, 23, 42, 0.08);
+  box-sizing: border-box;
+}
 /* #endif */
 </style>

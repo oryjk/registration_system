@@ -227,16 +227,20 @@ export function useTeamJoinPage() {
   });
 
   onShow(async () => {
-    if (hasManualLogout()) {
-      await restoreSuccessAccount();
-      return;
+    try {
+      if (hasManualLogout()) {
+        await restoreSuccessAccount();
+        return;
+      }
+      if (browseAllTeams && joinedTeam.value) {
+        await restoreSuccessAccount();
+        return;
+      }
+      await ensureSessionReady();
+      if (browseAllTeams && currentUser.value && !joinedTeam.value) await directory.load();
+    } catch {
+      // 会话或目录加载异常时由错误卡片兜底，避免未捕获拒绝影响页面渲染。
     }
-    if (browseAllTeams && joinedTeam.value) {
-      await restoreSuccessAccount();
-      return;
-    }
-    await ensureSessionReady();
-    if (browseAllTeams && currentUser.value && !joinedTeam.value) await directory.load();
   });
 
   return {
