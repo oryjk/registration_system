@@ -130,6 +130,7 @@ const manageMeasureKey = computed(() =>
     userSearchResults.value.length,
     activityMatches.value.length,
     expandedActivityId.value,
+    Object.keys(matchAttendanceById.value).length,
     activityAttendanceLoading.value ? "1" : "0",
     canDissolveTeam.value ? "1" : "0",
   ].join("|"),

@@ -34,10 +34,17 @@ const props = defineProps<{
 const emit = defineEmits<{
   (event: "avatarSelect", avatar: AvatarItem): void;
   (event: "openRoster", payload: { tab: RosterTabKey; title: string; hasTeamTabs: boolean; simpleList?: AvatarItem[] }): void;
+  (event: "layoutChange"): void;
 }>();
 
 const inlineTab = ref<RosterTabKey>("joined");
 const failedImages = ref<Record<string, boolean>>({});
+
+function selectInlineTab(tab: RosterTabKey) {
+  if (inlineTab.value === tab) return;
+  inlineTab.value = tab;
+  emit("layoutChange");
+}
 
 const hasTeamRoster = computed(
   () =>
@@ -235,7 +242,7 @@ function openSimpleBlockRoster(block: ProgressCardItem) {
             <view
               :class="['roster-pill', 'roster-pill--joined', inlineTab === 'joined' ? 'roster-pill--active' : '']"
               hover-class="roster-pill--pressed"
-              @tap="inlineTab = 'joined'"
+              @tap="selectInlineTab('joined')"
             >
               <text class="roster-pill__label">已报名</text>
               <text class="roster-pill__num">{{ teamMemberGroups.joined.length }}</text>
@@ -243,7 +250,7 @@ function openSimpleBlockRoster(block: ProgressCardItem) {
             <view
               :class="['roster-pill', 'roster-pill--leave', inlineTab === 'leave' ? 'roster-pill--active' : '']"
               hover-class="roster-pill--pressed"
-              @tap="inlineTab = 'leave'"
+              @tap="selectInlineTab('leave')"
             >
               <text class="roster-pill__label">请假</text>
               <text class="roster-pill__num">{{ teamMemberGroups.leave.length }}</text>
@@ -251,7 +258,7 @@ function openSimpleBlockRoster(block: ProgressCardItem) {
             <view
               :class="['roster-pill', 'roster-pill--pending', inlineTab === 'pending' ? 'roster-pill--active' : '']"
               hover-class="roster-pill--pressed"
-              @tap="inlineTab = 'pending'"
+              @tap="selectInlineTab('pending')"
             >
               <text class="roster-pill__label">未报名</text>
               <text class="roster-pill__num">{{ teamMemberGroups.pending.length }}</text>

@@ -411,6 +411,11 @@ const detailTabMeasureKey = computed(() =>
     match.value?.id ?? "",
     joinedCount.value,
     participantPreview.value.length,
+    teamProgressItems.value.map((item) => `${item.id}:${item.attending}:${item.avatars?.length ?? 0}`).join(","),
+    teamMemberRegistrationGroups.value.joined.length,
+    teamMemberRegistrationGroups.value.leave.length,
+    teamMemberRegistrationGroups.value.pending.length,
+    venueSideCards.value.length,
     savedLineup.value ? "1" : "0",
     matchApplications.value.length,
     canEditMatch.value ? "1" : "0",
@@ -418,7 +423,7 @@ const detailTabMeasureKey = computed(() =>
   ].join("|"),
 );
 
-const { swiperStyle: detailTabSwiperStyle } = useSwipeTabHeight({
+const { swiperStyle: detailTabSwiperStyle, scheduleMeasure: scheduleDetailTabMeasure } = useSwipeTabHeight({
   getActiveSelector: () => `#mp-detail-pane-${mpRedesign.activeTab.value}`,
   deps: detailTabMeasureKey,
   minHeightPx: 260,
@@ -552,6 +557,7 @@ const metaPageStyle = computed(() => {
                   :team-member-groups="teamMemberRegistrationGroups"
                   @avatar-select="openAvatarPreview"
                   @open-roster="mpRedesign.openRosterSheet"
+                  @layout-change="scheduleDetailTabMeasure"
                 >
                   <template #venue-sides>
                     <MatchVenueSides

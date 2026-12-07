@@ -23,6 +23,7 @@ export function useSwipeTabHeight(options: UseSwipeTabHeightOptions) {
 
   let measureVersion = 0;
   let settleTimer: ReturnType<typeof setTimeout> | null = null;
+  let lateSettleTimer: ReturnType<typeof setTimeout> | null = null;
 
   const swiperStyle = computed(() => ({
     height: `${Math.max(swiperHeightPx.value, minHeightPx)}px`,
@@ -39,25 +40,37 @@ export function useSwipeTabHeight(options: UseSwipeTabHeightOptions) {
         if (version !== measureVersion) return;
         const box = Array.isArray(rect) ? rect[0] : rect;
         if (box && typeof box.height === "number" && box.height > 0) {
-          swiperHeightPx.value = Math.max(Math.ceil(box.height), minHeightPx);
+          swiperHeightPx.value = Math.max(Math.ceil(box.height) + 8, minHeightPx);
         }
       })
       .exec();
   }
 
-  function scheduleMeasure() {
-    const selector = options.getActiveSelector();
-    const version = ++measureVersion;
+  function clearTimers() {
     if (settleTimer) {
       clearTimeout(settleTimer);
       settleTimer = null;
     }
+    if (lateSettleTimer) {
+      clearTimeout(lateSettleTimer);
+      lateSettleTimer = null;
+    }
+  }
+
+  function scheduleMeasure() {
+    const selector = options.getActiveSelector();
+    const version = ++measureVersion;
+    clearTimers();
     void nextTick(() => {
       runMeasure(selector, version);
       settleTimer = setTimeout(() => {
         settleTimer = null;
         runMeasure(selector, version);
       }, settleDelayMs);
+      lateSettleTimer = setTimeout(() => {
+        lateSettleTimer = null;
+        runMeasure(selector, version);
+      }, Math.max(settleDelayMs * 3, 320));
     });
   }
 
@@ -71,10 +84,7 @@ export function useSwipeTabHeight(options: UseSwipeTabHeightOptions) {
 
   onBeforeUnmount(() => {
     measureVersion++;
-    if (settleTimer) {
-      clearTimeout(settleTimer);
-      settleTimer = null;
-    }
+    clearTimers();
   });
 
   return {
