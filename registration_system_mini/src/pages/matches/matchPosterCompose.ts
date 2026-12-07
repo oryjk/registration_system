@@ -13,9 +13,11 @@ import {
   formatHeroTimeRange,
   resolveDisplayOpponentName,
 } from "./detailRedesignState";
+import { HOME_REDESIGN_VISUAL_ASSETS } from "@/config/homeVisualAssets";
 import type { AppMatchPublicationMode } from "@/types/match";
-import heroBgAsset from "./static/hero-bg.jpg";
-import mysteryShieldAsset from "./static/mystery-shield.png";
+
+const heroBgAsset = HOME_REDESIGN_VISUAL_ASSETS.heroBg;
+const mysteryShieldAsset = HOME_REDESIGN_VISUAL_ASSETS.mysteryShield;
 
 export const MATCH_FULL_POSTER_WIDTH = 750;
 export const MATCH_FULL_POSTER_HEIGHT = 680;

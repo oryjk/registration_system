@@ -12,27 +12,23 @@ import {
 } from "@/utils/datetime";
 import { getMatchPublicationModeLabel } from "@/utils/matchPublicationMode";
 import { avatarTone } from "@/utils/viewModels/common";
+import { HOME_MATCH_THUMBNAIL_POOL, HOME_REDESIGN_VISUAL_ASSETS } from "@/config/homeVisualAssets";
 import { buildHomeActionMatchCardState } from "./homeActionMatchCardState";
 
 export type HomeRedesignTabKey = "upcoming" | "ongoing" | "ended";
 
 export const HOME_REDESIGN_ASSETS = {
-  heroBg: "/static/home-redesign/hero-bg.jpg",
-  homeBanner: "/static/home-redesign/home-banner.jpg",
-  mysteryCrest: "/static/home-redesign/mystery-crest.png",
-  quickBgPurple: "/static/home-redesign/quick-bg-purple.png",
-  quickBgBlue: "/static/home-redesign/quick-bg-blue.png",
-  quickBgGreen: "/static/home-redesign/quick-bg-green.png",
-  findGame: "/static/home-redesign/find-game.png",
-  venueMap: "/static/home-redesign/venue-map.png",
-  createTeam: "/static/home-redesign/create-team.png",
-  tabWave: "/static/home-redesign/tab-wave.png",
-  covers: [
-    "/static/home-redesign/pitch-dusk.jpg",
-    "/static/home-redesign/goal-night.jpg",
-    "/static/home-redesign/ball-turf.jpg",
-    "/static/home-redesign/pitch-aerial.jpg",
-  ] as const,
+  heroBg: HOME_REDESIGN_VISUAL_ASSETS.heroBg,
+  homeBanner: HOME_REDESIGN_VISUAL_ASSETS.homeBanner,
+  mysteryCrest: HOME_REDESIGN_VISUAL_ASSETS.mysteryShield,
+  quickBgPurple: HOME_REDESIGN_VISUAL_ASSETS.quickBgPurple,
+  quickBgBlue: HOME_REDESIGN_VISUAL_ASSETS.quickBgBlue,
+  quickBgGreen: HOME_REDESIGN_VISUAL_ASSETS.quickBgGreen,
+  findGame: HOME_REDESIGN_VISUAL_ASSETS.findGame,
+  venueMap: HOME_REDESIGN_VISUAL_ASSETS.venueMap,
+  createTeam: HOME_REDESIGN_VISUAL_ASSETS.createTeam,
+  tabWave: HOME_REDESIGN_VISUAL_ASSETS.tabWave,
+  covers: HOME_MATCH_THUMBNAIL_POOL,
 } as const;
 
 export interface HomeRedesignAvatarItem {

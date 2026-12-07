@@ -90,13 +90,13 @@ const emit = defineEmits<{
 }
 
 /* #ifdef MP-WEIXIN */
-.hall-calendar-track { gap: var(--ui-space-3); padding: var(--ui-space-1) 0; }
-.hall-calendar { padding: var(--ui-space-4); border: var(--ui-panel-border); border-radius: var(--ui-card-radius); background: var(--ui-card-bg); box-shadow: var(--ui-card-shadow); box-sizing: border-box; }
-.hall-calendar-item { width: calc(var(--ui-input-height) + var(--ui-space-4)); border: 2rpx solid transparent; padding: var(--ui-space-3) 0; background: var(--ui-panel-soft-bg); border-radius: var(--ui-control-radius); }
-.hall-calendar-item-active { background: var(--ui-color-hero); border-color: var(--ui-color-hero); box-shadow: 0 8rpx 20rpx rgba(var(--ui-primitive-ink-rgb), 0.18); }
-.hall-calendar-day { font-size: var(--ui-text-title); font-weight: var(--ui-font-weight-heading); }
-.hall-calendar-badge { font-size: var(--ui-text-xs); color: var(--ui-color-text-secondary); }
-.hall-calendar-item-active .hall-calendar-badge { color: var(--ui-color-accent); font-weight: var(--ui-font-weight-heading); }
-.hall-calendar-item-active .hall-calendar-day { color: var(--ui-color-hero-fg); }
+.hall-calendar-track { gap: 12rpx; padding: 4rpx 0; }
+.hall-calendar { padding: 18rpx 16rpx; border: 2rpx solid rgba(120, 134, 210, 0.12); border-radius: 32rpx; background: rgba(255, 255, 255, 0.94); box-shadow: 0 8rpx 26rpx rgba(30, 41, 82, 0.055); box-sizing: border-box; }
+.hall-calendar-item { width: 108rpx; border: 2rpx solid transparent; padding: 14rpx 0; background: #f4f6fc; border-radius: 24rpx; }
+.hall-calendar-item-active { background: linear-gradient(180deg, #5e6cf8 0%, #5260f0 100%); border-color: transparent; box-shadow: 0 10rpx 24rpx rgba(88, 102, 246, 0.28); }
+.hall-calendar-day { font-size: 30rpx; font-weight: 700; color: #1b2234; }
+.hall-calendar-badge { font-size: 21rpx; font-weight: 600; color: #64748b; }
+.hall-calendar-item-active .hall-calendar-badge { color: rgba(255, 255, 255, 0.9); font-weight: 600; }
+.hall-calendar-item-active .hall-calendar-day { color: #ffffff; }
 /* #endif */
 </style>

@@ -16,6 +16,7 @@
     "test:mp-release": "bun test scripts/mini-release.test.mjs",
     "type-check": "vue-tsc --noEmit",
     "mp:release": "bun --no-env-file scripts/mini-release.mjs upload",
+    "mp:release:dev": "bun --no-env-file scripts/mini-release.mjs upload --robot 1",
     "mp:preview": "bun --no-env-file scripts/mini-release.mjs preview"
   },
   "dependencies": {

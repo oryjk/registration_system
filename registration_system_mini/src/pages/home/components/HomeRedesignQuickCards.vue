@@ -1,6 +1,15 @@
 <script setup lang="ts">
-import { getCurrentInstance } from "vue";
+import { computed, getCurrentInstance } from "vue";
+import { useMinioImages } from "@/composables/useMinioImages";
 import { HOME_REDESIGN_ASSETS } from "../homeRedesignState";
+
+const { minioImageSrc } = useMinioImages();
+const purpleBgSrc = computed(() => minioImageSrc(HOME_REDESIGN_ASSETS.quickBgPurple));
+const blueBgSrc = computed(() => minioImageSrc(HOME_REDESIGN_ASSETS.quickBgBlue));
+const greenBgSrc = computed(() => minioImageSrc(HOME_REDESIGN_ASSETS.quickBgGreen));
+const findGameSrc = computed(() => minioImageSrc(HOME_REDESIGN_ASSETS.findGame));
+const venueMapSrc = computed(() => minioImageSrc(HOME_REDESIGN_ASSETS.venueMap));
+const createTeamSrc = computed(() => minioImageSrc(HOME_REDESIGN_ASSETS.createTeam));
 
 const props = defineProps<{
   creationAllowed: boolean;
@@ -30,14 +39,15 @@ function handleTap(action: "browse" | "venueMap" | "teamCenter") {
     <view
       id="home-onboarding-browse"
       class="quick-card quick-card--purple"
+      :class="{ 'quick-card--fallback': !purpleBgSrc }"
       hover-class="quick-card--pressed"
       :hover-stay-time="100"
       role="button"
       aria-label="约球大厅，找野球或约对手"
       @tap="handleTap('browse')"
     >
-      <image class="quick-card__bg" :src="HOME_REDESIGN_ASSETS.quickBgPurple" mode="scaleToFill" aria-hidden="true" />
-      <image class="quick-card__img quick-card__img--ball" :src="HOME_REDESIGN_ASSETS.findGame" mode="aspectFit" aria-hidden="true" />
+      <image v-if="purpleBgSrc" class="quick-card__bg" :src="purpleBgSrc" mode="scaleToFill" aria-hidden="true" />
+      <image v-if="findGameSrc" class="quick-card__img quick-card__img--ball" :src="findGameSrc" mode="aspectFit" aria-hidden="true" />
       <text class="quick-card__title">约球大厅</text>
       <text class="quick-card__sub">找野球 · 约对手</text>
     </view>
@@ -45,14 +55,15 @@ function handleTap(action: "browse" | "venueMap" | "teamCenter") {
     <view
       id="home-entry-venue-map"
       class="quick-card quick-card--blue"
+      :class="{ 'quick-card--fallback': !blueBgSrc }"
       hover-class="quick-card--pressed"
       :hover-stay-time="100"
       role="button"
       aria-label="球场地图，发现周边好球场"
       @tap="handleTap('venueMap')"
     >
-      <image class="quick-card__bg" :src="HOME_REDESIGN_ASSETS.quickBgBlue" mode="scaleToFill" aria-hidden="true" />
-      <image class="quick-card__img quick-card__img--map" :src="HOME_REDESIGN_ASSETS.venueMap" mode="aspectFit" aria-hidden="true" />
+      <image v-if="blueBgSrc" class="quick-card__bg" :src="blueBgSrc" mode="scaleToFill" aria-hidden="true" />
+      <image v-if="venueMapSrc" class="quick-card__img quick-card__img--map" :src="venueMapSrc" mode="aspectFit" aria-hidden="true" />
       <text class="quick-card__title">球场地图</text>
       <text class="quick-card__sub">发现周边好球场</text>
     </view>
@@ -60,14 +71,15 @@ function handleTap(action: "browse" | "venueMap" | "teamCenter") {
     <view
       id="home-onboarding-team-center"
       class="quick-card quick-card--green"
+      :class="{ 'quick-card--fallback': !greenBgSrc }"
       hover-class="quick-card--pressed"
       :hover-stay-time="100"
       role="button"
       aria-label="球队中心，建队或加入战队"
       @tap="handleTap('teamCenter')"
     >
-      <image class="quick-card__bg" :src="HOME_REDESIGN_ASSETS.quickBgGreen" mode="scaleToFill" aria-hidden="true" />
-      <image class="quick-card__img quick-card__img--shield" :src="HOME_REDESIGN_ASSETS.createTeam" mode="aspectFit" aria-hidden="true" />
+      <image v-if="greenBgSrc" class="quick-card__bg" :src="greenBgSrc" mode="scaleToFill" aria-hidden="true" />
+      <image v-if="createTeamSrc" class="quick-card__img quick-card__img--shield" :src="createTeamSrc" mode="aspectFit" aria-hidden="true" />
       <text class="quick-card__title">球队中心</text>
       <text class="quick-card__sub">{{ creationAllowed ? "建队或加入战队" : "加入已有战队" }}</text>
     </view>
@@ -98,6 +110,22 @@ function handleTap(action: "browse" | "venueMap" | "teamCenter") {
 
 .quick-card--pressed {
   opacity: 0.88;
+}
+
+.quick-card--fallback {
+  border-radius: 34rpx;
+}
+
+.quick-card--purple.quick-card--fallback {
+  background: linear-gradient(145deg, #8f93ff 0%, #c8cbff 100%);
+}
+
+.quick-card--blue.quick-card--fallback {
+  background: linear-gradient(145deg, #68beff 0%, #bce4ff 100%);
+}
+
+.quick-card--green.quick-card--fallback {
+  background: linear-gradient(145deg, #7ee362 0%, #bdf4a5 100%);
 }
 
 .quick-card__bg {

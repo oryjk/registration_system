@@ -47,7 +47,7 @@ function handleTap() {
     :hover-stay-time="100"
     @tap="handleTap"
   >
-    <image class="hero-bg-img" :src="HOME_REDESIGN_ASSETS.heroBg" mode="aspectFill" aria-hidden="true" />
+    <image v-if="minioImageSrc(HOME_REDESIGN_ASSETS.heroBg)" class="hero-bg-img" :src="minioImageSrc(HOME_REDESIGN_ASSETS.heroBg)" mode="aspectFill" aria-hidden="true" />
     <view class="hero-tint" aria-hidden="true" />
     <view class="hero-bottom-edge" aria-hidden="true" />
 
@@ -88,9 +88,9 @@ function handleTap() {
             @error="markImageFailed('away', item.awayLogoUrl)"
           />
           <image
-            v-else-if="item.useMysteryCrest"
+            v-else-if="item.useMysteryCrest && minioImageSrc(HOME_REDESIGN_ASSETS.mysteryCrest)"
             class="team-crest__img"
-            :src="HOME_REDESIGN_ASSETS.mysteryCrest"
+            :src="minioImageSrc(HOME_REDESIGN_ASSETS.mysteryCrest)"
             mode="aspectFit"
           />
           <view v-else class="team-crest__fallback team-crest__fallback--away">

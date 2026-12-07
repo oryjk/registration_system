@@ -56,7 +56,9 @@ ssh local109 "cd /home/wangrui/projects/registration_system_repo \
 
 （此处只发布微信小程序，不部署 Go/H5；`ssh out109` 现仍指向主域名，不能用来连接家庭机器。交互式登录家庭构建机时 PATH 已在 `.zshrc` 配好，无需 export。版本号登记以数据库为权威，本地/服务器交替构建结果一致。）
 
-**robot 双轨约定**：`robot=1` 日常开发版本，随便传互不影响；`robot=2` 是体验版专用线——首次用 robot=2 上传后，需在公众平台「版本管理 → 开发版本」对该版本点一次「选为体验版」，之后每次 robot=2 上传的新代码会自动成为体验版内容，无需再手动操作。robot=1 的上传不会影响体验版。
+**robot 双轨约定**：
+- `robot=1`（日常开发版，`bun run mp:release:dev -- --desc "..."` 或 `bun run mp:release -- --robot 1 --desc "..."`）：编译时自动注入 `VITE_MINI_REVIEW_BYPASS=true`，默认按**审核通过态开放全部功能与入口**（包括底栏悬浮 `+`、发起比赛/散人约球/创建球队等），方便真机全功能调试；不会影响体验版。
+- `robot=2`（体验版/提审专用线，`bun run mp:release -- --robot 2 --desc "..."`）：强制 `VITE_MINI_REVIEW_BYPASS=false`，严格受服务端 `mini-review` 审核状态控制；首次用 robot=2 上传后在公众平台「版本管理 → 开发版本」点一次「选为体验版」，后续每次 robot=2 上传会自动更新体验版内容。
 
 **Agent 默认上传机器人**（用户于 2026-11-04 明确）：Agent 修改本项目后默认使用 `bun run mp:release -- --robot 2 --desc "..."` 上传，除非用户特别指定其他机器人或说明不上传；脚本自身的默认值（robot=1）不变。
 
@@ -99,6 +101,7 @@ src/
 ### 现行 UI 约束（新对话必读）
 
 - 开始任何界面工作先读 [`docs/mini-design-system.md`](docs/mini-design-system.md)，这是 H5 / 小程序唯一现行视觉规范。当前为轻量赛事 UI（历史方案代号 D），Neo / Soft Neo 旧视觉规范已废止。
+- **视觉图片资源红线（MinIO 统一托管，禁止塞进包内）**：除极小 UI 图标和 `tabBar` 原生图标外，背景图、插画、3D 图标、比赛封面、海报底图等视觉素材**一律上传 `jd` MinIO**（`registration/static/...` 内容哈希命名，只增不覆盖旧对象；素材清单记录在根目录 `docs/design-assets/`），集中配置于 `src/config/homeVisualAssets.ts`（走 `publicAssetOrigin`），页面 `<image>` 通过 `useMinioImages().minioImageSrc(...)`、Canvas 通过 `resolveMinioImage(...)` 读取本地永久缓存。**禁止将大图/插画放进 `src/static/` 或分包目录**，且本地包内**严禁使用 `.webp`**（安卓微信 `<image>` 不支持本地包 WebP，MinIO 视觉素材也优先使用 PNG/JPG 以兼顾 Android/iOS 与 Canvas）。
 - 微信采用浅底、独立圆角卡片与柔和阴影：页面使用 `ui-card-page` / `page-surfaces.css`，外卡复用 `AppSurface` 或 `ui-card-panel/list` 及 `--ui-card-*`；卡内 `--ui-panel-*` 保持平面，不叠阴影。新增尺寸/颜色引用 `design-tokens.css`，H5 原样式通过条件编译隔离。
 - 微信固定薄荷蓝，不读取历史主题偏好、不提供主题切换入口或 setter；H5 的主题功能保留，不能因共享主题代码而恢复微信切换。
 - 旧设计稿、基线 patch、迁移计划仅供追溯，不能覆盖现行规范；不要重新创建 `Neo*` / `D*` 风格组件、`components/neo` 或 `--neo-*`。命名按组件职责，主题与状态色通过 token 表达。

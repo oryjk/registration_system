@@ -106,10 +106,10 @@ const sizeFilters: Array<{ key: HallMatchSizeFilter; label: string }> = [
 }
 
 /* #ifdef MP-WEIXIN */
-.hall-filters { gap: var(--ui-space-3); }
-.hall-filters-row { gap: var(--ui-space-3); }
-.hall-filter-chip, .hall-filter-chip-size { border: var(--ui-border-default); height: auto; min-height: var(--ui-control-min-height); padding: var(--ui-space-2) var(--ui-space-4); border-radius: var(--ui-radius-round); background: var(--ui-card-bg); box-shadow: 0 4rpx 12rpx rgba(var(--ui-primitive-shadow-rgb), 0.04); font-size: var(--ui-text-body); font-weight: var(--ui-font-weight-medium); }
-.hall-filter-chip-active { background: var(--ui-color-hero); color: var(--ui-color-hero-fg); font-weight: var(--ui-font-weight-heading); border-color: var(--ui-color-hero); box-shadow: 0 6rpx 16rpx rgba(var(--ui-primitive-ink-rgb), 0.16); }
-.hall-filter-chip:not(.hall-filter-chip-active) { color: var(--ui-color-text); }
+.hall-filters { gap: 14rpx; }
+.hall-filters-row { gap: 14rpx; }
+.hall-filter-chip, .hall-filter-chip-size { border: 2rpx solid rgba(120, 134, 210, 0.16); height: auto; min-height: 60rpx; padding: 10rpx 26rpx; border-radius: 999rpx; background: rgba(255, 255, 255, 0.96); box-shadow: 0 4rpx 14rpx rgba(30, 41, 82, 0.045); font-size: 24rpx; font-weight: 600; color: #475569; }
+.hall-filter-chip-active { background: linear-gradient(135deg, #6876ff 0%, #5563f5 100%); color: #ffffff; font-weight: 700; border-color: transparent; box-shadow: 0 8rpx 20rpx rgba(88, 102, 246, 0.26); }
+.hall-filter-chip:not(.hall-filter-chip-active) { color: #334155; }
 /* #endif */
 </style>

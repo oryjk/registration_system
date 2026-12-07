@@ -11,10 +11,11 @@ import {
   resolveDisplayOpponentName,
   resolveOpponentCrestMode,
 } from "../detailRedesignState";
-import heroBgAsset from "../static/hero-bg.jpg";
-import mysteryShieldAsset from "../static/mystery-shield.png";
+import { HOME_REDESIGN_VISUAL_ASSETS } from "@/config/homeVisualAssets";
 
 const { minioImageSrc } = useMinioImages();
+const heroBgSrc = computed(() => minioImageSrc(HOME_REDESIGN_VISUAL_ASSETS.heroBg));
+const mysteryShieldSrc = computed(() => minioImageSrc(HOME_REDESIGN_VISUAL_ASSETS.mysteryShield));
 const navMetrics = getCustomNavMetrics();
 
 const props = defineProps<{
@@ -144,7 +145,7 @@ const rightKitDots = computed(() => (props.isVenueMatch ? [] : awayKit.value.dot
 
 <template>
   <view class="broadcast-hero">
-    <image class="broadcast-hero__bg" :src="heroBgAsset" mode="aspectFill" aria-hidden="true" />
+    <image v-if="heroBgSrc" class="broadcast-hero__bg" :src="heroBgSrc" mode="aspectFill" aria-hidden="true" />
     <view class="broadcast-hero__tint" aria-hidden="true" />
 
     <!-- 自定义导航条（对齐微信右上角胶囊） -->
@@ -238,9 +239,9 @@ const rightKitDots = computed(() => (props.isVenueMatch ? [] : awayKit.value.dot
           <text class="team-crest__empty-mark">?</text>
         </view>
         <image
-          v-else
+          v-else-if="mysteryShieldSrc"
           class="team-crest__mystery"
-          :src="mysteryShieldAsset"
+          :src="mysteryShieldSrc"
           mode="aspectFit"
         />
 

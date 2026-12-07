@@ -1,0 +1,134 @@
+{
+  "assets": [
+    {
+      "file": "create-team.png",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 74973,
+      "sha256": "eaef089a821f1343107f8267fef6b79e4673a2b9c334a2e16260c06ad0ea5eaf",
+      "mode": "RGBA",
+      "object_key": "static/home/visuals/v3/eaef089a821f1343107f8267.png",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/eaef089a821f1343107f8267.png",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/eaef089a821f1343107f8267.png"
+    },
+    {
+      "file": "find-game.png",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 71490,
+      "sha256": "2795b2d7b52cd7eba853e1aae8c802e92c3b6eb269bbdadd8f7519e28e64df95",
+      "mode": "RGBA",
+      "object_key": "static/home/visuals/v3/2795b2d7b52cd7eba853e1aa.png",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/2795b2d7b52cd7eba853e1aa.png",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/2795b2d7b52cd7eba853e1aa.png"
+    },
+    {
+      "file": "hero-bg.jpg",
+      "size": [
+        1000,
+        747
+      ],
+      "bytes": 57644,
+      "sha256": "26b749cf545e903c130afa5b1ec2d689ba6c1bc0a60a1b548e4536f8299eaa08",
+      "mode": "RGB",
+      "object_key": "static/home/visuals/v3/26b749cf545e903c130afa5b.jpg",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/26b749cf545e903c130afa5b.jpg",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/26b749cf545e903c130afa5b.jpg"
+    },
+    {
+      "file": "home-banner.jpg",
+      "size": [
+        1000,
+        558
+      ],
+      "bytes": 42567,
+      "sha256": "0928c03905304f76c9e7eeaf23575327692de7c8f5027acead489aef08856808",
+      "mode": "RGB",
+      "object_key": "static/home/visuals/v3/0928c03905304f76c9e7eeaf.jpg",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/0928c03905304f76c9e7eeaf.jpg",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/0928c03905304f76c9e7eeaf.jpg"
+    },
+    {
+      "file": "mystery-shield.png",
+      "size": [
+        192,
+        216
+      ],
+      "bytes": 15974,
+      "sha256": "20bfe485901cf443e893b00cf6f378aadf58afbb05df0e30bd5a638cec77bbda",
+      "mode": "RGBA",
+      "object_key": "static/home/visuals/v3/20bfe485901cf443e893b00c.png",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/20bfe485901cf443e893b00c.png",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/20bfe485901cf443e893b00c.png"
+    },
+    {
+      "file": "quick-bg-blue.png",
+      "size": [
+        336,
+        270
+      ],
+      "bytes": 7949,
+      "sha256": "c28cd81a2b31b2daed26f77a42010ea9ab4f11e2ab0df1c59bb29651e12b59af",
+      "mode": "RGBA",
+      "object_key": "static/home/visuals/v3/c28cd81a2b31b2daed26f77a.png",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/c28cd81a2b31b2daed26f77a.png",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/c28cd81a2b31b2daed26f77a.png"
+    },
+    {
+      "file": "quick-bg-green.png",
+      "size": [
+        336,
+        270
+      ],
+      "bytes": 9243,
+      "sha256": "c9302fabb985e91c477045d31145ba3b8f0b0bccd94d200df392d35e5fce9b80",
+      "mode": "RGBA",
+      "object_key": "static/home/visuals/v3/c9302fabb985e91c477045d3.png",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/c9302fabb985e91c477045d3.png",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/c9302fabb985e91c477045d3.png"
+    },
+    {
+      "file": "quick-bg-purple.png",
+      "size": [
+        336,
+        270
+      ],
+      "bytes": 8160,
+      "sha256": "5d93110fac2e94afafbd1da9a36d8d408ba863b259291c0be7931cf1c2b9b988",
+      "mode": "RGBA",
+      "object_key": "static/home/visuals/v3/5d93110fac2e94afafbd1da9.png",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/5d93110fac2e94afafbd1da9.png",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/5d93110fac2e94afafbd1da9.png"
+    },
+    {
+      "file": "tab-wave.png",
+      "size": [
+        120,
+        23
+      ],
+      "bytes": 1786,
+      "sha256": "994f8608cb957cf6e698c542c22ce9db08954c6ea3c888f51013cf670bc0f7e9",
+      "mode": "RGBA",
+      "object_key": "static/home/visuals/v3/994f8608cb957cf6e698c542.png",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/994f8608cb957cf6e698c542.png",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/994f8608cb957cf6e698c542.png"
+    },
+    {
+      "file": "venue-map.png",
+      "size": [
+        256,
+        212
+      ],
+      "bytes": 58266,
+      "sha256": "0767d36bd3c90b2a647f4d548ca2f0e7df0d54f6406eef8d77cf7419248262a6",
+      "mode": "RGBA",
+      "object_key": "static/home/visuals/v3/0767d36bd3c90b2a647f4d54.png",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/0767d36bd3c90b2a647f4d54.png",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/0767d36bd3c90b2a647f4d54.png"
+    }
+  ]
+}

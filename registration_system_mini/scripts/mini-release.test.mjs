@@ -333,4 +333,19 @@ describe("Bun release pipeline", () => {
       expect(runner.steps).toEqual([]);
     }
   });
+
+  test("opens all entrances via VITE_MINI_REVIEW_BYPASS only for robot=1 dev uploads, never robot=2 or build", async () => {
+    const root = fixture();
+    const devRunner = recordingRunner();
+    await runMiniRelease("upload", ["--robot", "1", "--desc", "dev"], { projectRoot: root, checkGitState: () => undefined, ...devRunner });
+    expect(devRunner.steps[1].env.VITE_MINI_REVIEW_BYPASS).toBe("true");
+
+    const expRunner = recordingRunner();
+    await runMiniRelease("upload", ["--robot", "2", "--desc", "exp"], { projectRoot: root, checkGitState: () => undefined, ...expRunner });
+    expect(expRunner.steps[1].env.VITE_MINI_REVIEW_BYPASS).toBe("false");
+
+    const buildRunner = recordingRunner();
+    await runMiniRelease("build", [], { projectRoot: root, ...buildRunner });
+    expect(buildRunner.steps[1].env.VITE_MINI_REVIEW_BYPASS).toBe("false");
+  });
 });

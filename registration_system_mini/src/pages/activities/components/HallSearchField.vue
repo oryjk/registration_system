@@ -48,9 +48,9 @@ function updateInput(event: Event) {
 .hall-search-submit { flex-shrink: 0; }
 
 /* #ifdef MP-WEIXIN */
-.hall-search-row { padding: 0; border: var(--ui-panel-border); border-radius: 0; background: transparent; box-shadow: none; box-sizing: border-box; gap: var(--ui-space-4); margin-bottom: var(--ui-card-gap); }
-.hall-search-field { border: var(--ui-input-border); border-radius: var(--ui-input-radius); background: var(--ui-card-bg); height: var(--ui-input-height); padding: 0 var(--ui-input-padding); gap: var(--ui-space-3); }
-.hall-search-clear { width: var(--ui-control-min-height); height: var(--ui-control-min-height); }
-.hall-search-input { font-size: var(--ui-text-label); }
+.hall-search-row { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; box-sizing: border-box; gap: 16rpx; margin-bottom: 20rpx; }
+.hall-search-field { border: 2rpx solid rgba(120, 134, 210, 0.16); border-radius: 999rpx; background: rgba(255, 255, 255, 0.94); box-shadow: 0 6rpx 20rpx rgba(30, 41, 82, 0.05); height: 78rpx; padding: 0 22rpx; gap: 12rpx; }
+.hall-search-clear { width: 56rpx; height: 56rpx; }
+.hall-search-input { font-size: 26rpx; color: #1b2234; }
 /* #endif */
 </style>

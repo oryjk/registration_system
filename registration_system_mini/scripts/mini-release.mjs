@@ -176,6 +176,12 @@ export function verifyUploadGitState(projectRoot = defaultProjectRoot, {
   return { repoRoot, head };
 }
 
+function resolveUploadRobot(forwarded) {
+  const idx = forwarded.indexOf("--robot");
+  if (idx === -1) return 1;
+  return Number(forwarded[idx + 1]);
+}
+
 export async function runMiniRelease(command, args = [], {
   projectRoot = defaultProjectRoot,
   env = process.env,
@@ -184,9 +190,15 @@ export async function runMiniRelease(command, args = [], {
 } = {}) {
   const forwarded = validateArguments(command, args);
   const production = loadProductionEnvironment(projectRoot, env);
+  const uploadRobot = command === "upload" ? resolveUploadRobot(forwarded) : null;
+  // 仅开发版（robot=1）默认按审核通过态开放全部功能入口；体验版（robot=2）与常规生产构建严格受服务端审核开关控制。
+  production.VITE_MINI_REVIEW_BYPASS = uploadRobot === 1 ? "true" : "false";
   // 上传必须走登记库，不能被上一次离线验证留下的 MINI_REVIEW_SKIP=1 意外跳过。
   if (command === "upload") production.MINI_REVIEW_SKIP = "0";
   console.log(`[mini-release] Bun ${Bun.version}; mode=production; API=${production.VITE_API_BASE_URL}`);
+  if (uploadRobot === 1) {
+    console.log("[mini-release] 开发版 (robot=1)：默认按审核通过态开放全部入口与功能");
+  }
 
   if (command === "upload") {
     console.log("[mini-release] 检查 Git：main / clean / origin/main 已推送");

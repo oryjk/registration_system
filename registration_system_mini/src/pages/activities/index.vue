@@ -299,7 +299,12 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
   <!-- 页面本体锁定不滚动（滚动在 AppPullScrollView 内），header 不随下拉移动。 -->
   <page-meta :page-style="`${themePageStyle};overflow:hidden`" />
   <view class="app-theme-scope ui-card-page hall-page" :style="themePageStyle">
+    <!-- #ifdef MP-WEIXIN -->
+    <AppTabHeader title="约队大厅" showBack plain />
+    <!-- #endif -->
+    <!-- #ifndef MP-WEIXIN -->
     <AppTabHeader title="约队大厅" showBack />
+    <!-- #endif -->
 
     <AppPullScrollView ref="appScrollAnchor" :refreshing="refreshing" @refresh="handleRefresherRefresh" @reach-bottom="loadMoreSearchResults">
       <view class="hall-content" :style="contentStyle">
@@ -594,8 +599,9 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
 /* #endif */
 
 /* #ifdef MP-WEIXIN */
-.hall-guest-card, .hall-empty { border: var(--ui-panel-border); box-shadow: var(--ui-card-shadow); border-radius: var(--ui-card-radius); background: var(--ui-card-bg); padding: var(--ui-card-padding); }
-.hall-content { padding-inline: var(--ui-page-padding-inline); padding-bottom: calc(env(safe-area-inset-bottom) + var(--ui-page-padding-bottom)); }
-.hall-empty-action, .hall-load-more { border: var(--ui-control-border); background: var(--ui-control-subtle-bg); border-radius: var(--ui-control-radius); }
+.hall-page { background: linear-gradient(180deg, #9fb0ff 0%, #c6d0ff 210rpx, #eef1fb 420rpx, #f5f7fb 580rpx, #f5f7fb 100%); }
+.hall-guest-card, .hall-empty { border: 2rpx solid rgba(120, 134, 210, 0.12); box-shadow: 0 8rpx 26rpx rgba(30, 41, 82, 0.055); border-radius: 34rpx; background: #ffffff; padding: 32rpx 28rpx; }
+.hall-content { padding-inline: 28rpx; padding-bottom: calc(env(safe-area-inset-bottom) + 48rpx); }
+.hall-empty-action, .hall-load-more { border: 2rpx solid rgba(88, 102, 246, 0.22); background: #eef0ff; color: #3b4be0; border-radius: 999rpx; font-weight: 600; }
 /* #endif */
 </style>

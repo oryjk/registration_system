@@ -52,9 +52,7 @@ const emit = defineEmits<{
 }
 
 /* #ifdef MP-WEIXIN */
-.hall-match-list { gap: 0; margin-top: var(--ui-space-4); padding: var(--ui-space-1) var(--ui-home-padding); border-radius: var(--ui-home-radius); background: var(--ui-card-bg); box-shadow: var(--ui-card-shadow); }
+.hall-match-list { gap: 22rpx; margin-top: 16rpx; padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .hall-match-row { position: relative; min-width: 0; }
-/* 行下方有通栏报名进度，分割线同样通栏。 */
-.hall-match-row--divided::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; border-bottom: var(--ui-border-hairline); }
 /* #endif */
 </style>

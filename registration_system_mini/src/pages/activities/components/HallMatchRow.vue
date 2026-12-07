@@ -1,97 +1,145 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import RegistrationProgressSummary from "@/components/ui/RegistrationProgressSummary.vue";
-import HomeMatchThumbnail from "@/pages/home/components/HomeMatchThumbnail.vue";
+import MatchFeedCard, { type MatchFeedAvatar, type MatchFeedBadge } from "@/components/MatchFeedCard.vue";
+import { resolveAvatarBgColor } from "@/pages/home/homeRedesignState";
 import type { HallMatchCardViewModel } from "../hallMatchState";
 
-// 微信大厅列表行：上半与首页「已结束的比赛」同一套封面缩略图 + 三行信息，下半为带头像的报名进度与满员提示。
+// 微信约球大厅卡片：复用共享 MatchFeedCard，与首页赛事列表视觉与交互完全统一。
 const props = defineProps<{ card: HallMatchCardViewModel }>();
 const emit = defineEmits<{ (event: "matchTap", card: HallMatchCardViewModel): void }>();
 
-const statusClass = computed(() => {
-  if (props.card.opponentStateTone === "muted") return "hall-row__status--muted";
-  return props.card.opponentStateTone === "green" ? "hall-row__status--success" : "hall-row__status--warning";
+const badges = computed<MatchFeedBadge[]>(() => {
+  const list: MatchFeedBadge[] = [
+    { label: props.card.kindLabel, tone: props.card.kindTone === "blue" ? "primary" : "green" },
+  ];
+  if (props.card.opponentStateLabel) {
+    const tone = props.card.opponentStateTone === "green"
+      ? "green"
+      : props.card.opponentStateTone === "muted"
+        ? "muted"
+        : "warning";
+    list.push({ label: props.card.opponentStateLabel, tone });
+  }
+  const extra = props.card.formatLabel || props.card.hostTeamName;
+  if (extra) list.push({ label: extra, tone: "muted" });
+  return list;
 });
-const thumbnailMatch = computed(() => ({ id: props.card.id, coverImageUrl: props.card.coverImageUrl }));
 
-function handleTap() {
-  emit("matchTap", props.card);
-}
+const primaryBar = computed(() => props.card.progressBars[0] ?? null);
+const secondaryBars = computed(() => props.card.progressBars.slice(1));
+
+const avatars = computed<MatchFeedAvatar[]>(() => {
+  const raw = primaryBar.value?.avatars ?? [];
+  return raw.slice(0, 5).map((av, idx) => ({
+    id: av.id ?? idx,
+    initial: Array.from(av.name || "球")[0] || "球",
+    avatarUrl: av.avatarUrl || "",
+    bgColor: resolveAvatarBgColor(av.tone || av.id || idx),
+  }));
+});
+
+const progressInfo = computed(() => {
+  const bar = primaryBar.value;
+  if (!props.card.showProgress || !bar) {
+    return {
+      text: props.card.progressLabel || (props.card.hostTeamName ? `发起方：${props.card.hostTeamName}` : "欢迎加入本场约球"),
+      pct: 0,
+      showBar: false,
+      ready: true,
+    };
+  }
+  const joined = bar.joined;
+  const required = bar.required ?? 0;
+  const max = bar.max ?? 0;
+  const denom = max > 0 ? max : Math.max(required, joined, 1);
+  const pct = Math.min(100, Math.round((joined / denom) * 100));
+  const ready = required <= 0 || joined >= required;
+  let suffix = "";
+  if (max > 0 && joined >= max) suffix = " · 已满员";
+  else if (required > 0 && joined < required) suffix = ` · 差${required - joined}人成行`;
+  else if (max > 0) suffix = ` · 剩${max - joined}位`;
+  else if (required > 0) suffix = " · 已成行";
+  const prefix = bar.key === "host" ? "主队 " : bar.key === "guest" ? "客队 " : "";
+  const count = max > 0 ? `${joined}/${max}` : `${joined}人`;
+  return {
+    text: `${prefix}已报 ${count}${suffix}`,
+    pct,
+    showBar: denom > 0,
+    ready,
+  };
+});
+
+const ctaVariant = computed<"primary" | "joined" | "muted">(() => {
+  if (props.card.actionKind === "view") return "muted";
+  return "primary";
+});
+
+const ctaLabel = computed(() => {
+  if (props.card.actionKind === "view") return "查看详情";
+  return props.card.actionLabel || "去报名";
+});
 </script>
 
 <template>
-  <view class="hall-row" hover-class="hall-row--pressed" @tap="handleTap">
-    <view class="hall-row__top">
-      <view class="hall-row__thumbnail">
-        <HomeMatchThumbnail :match="thumbnailMatch" />
-        <view class="hall-row__thumb-overlay" aria-hidden="true">
-          <text class="hall-row__thumb-date">{{ card.dateBlock.monthDay }}</text>
-          <text class="hall-row__thumb-time">{{ card.dateBlock.timeLabel }}</text>
-        </view>
+  <MatchFeedCard
+    :id="card.id"
+    :title="card.title"
+    :venue="card.venue"
+    :month-day="card.dateBlock.monthDay"
+    :time-label="card.dateBlock.timeLabel"
+    :cover-url="card.coverImageUrl"
+    :badges="badges"
+    :avatars="avatars"
+    :progress-text="progressInfo.text"
+    :progress-pct="progressInfo.pct"
+    :show-progress-bar="progressInfo.showBar"
+    :is-ready="progressInfo.ready"
+    :cta-label="ctaLabel"
+    :cta-variant="ctaVariant"
+    @tap-card="emit('matchTap', card)"
+  >
+    <template v-if="secondaryBars.length || card.capacityHint" #extra>
+      <view v-for="bar in secondaryBars" :key="bar.key" class="hall-extra-row">
+        <text class="hall-extra-row__label">{{ bar.key === "guest" ? "客队报名" : bar.label }}</text>
+        <text class="hall-extra-row__val">{{ bar.max ? `${bar.joined}/${bar.max} 人` : `${bar.joined} 人` }}</text>
       </view>
-      <view class="hall-row__main">
-        <text class="hall-row__title">{{ card.title }}</text>
-        <view class="hall-row__tags">
-          <text class="hall-row__kind">{{ card.kindLabel }}</text>
-          <text class="hall-row__status" :class="statusClass">{{ card.opponentStateLabel }}</text>
-          <text class="hall-row__extra">{{ card.hostTeamName || card.formatLabel }}</text>
-        </view>
-        <view class="hall-row__info">
-          <image class="hall-row__info-icon" src="/static/icons/lucide/map-pin.png" mode="aspectFit" aria-hidden="true" />
-          <text>{{ card.venue || "场地待定" }}</text>
-        </view>
+      <view v-if="card.capacityHint" class="hall-capacity-hint">
+        <text class="hall-capacity-hint__text">{{ card.capacityHint }}</text>
       </view>
-      <view v-if="card.actionKind !== 'view'" class="hall-row__action">
-        <text>{{ card.actionLabel }}</text>
-        <image class="hall-row__action-chevron" src="/static/home-icons/chevron-right.png" mode="aspectFit" aria-hidden="true" />
-      </view>
-      <image v-else class="hall-row__chevron" src="/static/home-icons/chevron-right.png" mode="aspectFit" aria-hidden="true" />
-    </view>
-    <view v-if="card.showProgress" class="hall-row__progress-list">
-      <view v-for="bar in card.progressBars" :key="bar.key" class="hall-row__progress">
-        <RegistrationProgressSummary
-          compact
-          :title="bar.key === 'host' ? '主队报名' : bar.key === 'guest' ? '客队报名' : bar.label"
-          :joined="bar.joined"
-          :minimum="bar.required"
-          :maximum="bar.max"
-          :avatars="bar.avatars"
-        />
-      </view>
-    </view>
-    <view v-if="card.capacityHint" class="hall-row__capacity-hint">
-      <text>{{ card.capacityHint }}</text>
-    </view>
-  </view>
+    </template>
+  </MatchFeedCard>
 </template>
 
 <style scoped>
-.hall-row { padding: var(--ui-space-5) 0; box-sizing: border-box; }
-.hall-row__top { display: flex; align-items: center; gap: var(--ui-space-6); }
-.hall-row--pressed { background: var(--ui-color-accent-subtle); }
-.hall-row__thumbnail { position: relative; flex: 0 0 var(--ui-home-list-cover-size); width: var(--ui-home-list-cover-size); height: var(--ui-home-list-cover-size); overflow: hidden; border-radius: var(--ui-radius-button); }
-.hall-row__thumb-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: var(--ui-space-2); background: var(--now-thumb-shade); color: var(--now-cover-fg); text-align: center; box-sizing: border-box; pointer-events: none; }
-.hall-row__thumb-date { color: var(--now-cover-muted); font-size: var(--ui-text-xs); line-height: 1.2; font-variant-numeric: tabular-nums; }
-.hall-row__thumb-time { font-size: var(--ui-text-sm); font-weight: var(--ui-font-weight-heading); line-height: 1.25; font-variant-numeric: tabular-nums; }
-.hall-row__main { flex: 1; min-width: 0; }
-.hall-row__title { display: block; overflow: hidden; color: var(--ui-color-text); font-size: var(--ui-text-subtitle); font-weight: var(--ui-font-weight-heading); line-height: var(--ui-line-height-tight); white-space: nowrap; text-overflow: ellipsis; }
-.hall-row__tags { display: flex; align-items: center; gap: var(--ui-space-2); margin-top: var(--ui-space-2); }
-.hall-row__kind,
-.hall-row__status { flex-shrink: 0; padding: 2rpx var(--ui-space-2); border-radius: var(--ui-radius-sm); font-size: var(--ui-text-xs); font-weight: var(--ui-font-weight-medium); line-height: 1.4; }
-.hall-row__kind { background: var(--ui-color-accent-soft); color: var(--ui-color-text); }
-.hall-row__status--success { background: var(--ui-color-success-bg); color: var(--ui-color-success-fg); }
-.hall-row__status--warning { background: var(--ui-color-warning-bg); color: var(--ui-color-warning-fg); }
-.hall-row__status--muted { background: var(--ui-color-neutral-bg); color: var(--ui-color-neutral-fg); }
-.hall-row__extra { flex: 1; min-width: 0; overflow: hidden; color: var(--ui-home-muted); font-size: var(--ui-text-sm); font-weight: var(--ui-font-weight-medium); white-space: nowrap; text-overflow: ellipsis; }
-.hall-row__info { display: flex; align-items: center; gap: var(--ui-space-2); margin-top: var(--ui-space-2); color: var(--ui-home-muted); font-size: var(--ui-text-sm); line-height: var(--ui-line-height-compact); }
-.hall-row__info text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.hall-row__info-icon { flex-shrink: 0; width: var(--ui-icon-xs); height: var(--ui-icon-xs); }
-/* 纵向 flex + stretch 让进度组件宿主节点撑满整行，避免微信端宿主收缩为内容宽。 */
-.hall-row__progress-list { display: flex; flex-direction: column; align-items: stretch; gap: var(--ui-space-4); margin-top: var(--ui-space-5); }
-.hall-row__progress { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
-.hall-row__capacity-hint { margin-top: var(--ui-space-4); padding: var(--ui-space-2) var(--ui-space-3); border-radius: var(--ui-control-radius); background: var(--ui-panel-soft-bg); color: var(--ui-color-neutral-fg); font-size: var(--ui-text-xs); line-height: 1.5; }
-/* 次级文字胶囊：浅薄荷底 + 墨色字 + 细线箭头，与类型标签同色系，不与列表抢主次。 */
-.hall-row__action { display: flex; align-items: center; flex-shrink: 0; gap: 2rpx; height: 56rpx; padding: 0 var(--ui-space-2) 0 var(--ui-space-4); border-radius: var(--ui-radius-round); background: var(--ui-color-accent-soft); color: var(--ui-color-text); font-size: var(--ui-text-sm); font-weight: var(--ui-font-weight-medium); line-height: 1; white-space: nowrap; }
-.hall-row__action-chevron { flex-shrink: 0; width: var(--ui-icon-sm); height: var(--ui-icon-sm); }
-.hall-row__chevron { flex-shrink: 0; width: var(--ui-icon-md); height: var(--ui-icon-md); }
+.hall-extra-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12rpx;
+  border-top: 2rpx dashed #eef1f8;
+  font-size: 22rpx;
+}
+
+.hall-extra-row__label {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.hall-extra-row__val {
+  color: #1b2234;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hall-capacity-hint {
+  padding: 10rpx 16rpx;
+  border-radius: 16rpx;
+  background: #f4f6fc;
+}
+
+.hall-capacity-hint__text {
+  color: #64748b;
+  font-size: 22rpx;
+  line-height: 1.45;
+}
 </style>

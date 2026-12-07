@@ -39,16 +39,16 @@ const baseActionSource = {
 };
 
 describe("homeRedesignState", () => {
-  test("pickHomeRedesignCover deterministically selects one of the 4 local stadium covers", () => {
+  test("pickHomeRedesignCover deterministically selects from the MinIO stadium cover pool", () => {
     const first = pickHomeRedesignCover("match-abc-123");
     expect(HOME_REDESIGN_ASSETS.covers.includes(first as typeof HOME_REDESIGN_ASSETS.covers[number])).toEqual(true);
     expect(pickHomeRedesignCover("match-abc-123")).toEqual(first);
 
     const seen = new Set<string>();
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 60; i++) {
       seen.add(pickHomeRedesignCover(`match-sample-${i}`));
     }
-    expect(seen.size).toEqual(4);
+    expect(seen.size).toEqual(HOME_REDESIGN_ASSETS.covers.length);
   });
 
   test("buildHomeDateRail uses Beijing dates across UTC day boundaries and marks days with matches", () => {

@@ -10,6 +10,20 @@ export const HOME_VISUAL_ASSETS = {
   venueMap: `${publicAssetOrigin}/registration/static/home/visuals/v2/aec3a53afbd0535f68d01361.webp`,
 } as const;
 
+/** 2026-12 新版微信端首页、约球大厅与比赛详情/海报视觉素材（v3，PNG/JPG，MinIO 内容哈希永久缓存，不进包）。 */
+export const HOME_REDESIGN_VISUAL_ASSETS = {
+  heroBg: `${publicAssetOrigin}/registration/static/home/visuals/v3/26b749cf545e903c130afa5b.jpg`,
+  homeBanner: `${publicAssetOrigin}/registration/static/home/visuals/v3/0928c03905304f76c9e7eeaf.jpg`,
+  mysteryShield: `${publicAssetOrigin}/registration/static/home/visuals/v3/20bfe485901cf443e893b00c.png`,
+  quickBgPurple: `${publicAssetOrigin}/registration/static/home/visuals/v3/5d93110fac2e94afafbd1da9.png`,
+  quickBgBlue: `${publicAssetOrigin}/registration/static/home/visuals/v3/c28cd81a2b31b2daed26f77a.png`,
+  quickBgGreen: `${publicAssetOrigin}/registration/static/home/visuals/v3/c9302fabb985e91c477045d3.png`,
+  findGame: `${publicAssetOrigin}/registration/static/home/visuals/v3/2795b2d7b52cd7eba853e1aa.png`,
+  venueMap: `${publicAssetOrigin}/registration/static/home/visuals/v3/0767d36bd3c90b2a647f4d54.png`,
+  createTeam: `${publicAssetOrigin}/registration/static/home/visuals/v3/eaef089a821f1343107f8267.png`,
+  tabWave: `${publicAssetOrigin}/registration/static/home/visuals/v3/994f8608cb957cf6e698c542.png`,
+} as const;
+
 /** 十张默认比赛缩略图；保持顺序稳定，比赛 ID 决定分配结果。 */
 export const HOME_MATCH_THUMBNAIL_POOL: readonly string[] = [
   `${publicAssetOrigin}/registration/match-covers/default-pool/v1/dc6e57d71e217a48fcf0e228.webp`, // pitch-dusk

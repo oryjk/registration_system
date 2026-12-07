@@ -1,7 +1,12 @@
 <script setup lang="ts">
+import { computed } from "vue";
+import { useMinioImages } from "@/composables/useMinioImages";
 import type { HomeMatchCardViewModel } from "@/types/viewModels";
 import { HOME_REDESIGN_ASSETS, type HomeRedesignHeroViewModel } from "../homeRedesignState";
 import HomeRedesignHeroSlide from "./HomeRedesignHeroSlide.vue";
+
+const { minioImageSrc } = useMinioImages();
+const homeBannerSrc = computed(() => minioImageSrc(HOME_REDESIGN_ASSETS.homeBanner));
 
 const props = defineProps<{
   items: HomeRedesignHeroViewModel[];
@@ -39,7 +44,7 @@ function handleDotTap(dotIndex: number) {
       :hover-stay-time="100"
       @tap="emit('emptyAction')"
     >
-      <image class="welcome-bg" :src="HOME_REDESIGN_ASSETS.homeBanner" mode="aspectFill" aria-hidden="true" />
+      <image v-if="homeBannerSrc" class="welcome-bg" :src="homeBannerSrc" mode="aspectFill" aria-hidden="true" />
       <view class="welcome-scrim" aria-hidden="true" />
       <view class="welcome-content">
         <text class="welcome-kicker">「约球开踢」</text>

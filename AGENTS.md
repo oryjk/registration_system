@@ -18,11 +18,13 @@
 - **当前服务部署架构（jd 入口 + peiqian 后端）**（2026-11-04 更新）：公网入口、Nginx、mini H5、Go 管理端、缠观 H5 与 MinIO 位于 `jd`；Go 后端（`peiqian:/data/registration-go-v3`）与缠观后端（`peiqian:/data/chanlun`）已迁移到 `peiqian` 与 PostgreSQL 同机运行，由 `jd` 的 Nginx 经 WireGuard（`10.8.10.1` ↔ `10.8.10.2`）反向代理。发布继续使用根目录 `deploy_jd_go_h5.sh`（先运行 `./deploy_jd_go_h5.sh --check`），脚本在本机静态编译 Go 二进制（约 23MB）后发往 `peiqian` 构建轻量运行镜像，无需在服务器上拉取 800MB+ 的 Go 编译镜像。
 - 当前部署拓扑、环境文件、数据目录、数据库迁移与回滚见 [`docs/deployment-jd.md`](docs/deployment-jd.md)。不要沿用旧 WSL 路径或重建 MinIO/上传卷。
 - `oryjk.cn:82` 是 jd 的兼容入口，域名未变不代表服务仍在 out109。`ssh out109` 仍按用户要求保留原域名配置，不能用于连接家庭构建机；家庭机器用用户维护的 `ssh local109`。
-- 微信小程序（mp-weixin）发布用 `registration_system_mini` 的 `bun run mp:release` 上传开发版本。**上传前必须先把本次代码提交并 push 到 `origin/main`，且工作区保持干净、本地 `HEAD` 与最新 `origin/main` 完全一致**；发布脚本会硬校验，未满足时直接拒绝上传。若版本登记生成新的 `manifest.json` / `generatedMiniProgramVersion.ts` 变更，发布会先停止，必须再提交并 push 这两个版本文件后重新执行 `mp:release`，确保微信上传包可精确追溯到 `origin/main`。**robot 双轨约定**：`robot=1`（默认）日常开发版，`robot=2` 体验版专用线（`-- --robot 2`；体验版随该槽位上传自动更新，首次需在公众平台点一次「选为体验版」）。详细流程与前置条件见 `registration_system_mini/AGENTS.md` 的「微信小程序发布」一节。
+- 微信小程序（mp-weixin）发布用 `registration_system_mini` 的 `bun run mp:release` 上传开发版本。**上传前必须先把本次代码提交并 push 到 `origin/main`，且工作区保持干净、本地 `HEAD` 与最新 `origin/main` 完全一致**；发布脚本会硬校验，未满足时直接拒绝上传。若版本登记生成新的 `manifest.json` / `generatedMiniProgramVersion.ts` 变更，发布会先停止，必须再提交并 push 这两个版本文件后重新执行 `mp:release`，确保微信上传包可精确追溯到 `origin/main`。**robot 双轨约定**：`robot=1`（日常开发版，`bun run mp:release:dev` / `--robot 1`，编译时自动以 `VITE_MINI_REVIEW_BYPASS=true` 开放全部功能与入口，不受审核中隐藏限制），`robot=2`（体验版/提审专用线，`-- --robot 2`，严格遵循服务端 `mini-review` 审核开关；体验版随该槽位上传自动更新，首次需在公众平台点一次「选为体验版」）。详细流程与前置条件见 `registration_system_mini/AGENTS.md` 的「微信小程序发布」一节。
 
 ## 用户端 UI 现行规范
 
 `registration_system_mini` 的 H5 / 小程序界面修改，必须先读 [`registration_system_mini/docs/mini-design-system.md`](registration_system_mini/docs/mini-design-system.md)。当前为轻量赛事 UI（原方案代号 D）；Neo / Soft Neo 旧视觉规范已经废止。历史设计稿、迁移记录和基线 patch 不是现行样式依据，不得据其恢复旧组件命名或旧皮肤。该约定不改变管理端的独立设计规范。
+
+- **小程序图片/视觉资源红线**：除极小 UI 图标与 `tabBar` 原生图标外，背景图、插画、3D 入口图标、比赛封面、海报底图等视觉素材**一律上传 MinIO**（内容哈希命名、只增不覆盖，集中维护在 `registration_system_mini/src/config/homeVisualAssets.ts` 并经 `minioImageSrc` / `resolveMinioImage` 本地缓存加载），**禁止打进小程序 `src/static/` 或分包目录**；微信端本地包内亦**严禁放置 `.webp`**（安卓真机 `<image>` 不兼容本地包 WebP）。
 
 ## 文档规范
 
