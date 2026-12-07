@@ -656,6 +656,7 @@ const metaPageStyle = computed(() => {
       <MatchPosterModal
         :visible="mpRedesign.fullPoster.modalVisible.value"
         :image-path="mpRedesign.fullPoster.posterImagePath.value"
+        :image-paths="mpRedesign.fullPoster.posterImagePaths.value"
         :is-generating="mpRedesign.fullPoster.isGenerating.value"
         :error-message="mpRedesign.fullPoster.errorMessage.value"
         :presets="mpRedesign.fullPoster.presetOptions.value"

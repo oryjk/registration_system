@@ -59,13 +59,15 @@ function resolveCurrentMiniProgramEnv(): MiniProgramEnv {
 }
 
 /**
- * 仅在微信小程序端按需生成全幅比赛邀请卡并管理预览弹层与 10 套背景切换状态。
+ * 仅在微信小程序端按需生成全幅比赛邀请卡，并管理左右滑动切换 10 套风格与当次会话缓存。
  * 与 5:4 微信卡片分享（useMatchShareCard）使用独立 canvas，互不干扰。
  */
 export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
   const canvasId = options.canvasId || MATCH_FULL_POSTER_CANVAS_ID;
   const modalVisible = ref(false);
   const posterImagePath = ref("");
+  /** 本次打开弹窗期间按风格 ID 缓存已合成的临时图路径，左右回滑零延迟秒出。 */
+  const posterImagePaths = ref<Record<string, string>>({});
   const isGenerating = ref(false);
   const errorMessage = ref("");
   const selectedPresetId = ref<MatchPosterPresetId>(readStoredBuiltinPreset());
@@ -104,14 +106,21 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
     return promise;
   }
 
-  async function renderPosterWithPreset(presetId: MatchPosterPresetId, clearExisting: boolean) {
+  async function renderPosterWithPreset(presetId: MatchPosterPresetId, forceRegenerate = false) {
     const input = options.posterInput.value;
     if (!input) return;
 
-    errorMessage.value = "";
-    if (clearExisting) {
-      posterImagePath.value = "";
+    const cachedPath = !forceRegenerate ? posterImagePaths.value[presetId] : "";
+    if (cachedPath) {
+      renderVersion++;
+      errorMessage.value = "";
+      isGenerating.value = false;
+      posterImagePath.value = cachedPath;
+      return;
     }
+
+    errorMessage.value = "";
+    posterImagePath.value = "";
     isGenerating.value = true;
 
     const version = ++renderVersion;
@@ -138,6 +147,10 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
         () => !disposed && version === renderVersion,
       );
       if (!disposed && version === renderVersion) {
+        posterImagePaths.value = {
+          ...posterImagePaths.value,
+          [presetId]: tempPath,
+        };
         posterImagePath.value = tempPath;
       }
     } catch (error) {
@@ -155,6 +168,10 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
     const input = options.posterInput.value;
     if (!input) return;
 
+    // 每次重新打开弹窗清空旧图缓存，确保展示最新比赛时间、球服与比分。
+    posterImagePaths.value = {};
+    posterImagePath.value = "";
+
     const hasCustomBg = Boolean(input.customBgImageUrl?.trim());
     if (hasCustomBg && !modalVisible.value) {
       selectedPresetId.value = "custom";
@@ -167,7 +184,8 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
   }
 
   async function selectPreset(presetId: MatchPosterPresetId) {
-    if (presetId === selectedPresetId.value && posterImagePath.value && !errorMessage.value) {
+    if (presetId === selectedPresetId.value && posterImagePaths.value[presetId] && !errorMessage.value) {
+      posterImagePath.value = posterImagePaths.value[presetId]!;
       return;
     }
     selectedPresetId.value = presetId;
@@ -270,6 +288,7 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
     canvasId,
     modalVisible,
     posterImagePath,
+    posterImagePaths,
     isGenerating,
     errorMessage,
     presetOptions,

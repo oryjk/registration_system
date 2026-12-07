@@ -6,6 +6,7 @@ import type { MatchPosterPresetId, MatchPosterPresetOption } from "../matchPoste
 const props = defineProps<{
   visible: boolean;
   imagePath: string;
+  imagePaths: Record<string, string>;
   isGenerating: boolean;
   errorMessage: string;
   presets: readonly MatchPosterPresetOption[];
@@ -21,9 +22,31 @@ const emit = defineEmits<{
   (event: "selectPreset", presetId: MatchPosterPresetId): void;
 }>();
 
-const activePresetName = computed(
-  () => props.presets.find((item) => item.id === props.selectedPresetId)?.name || "欧冠黑金",
-);
+const activeIndex = computed(() => {
+  const idx = props.presets.findIndex((item) => item.id === props.selectedPresetId);
+  return idx >= 0 ? idx : 0;
+});
+
+const activePreset = computed(() => props.presets[activeIndex.value] ?? props.presets[0] ?? null);
+
+function handleSwiperChange(event: { detail?: { current?: number } }) {
+  const nextIndex = event?.detail?.current;
+  if (typeof nextIndex !== "number") return;
+  const nextPreset = props.presets[nextIndex];
+  if (nextPreset && nextPreset.id !== props.selectedPresetId) {
+    emit("selectPreset", nextPreset.id);
+  }
+}
+
+function stepPreset(delta: -1 | 1) {
+  const total = props.presets.length;
+  if (total <= 1) return;
+  const nextIndex = (activeIndex.value + delta + total) % total;
+  const nextPreset = props.presets[nextIndex];
+  if (nextPreset) {
+    emit("selectPreset", nextPreset.id);
+  }
+}
 </script>
 
 <template>
@@ -36,73 +59,85 @@ const activePresetName = computed(
         </view>
       </view>
 
+      <!-- 支持直接在海报卡片上左右滑动切换背景风格 -->
       <view class="poster-frame">
-        <view v-if="isGenerating && !imagePath" class="poster-state">
-          <text class="poster-state__text">正在生成专属邀请卡…</text>
-        </view>
-        <view v-else-if="errorMessage && !imagePath" class="poster-state">
-          <text class="poster-state__text">{{ errorMessage }}</text>
-          <button class="poster-retry-btn" hover-class="poster-btn--pressed" @tap="emit('retry')">
-            重新生成
-          </button>
-        </view>
-        <view v-else-if="imagePath" class="poster-img-wrap">
-          <image
-            class="poster-img"
-            :src="imagePath"
-            mode="widthFix"
-            show-menu-by-longpress
-            @tap="emit('preview')"
-          />
-          <view v-if="isGenerating" class="poster-switching-mask">
-            <view class="poster-switching-pill">
-              <text class="poster-switching-text">切换背景中…</text>
-            </view>
-          </view>
-        </view>
-      </view>
-
-      <!-- 背景风格切换条（支持 10 套预置暗/亮背景实时切换） -->
-      <view v-if="presets.length > 1" class="poster-presets">
-        <view class="poster-presets__head">
-          <text class="poster-presets__label">切换背景风格</text>
-          <text class="poster-presets__current">{{ activePresetName }}</text>
-        </view>
-        <scroll-view class="poster-presets__scroll" scroll-x enable-flex :show-scrollbar="false">
-          <view class="poster-presets__list">
+        <swiper
+          v-if="presets.length > 0"
+          class="poster-swiper"
+          :current="activeIndex"
+          circular
+          :duration="260"
+          @change="handleSwiperChange"
+        >
+          <swiper-item v-for="item in presets" :key="item.id" class="poster-swiper__item">
+            <image
+              v-if="imagePaths[item.id]"
+              class="poster-img"
+              :src="imagePaths[item.id]"
+              mode="aspectFit"
+              show-menu-by-longpress
+              @tap="emit('preview')"
+            />
             <view
-              v-for="item in presets"
-              :key="item.id"
-              class="poster-preset-item"
-              :class="{ 'poster-preset-item--active': item.id === selectedPresetId }"
-              hover-class="poster-btn--pressed"
-              @tap="emit('selectPreset', item.id)"
+              v-else-if="item.id === selectedPresetId && errorMessage && !isGenerating"
+              class="poster-state"
             >
-              <view class="poster-preset-thumb">
-                <image class="poster-preset-thumb__img" :src="item.bgUrl" mode="aspectFill" lazy-load />
-                <view class="poster-preset-thumb__scrim" />
-                <view
-                  class="poster-preset-tone"
-                  :class="item.tone === 'light' ? 'poster-preset-tone--light' : 'poster-preset-tone--dark'"
-                >
-                  <text class="poster-preset-tone__text">{{ item.tone === 'light' ? '亮' : '暗' }}</text>
-                </view>
-                <view v-if="item.id === selectedPresetId" class="poster-preset-check">
-                  <AppIcon name="check" size="18rpx" tone="inverse" />
-                </view>
-              </view>
-              <text
-                class="poster-preset-name"
-                :class="{ 'poster-preset-name--active': item.id === selectedPresetId }"
-              >
-                {{ item.name }}
-              </text>
+              <text class="poster-state__text">{{ errorMessage }}</text>
+              <button class="poster-retry-btn" hover-class="poster-btn--pressed" @tap="emit('retry')">
+                重新生成
+              </button>
             </view>
-          </view>
-        </scroll-view>
+            <view v-else class="poster-placeholder">
+              <image class="poster-placeholder__bg" :src="item.bgUrl" mode="aspectFill" />
+              <view class="poster-placeholder__scrim" />
+              <view class="poster-placeholder__pill">
+                <text class="poster-placeholder__text">正在生成「{{ item.name }}」…</text>
+              </view>
+            </view>
+          </swiper-item>
+        </swiper>
       </view>
 
-      <text class="poster-hint">长按图片或点击下方按钮发送 / 保存</text>
+      <!-- 极简风格指示条：左右箭头 + 当前风格名 + 轻圆点（无底部缩略图列表） -->
+      <view v-if="presets.length > 1 && activePreset" class="poster-indicator">
+        <view class="poster-indicator__bar">
+          <view
+            class="poster-indicator__arrow"
+            hover-class="poster-btn--pressed"
+            role="button"
+            aria-label="上一个背景风格"
+            @tap="stepPreset(-1)"
+          >
+            <AppIcon name="chevron-left" size="28rpx" tone="inverse" />
+          </view>
+
+          <view class="poster-indicator__meta">
+            <text class="poster-indicator__name">{{ activePreset.name }}</text>
+            <text class="poster-indicator__count">{{ activeIndex + 1 }} / {{ presets.length }}</text>
+          </view>
+
+          <view
+            class="poster-indicator__arrow"
+            hover-class="poster-btn--pressed"
+            role="button"
+            aria-label="下一个背景风格"
+            @tap="stepPreset(1)"
+          >
+            <AppIcon name="chevron-right" size="28rpx" tone="inverse" />
+          </view>
+        </view>
+
+        <view class="poster-dots" aria-hidden="true">
+          <view
+            v-for="(item, idx) in presets"
+            :key="item.id"
+            class="poster-dot"
+            :class="{ 'poster-dot--active': idx === activeIndex }"
+          />
+        </view>
+      </view>
+
+      <text class="poster-hint">左右滑动切换风格 · 长按或点击下方发送 / 保存</text>
 
       <view class="poster-actions">
         <button
@@ -143,17 +178,17 @@ const activePresetName = computed(
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20rpx 30rpx calc(24rpx + env(safe-area-inset-bottom, 0px));
+  padding: 24rpx 32rpx calc(28rpx + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
 }
 
 .poster-modal {
-  width: 100%;
-  max-width: 680rpx;
+  width: 680rpx;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18rpx;
+  gap: 20rpx;
 }
 
 .poster-modal__top {
@@ -170,8 +205,8 @@ const activePresetName = computed(
 }
 
 .poster-modal__close {
-  width: 60rpx;
-  height: 60rpx;
+  width: 62rpx;
+  height: 62rpx;
   border-radius: 999rpx;
   border: 2rpx solid rgba(255, 255, 255, 0.24);
   background: rgba(255, 255, 255, 0.14);
@@ -185,47 +220,75 @@ const activePresetName = computed(
 }
 
 .poster-frame {
-  width: 100%;
+  width: 680rpx;
+  height: 616rpx;
+  max-width: 100%;
   border-radius: 32rpx;
   overflow: hidden;
   background: #0a1410;
   box-shadow: 0 32rpx 80rpx rgba(0, 0, 0, 0.55), 0 0 0 2rpx rgba(255, 255, 255, 0.14);
 }
 
-.poster-img-wrap {
-  position: relative;
+.poster-swiper {
   width: 100%;
+  height: 100%;
 }
 
-.poster-img {
-  display: block;
+.poster-swiper__item {
   width: 100%;
-}
-
-.poster-switching-mask {
-  position: absolute;
-  inset: 0;
-  background: rgba(9, 13, 24, 0.34);
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.poster-switching-pill {
-  padding: 14rpx 28rpx;
-  border-radius: 999rpx;
-  background: rgba(15, 23, 42, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+.poster-img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.poster-switching-text {
+.poster-placeholder {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.poster-placeholder__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.poster-placeholder__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 13, 24, 0.42);
+}
+
+.poster-placeholder__pill {
+  position: relative;
+  z-index: 2;
+  padding: 14rpx 28rpx;
+  border-radius: 999rpx;
+  background: rgba(15, 23, 42, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.poster-placeholder__text {
   color: #ffffff;
   font-size: 24rpx;
   font-weight: 600;
 }
 
 .poster-state {
-  min-height: 440rpx;
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -233,6 +296,7 @@ const activePresetName = computed(
   gap: 24rpx;
   padding: 40rpx;
   text-align: center;
+  box-sizing: border-box;
 }
 
 .poster-state__text {
@@ -258,153 +322,84 @@ const activePresetName = computed(
   border: 0;
 }
 
-.poster-presets {
+.poster-indicator {
   width: 100%;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 26rpx;
-  padding: 14rpx 16rpx 12rpx;
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 10rpx;
-}
-
-.poster-presets__head {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 4rpx;
+  gap: 12rpx;
 }
 
-.poster-presets__label {
-  font-size: 22rpx;
-  font-weight: 600;
-  color: rgba(226, 232, 240, 0.78);
-}
-
-.poster-presets__current {
-  font-size: 22rpx;
-  font-weight: 700;
-  color: #4ade80;
-}
-
-.poster-presets__scroll {
-  width: 100%;
-  white-space: nowrap;
-}
-
-.poster-presets__list {
+.poster-indicator__bar {
   display: inline-flex;
-  align-items: flex-start;
-  gap: 14rpx;
-  padding: 2rpx 2rpx 4rpx;
-}
-
-.poster-preset-item {
-  width: 112rpx;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 6rpx;
-}
-
-.poster-preset-thumb {
-  position: relative;
-  width: 112rpx;
-  height: 82rpx;
-  border-radius: 14rpx;
-  overflow: hidden;
-  border: 3rpx solid rgba(255, 255, 255, 0.22);
-  box-sizing: border-box;
-  background: #0f172a;
-}
-
-.poster-preset-item--active .poster-preset-thumb {
-  border-color: #16b954;
-  box-shadow: 0 0 0 2rpx rgba(22, 185, 84, 0.35);
-}
-
-.poster-preset-thumb__img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.poster-preset-thumb__scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.28) 100%);
-}
-
-.poster-preset-tone {
-  position: absolute;
-  top: 6rpx;
-  left: 6rpx;
-  padding: 2rpx 8rpx;
+  gap: 18rpx;
+  padding: 6rpx 10rpx;
   border-radius: 999rpx;
-  line-height: 1;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.poster-preset-tone--dark {
-  background: rgba(15, 23, 42, 0.78);
-}
-
-.poster-preset-tone--light {
-  background: rgba(255, 255, 255, 0.90);
-}
-
-.poster-preset-tone__text {
-  font-size: 16rpx;
-  font-weight: 700;
-}
-
-.poster-preset-tone--dark .poster-preset-tone__text {
-  color: #f8fafc;
-}
-
-.poster-preset-tone--light .poster-preset-tone__text {
-  color: #0f172a;
-}
-
-.poster-preset-check {
-  position: absolute;
-  right: 6rpx;
-  bottom: 6rpx;
-  width: 28rpx;
-  height: 28rpx;
+.poster-indicator__arrow {
+  width: 48rpx;
+  height: 48rpx;
   border-radius: 999rpx;
-  background: #16b954;
+  background: rgba(255, 255, 255, 0.10);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.35);
 }
 
-.poster-preset-name {
-  font-size: 20rpx;
-  font-weight: 500;
-  color: rgba(226, 232, 240, 0.76);
-  line-height: 1.2;
-  white-space: nowrap;
+.poster-indicator__meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10rpx;
+  min-width: 180rpx;
+  justify-content: center;
 }
 
-.poster-preset-name--active {
+.poster-indicator__name {
   color: #ffffff;
+  font-size: 26rpx;
   font-weight: 700;
 }
 
-.poster-hint {
+.poster-indicator__count {
+  color: rgba(226, 232, 240, 0.68);
   font-size: 22rpx;
-  color: rgba(226, 232, 240, 0.72);
+  font-weight: 600;
+}
+
+.poster-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+}
+
+.poster-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.28);
+  transition: all 0.2s ease;
+}
+
+.poster-dot--active {
+  width: 28rpx;
+  background: #16b954;
+}
+
+.poster-hint {
+  font-size: 23rpx;
+  color: rgba(226, 232, 240, 0.74);
 }
 
 .poster-actions {
   width: 100%;
   background: rgba(255, 255, 255, 0.98);
-  border-radius: 28rpx;
-  padding: 20rpx 20rpx 16rpx;
+  border-radius: 30rpx;
+  padding: 22rpx 20rpx 18rpx;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16rpx;
@@ -432,8 +427,8 @@ const activePresetName = computed(
 }
 
 .poster-action-circle {
-  width: 82rpx;
-  height: 82rpx;
+  width: 84rpx;
+  height: 84rpx;
   border-radius: 999rpx;
   display: flex;
   align-items: center;
