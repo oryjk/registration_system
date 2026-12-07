@@ -14,12 +14,15 @@ import TeamCreatePanel from "../components/TeamCreatePanel.vue";
 import { useTeamCreatePage } from "./useTeamCreatePage";
 // #ifdef MP-WEIXIN
 import { computed, ref } from "vue";
-import TeamCreateIntro from "./TeamCreateIntro.vue";
-import { useMinioImages } from "@/composables/useMinioImages";
-import { HOME_VISUAL_ASSETS } from "@/config/homeVisualAssets";
-const { minioImageSrc } = useMinioImages();
-const joinIllustrationFailed = ref(false);
-const joinIllustrationSrc = computed(() => joinIllustrationFailed.value ? "" : minioImageSrc(HOME_VISUAL_ASSETS.joinTeam));
+const keyboardHeightPx = ref(0);
+function handleKeyboardHeightChange(height: number) {
+  keyboardHeightPx.value = height;
+}
+const mpPageContainerStyle = computed(() =>
+  keyboardHeightPx.value > 0
+    ? { paddingBottom: `${keyboardHeightPx.value + 48}px` }
+    : {},
+);
 // #endif
 
 const { themePageStyle } = useAccentTheme();
@@ -53,7 +56,7 @@ onShow(() => { if (createdTeamId.value) void refreshIllustrations(); });
   <view class="app-theme-scope ui-card-page team-create-page" :style="[themePageStyle, pageStyle]">
     <AppTabHeader title="创建球队" showBack />
 
-    <view class="team-create-content">
+    <view class="team-create-content" :style="mpPageContainerStyle">
       <AppSurface v-if="createdTeamId" flush>
         <view class="created-next">
           <OnboardingIllustration :revision="illustrationRevision" :src="illustrations.team" />
@@ -65,13 +68,8 @@ onShow(() => { if (createdTeamId.value) void refreshIllustrations(); });
         </view>
       </AppSurface>
       <template v-else>
-        <!-- #ifdef MP-WEIXIN -->
-        <TeamCreateIntro />
-        <!-- #endif -->
         <!-- #ifndef MP-WEIXIN -->
         <text class="team-page-note">创建后你将成为队长，可邀请队友加入。</text>
-        <!-- #endif -->
-
         <TeamCreatePanel
           :form="createForm"
           :logo-local-path="logoLocalPath"
@@ -85,17 +83,36 @@ onShow(() => { if (createdTeamId.value) void refreshIllustrations(); });
         />
 
         <view class="team-create-alt ui-subtle-control" hover-class="team-create-alt--pressed" @tap="goJoinTeam">
-          <!-- #ifdef MP-WEIXIN -->
-          <image v-if="joinIllustrationSrc" class="team-create-alt__illustration" :src="joinIllustrationSrc" mode="aspectFit" aria-hidden="true" @error="joinIllustrationSrc && (joinIllustrationFailed = true)" />
-          <!-- #endif -->
           <text class="team-create-alt__label">已有心仪的球队？去搜索加入</text>
-          <!-- #ifdef MP-WEIXIN -->
-          <AppIcon name="chevron-right" tone="muted" />
-          <!-- #endif -->
-          <!-- #ifndef MP-WEIXIN -->
           <text class="ui-arrow-text team-create-alt__arrow">→</text>
-          <!-- #endif -->
         </view>
+        <!-- #endif -->
+
+        <!-- #ifdef MP-WEIXIN -->
+        <TeamCreatePanel
+          :form="createForm"
+          :logo-local-path="logoLocalPath"
+          :review-mode="createTeamReviewMode"
+          :review-team-name-options="reviewTeamNameOptions"
+          :can-create="canCreate"
+          :submitting="submitting"
+          hide-submit
+          @pick-logo="handlePickLogo"
+          @remove-logo="handleRemoveLogo"
+          @submit="handleCreateTeam"
+          @keyboard-height-change="handleKeyboardHeightChange"
+        />
+
+        <view class="team-create-actions">
+          <AppButton block :disabled="!canCreate" :loading="submitting" @click="handleCreateTeam">
+            {{ submitting ? "创建中..." : "创建球队" }}
+          </AppButton>
+          <view class="team-create-alt team-create-alt--mp" hover-class="team-create-alt--pressed" @tap="goJoinTeam">
+            <text class="team-create-alt__label">已有心仪的球队？去搜索加入</text>
+            <AppIcon name="chevron-right" tone="muted" size="28rpx" />
+          </view>
+        </view>
+        <!-- #endif -->
       </template>
     </view>
 
@@ -154,28 +171,47 @@ onShow(() => { if (createdTeamId.value) void refreshIllustrations(); });
 
 .team-page-note { display: block; margin: 4rpx 4rpx 20rpx; color: var(--ui-color-text-muted); font-size: 24rpx; line-height: 1.5; }
 /* #ifdef MP-WEIXIN */
-.team-create-alt { justify-content: flex-start; gap: 16rpx; padding: 20rpx 24rpx; }
-.team-create-alt__illustration { flex-shrink: 0; width: 60rpx; height: 60rpx; }
-.team-create-alt__label { flex: 1; min-width: 0; font-size: 24rpx; line-height: 1.5; }
-.team-create-alt__arrow { flex-shrink: 0; }
-/* #endif */
-
-/* #ifdef MP-WEIXIN */
-/* 微信端复用统一排版尺度；H5 保留原有样式。 */
 .created-next { gap: var(--ui-list-gap); padding: var(--ui-card-padding); }
 .created-next__status { font-size: var(--ui-text-body); font-weight: var(--ui-font-weight-heading); }
-.created-next__title { font-size: var(--ui-text-title); font-weight: var(--ui-font-weight-heading); }
-.team-create-page { padding: 0 var(--ui-page-padding-inline) var(--ui-page-padding-bottom); }
-.team-create-alt { gap: var(--ui-space-4); margin-top: var(--ui-section-gap); padding: var(--ui-space-4) var(--ui-space-5); border: var(--ui-control-border); border-radius: var(--ui-control-radius); background: var(--ui-control-subtle-bg); }
-.team-create-alt__label { font-size: var(--ui-text-body); font-weight: var(--ui-font-weight-medium); line-height: var(--ui-line-height-body); }
-.team-create-alt__arrow { font-size: var(--ui-text-label); font-weight: var(--ui-font-weight-heading); }
-.team-page-note { margin: var(--ui-space-1) var(--ui-space-1) var(--ui-space-5); font-size: var(--ui-text-body); line-height: var(--ui-line-height-body); }
-.team-create-alt__illustration { width: var(--ui-avatar-size-lg); height: var(--ui-avatar-size-lg); }
-/* #endif */
-
-/* #ifdef MP-WEIXIN */
-.team-create-alt { background: var(--ui-card-bg); border-radius: var(--ui-card-radius); box-shadow: var(--ui-card-shadow); }
-.team-create-alt__label, .team-page-note { color: var(--ui-color-text-secondary); }
-.created-next__title { line-height: var(--ui-line-height-tight); overflow-wrap: anywhere; }
+.created-next__title { font-size: var(--ui-text-title); font-weight: var(--ui-font-weight-heading); line-height: var(--ui-line-height-tight); overflow-wrap: anywhere; }
+.team-create-page {
+  background: #f4f6fb;
+  padding: 0 28rpx calc(56rpx + env(safe-area-inset-bottom, 0px));
+}
+.team-create-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  width: 100%;
+  margin-top: 28rpx;
+  box-sizing: border-box;
+}
+.team-create-alt--mp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  width: 100%;
+  height: 92rpx;
+  margin-top: 0;
+  padding: 0 28rpx;
+  border: 2rpx solid #e6ebf2;
+  border-radius: 24rpx;
+  background: #ffffff;
+  box-shadow: 0 6rpx 18rpx rgba(31, 41, 88, 0.04);
+  box-sizing: border-box;
+}
+.team-create-alt--mp .team-create-alt__label {
+  color: #475569;
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1;
+}
+.team-page-note {
+  margin: var(--ui-space-1) var(--ui-space-1) var(--ui-space-5);
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-text-body);
+  line-height: var(--ui-line-height-body);
+}
 /* #endif */
 </style>

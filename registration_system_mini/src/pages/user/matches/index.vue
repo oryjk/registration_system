@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { usePageRefresh } from "@/composables/usePageRefresh";
-// #ifdef MP-WEIXIN
-import { useSwipeTabHeight } from "@/composables/useSwipeTabHeight";
-// #endif
 import { useAccentTheme } from "@/stores/theme";
 import { computed, ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";
 import AppTabHeader from "@/components/AppTabHeader.vue";
 import SegmentedControl from "@/components/ui/SegmentedControl.vue";
+// #ifdef MP-WEIXIN
+import RunningLoader from "@/components/ui/RunningLoader.vue";
+// #endif
 import HomeMatchList from "@/pages/home/components/HomeMatchList.vue";
 import { useTeamContext } from "@/stores/teamContext";
 import type { AppMatchSummary } from "@/types/match";
@@ -17,6 +17,15 @@ import { loadAllMyMatches } from "../myMatchesData";
 import { buildUserMatchCards, type UserMatchScope } from "./userMatchesState";
 
 const { themePageStyle } = useAccentTheme();
+
+const metaPageStyle = computed(() => {
+  // #ifdef MP-WEIXIN
+  return `${themePageStyle.value};overflow:hidden`;
+  // #endif
+  // #ifndef MP-WEIXIN
+  return themePageStyle.value;
+  // #endif
+});
 
 const { ensureSessionReady } = useTeamContext();
 const navMetrics = getCustomNavMetrics();
@@ -66,23 +75,6 @@ function handleScopeChange(value: string) {
 // #ifdef MP-WEIXIN
 const scopeIndex = computed(() => (matchScope.value === "past" ? 1 : 0));
 
-const scopeMeasureKey = computed(() =>
-  [
-    matchScope.value,
-    isLoading.value ? "1" : "0",
-    errorMessage.value,
-    futureMatches.value.length,
-    pastMatches.value.length,
-  ].join("|"),
-);
-
-const { swiperStyle: scopeSwiperStyle } = useSwipeTabHeight({
-  getActiveSelector: () => `#my-matches-pane-${matchScope.value}`,
-  deps: scopeMeasureKey,
-  minHeightPx: 220,
-  settleDelayMs: 90,
-});
-
 function handleScopeSwiperChange(event: { detail?: { current?: number } }) {
   const nextIndex = event?.detail?.current;
   if (typeof nextIndex !== "number") return;
@@ -129,65 +121,73 @@ usePageRefresh(loadPageData);
 </script>
 
 <template>
-  <page-meta :page-style="themePageStyle" />
+  <page-meta :page-style="metaPageStyle" />
   <view class="app-theme-scope ui-card-page my-matches-page" :style="themePageStyle">
     <AppTabHeader title="我的比赛" showBack />
     <view class="my-matches-content" :style="contentStyle">
-      <text class="match-list-note">{{ heroCopy }}</text>
+      <view class="my-matches-pinned">
+        <text class="match-list-note">{{ heroCopy }}</text>
 
-      <SegmentedControl
-        :model-value="matchScope"
-        :options="scopeOptions"
-        class="scope-segment"
-        @update:model-value="handleScopeChange"
-      />
+        <SegmentedControl
+          :model-value="matchScope"
+          :options="scopeOptions"
+          class="scope-segment"
+          @update:model-value="handleScopeChange"
+        />
+      </view>
 
       <!-- #ifdef MP-WEIXIN -->
-      <view v-if="isLoading && !hasLoadedOnce" class="empty-card ui-card-panel">
-        <text class="empty-text">正在加载我的比赛...</text>
+      <view v-if="isLoading && !hasLoadedOnce" class="my-matches-status">
+        <RunningLoader text="正在热身" />
       </view>
-      <view v-else-if="errorMessage" class="empty-card ui-card-panel" @tap="loadPageData">
-        <text class="empty-text">{{ errorMessage }}，点击重试</text>
+      <view v-else-if="errorMessage" class="my-matches-status">
+        <view class="empty-card ui-card-panel" @tap="loadPageData">
+          <text class="empty-text">{{ errorMessage }}，点击重试</text>
+        </view>
       </view>
-      <swiper
-        v-else
-        class="my-matches-swiper"
-        :current="scopeIndex"
-        :duration="260"
-        :style="scopeSwiperStyle"
-        @change="handleScopeSwiperChange"
-      >
-        <swiper-item class="my-matches-swiper__item">
-          <view id="my-matches-pane-future" class="my-matches-pane">
-            <HomeMatchList
-              v-if="futureMatches.length"
-              :matches="futureMatches"
-              :grouped="true"
-              :hide-stage-label="true"
-              :navigating-match-id="navigatingMatchId"
-              @match-tap="handleMatchTap"
-            />
-            <view v-else class="empty-card ui-card-panel">
-              <text class="empty-text">暂时没有未结束的相关比赛。</text>
-            </view>
-          </view>
-        </swiper-item>
-        <swiper-item class="my-matches-swiper__item">
-          <view id="my-matches-pane-past" class="my-matches-pane">
-            <HomeMatchList
-              v-if="pastMatches.length"
-              :matches="pastMatches"
-              :grouped="true"
-              :hide-stage-label="true"
-              :navigating-match-id="navigatingMatchId"
-              @match-tap="handleMatchTap"
-            />
-            <view v-else class="empty-card ui-card-panel">
-              <text class="empty-text">暂时没有已结束的相关比赛。</text>
-            </view>
-          </view>
-        </swiper-item>
-      </swiper>
+      <view v-else class="my-matches-body">
+        <swiper
+          class="my-matches-swiper"
+          :current="scopeIndex"
+          :duration="260"
+          @change="handleScopeSwiperChange"
+        >
+          <swiper-item class="my-matches-swiper__item">
+            <scroll-view class="my-matches-scroll" scroll-y enhanced :show-scrollbar="false">
+              <view id="my-matches-pane-future" class="my-matches-pane">
+                <HomeMatchList
+                  v-if="futureMatches.length"
+                  :matches="futureMatches"
+                  :grouped="true"
+                  :hide-stage-label="true"
+                  :navigating-match-id="navigatingMatchId"
+                  @match-tap="handleMatchTap"
+                />
+                <view v-else class="empty-card ui-card-panel">
+                  <text class="empty-text">暂时没有未结束的相关比赛。</text>
+                </view>
+              </view>
+            </scroll-view>
+          </swiper-item>
+          <swiper-item class="my-matches-swiper__item">
+            <scroll-view class="my-matches-scroll" scroll-y enhanced :show-scrollbar="false">
+              <view id="my-matches-pane-past" class="my-matches-pane">
+                <HomeMatchList
+                  v-if="pastMatches.length"
+                  :matches="pastMatches"
+                  :grouped="true"
+                  :hide-stage-label="true"
+                  :navigating-match-id="navigatingMatchId"
+                  @match-tap="handleMatchTap"
+                />
+                <view v-else class="empty-card ui-card-panel">
+                  <text class="empty-text">暂时没有已结束的相关比赛。</text>
+                </view>
+              </view>
+            </scroll-view>
+          </swiper-item>
+        </swiper>
+      </view>
       <!-- #endif -->
       <!-- #ifndef MP-WEIXIN -->
       <view v-if="isLoading" class="empty-card ui-card-panel">
@@ -232,22 +232,6 @@ usePageRefresh(loadPageData);
   margin-top: 18rpx;
 }
 
-/* #ifdef MP-WEIXIN */
-.my-matches-swiper {
-  width: calc(100% + 16rpx);
-  margin: 0 -8rpx;
-  transition: height 220ms cubic-bezier(0.33, 0, 0.2, 1);
-}
-.my-matches-swiper__item,
-.my-matches-pane {
-  width: 100%;
-  box-sizing: border-box;
-}
-.my-matches-pane {
-  padding: 0 8rpx 16rpx;
-}
-/* #endif */
-
 .empty-card {
   margin-top: 18rpx;
   padding: 44rpx 28rpx;
@@ -279,7 +263,55 @@ usePageRefresh(loadPageData);
 .match-list-note { display: block; color: var(--ui-color-text-muted); font-size: 23rpx; line-height: 1.5; margin: 4rpx 4rpx 16rpx; }
 
 /* #ifdef MP-WEIXIN */
-.my-matches-page { padding-right: var(--ui-page-padding-inline); padding-left: var(--ui-page-padding-inline); padding-bottom: var(--ui-page-padding-bottom); }
+.my-matches-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  box-sizing: border-box;
+}
+.my-matches-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.my-matches-pinned {
+  flex-shrink: 0;
+  padding: 0 var(--ui-page-padding-inline) 8rpx;
+  box-sizing: border-box;
+}
+.my-matches-status {
+  padding: 0 var(--ui-page-padding-inline);
+  box-sizing: border-box;
+}
+.my-matches-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+.my-matches-swiper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.my-matches-swiper__item,
+.my-matches-scroll {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+.my-matches-pane {
+  width: 100%;
+  padding: 0 var(--ui-page-padding-inline) calc(var(--ui-page-padding-bottom) + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+}
 .empty-card { margin-top: var(--ui-card-gap); padding: var(--ui-space-10) var(--ui-card-padding); border: var(--ui-panel-border); border-radius: var(--ui-card-radius); background: var(--ui-card-bg); box-shadow: var(--ui-card-shadow); }
 .empty-text { font-size: var(--ui-text-body); font-weight: var(--ui-font-weight-body); line-height: var(--ui-line-height-body); }
 .match-list-note { margin: var(--ui-space-1) 0 var(--ui-space-4); font-size: var(--ui-text-body); line-height: var(--ui-line-height-body); }

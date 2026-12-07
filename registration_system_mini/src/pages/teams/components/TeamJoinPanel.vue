@@ -13,21 +13,40 @@ import type { BackendTeamSummary } from "@/types/backend";
 const { minioImageSrc } = useMinioImages();
 
 const props = withDefaults(defineProps<{
-  searchKeyword: string;
-  searching: boolean;
-  hasSearched: boolean;
+  searchKeyword?: string;
+  searching?: boolean;
+  hasSearched?: boolean;
   loadError?: string;
   showCreateEntry?: boolean;
   inactive?: boolean;
-  searchResults: BackendTeamSummary[];
-  selectedTeam: BackendTeamSummary | null;
-  selectedTeamIsMember: boolean;
-  joinedTeamIds: number[];
-  selectedTeamRequiresPassword: boolean;
-  joinPassword: string;
-  canJoin: boolean;
-  submitting: boolean;
-}>(), { loadError: "", showCreateEntry: false, inactive: false });
+  searchResults?: BackendTeamSummary[];
+  selectedTeam?: BackendTeamSummary | null;
+  selectedTeamIsMember?: boolean;
+  joinedTeamIds?: number[];
+  selectedTeamRequiresPassword?: boolean;
+  joinPassword?: string;
+  canJoin?: boolean;
+  submitting?: boolean;
+}>(), {
+  searchKeyword: "",
+  searching: false,
+  hasSearched: false,
+  loadError: "",
+  showCreateEntry: false,
+  inactive: false,
+  searchResults: () => [],
+  selectedTeam: null,
+  selectedTeamIsMember: false,
+  joinedTeamIds: () => [],
+  selectedTeamRequiresPassword: false,
+  joinPassword: "",
+  canJoin: false,
+  submitting: false,
+});
+
+const safeKeyword = computed(() => (props.searchKeyword ?? "").trim());
+const safeResults = computed(() => (Array.isArray(props.searchResults) ? props.searchResults : []));
+const safeJoinedIds = computed(() => (Array.isArray(props.joinedTeamIds) ? props.joinedTeamIds : []));
 
 // Keep only public display metadata while the fixed panel animates out.
 // The live selection remains the sole source for actual join actions.
@@ -98,19 +117,19 @@ function handleJoin() {
     </view>
     <!-- #ifdef MP-WEIXIN -->
     <view v-if="showCreateEntry" class="directory-create-entry"><slot name="createTeam" /></view>
-    <view class="results-heading"><text>{{ searchKeyword.trim() ? '筛选结果' : '全部球队' }}</text><text class="results-count">{{ searching ? '正在加载…' : hasSearched ? `${searchResults.length} 支球队` : '' }}</text></view>
+    <view class="results-heading"><text>{{ safeKeyword ? '筛选结果' : '全部球队' }}</text><text class="results-count">{{ searching ? '正在加载…' : hasSearched ? `${safeResults.length} 支球队` : '' }}</text></view>
     <view v-if="loadError" class="directory-error ui-soft-panel" @tap="handleSearch"><text>{{ loadError }}</text><text>点击重试</text></view>
     <!-- #endif -->
     <!-- #ifndef MP-WEIXIN -->
-    <view class="results-heading"><text>搜索结果</text><text class="results-count">{{ searching ? '正在查找…' : hasSearched ? `${searchResults.length} 支球队` : '按名称查找' }}</text></view>
+    <view class="results-heading"><text>搜索结果</text><text class="results-count">{{ searching ? '正在查找…' : hasSearched ? `${safeResults.length} 支球队` : '按名称查找' }}</text></view>
     <!-- #endif -->
-    <view v-if="searchResults.length" class="team-result-list ui-card-list">
-      <view v-for="team in searchResults" :key="team.id" class="team-result-card ui-list-row" :class="{ 'team-result-card-active': selectedTeam?.id === team.id }" @tap="handleSelectTeam(team)">
+    <view v-if="safeResults.length" class="team-result-list ui-card-list">
+      <view v-for="team in safeResults" :key="team.id" class="team-result-card ui-list-row" :class="{ 'team-result-card-active': selectedTeam?.id === team.id }" @tap="handleSelectTeam(team)">
         <image v-if="team.logo_url" class="team-logo" :src="minioImageSrc(team.logo_url)" mode="aspectFit" />
-        <view v-else class="team-logo team-logo-fallback">{{ team.name.slice(0, 1) }}</view>
+        <view v-else class="team-logo team-logo-fallback">{{ (team.name || '队').slice(0, 1) }}</view>
         <view class="team-result-copy">
           <text class="team-result-title">{{ team.name }}</text>
-          <text class="team-result-meta"><text v-if="joinedTeamIds.includes(team.id)">已加入 · </text>{{ team.member_count }} 位队员<text v-if="team.trust_label"> · {{ team.trust_label }}</text></text>
+          <text class="team-result-meta"><text v-if="safeJoinedIds.includes(team.id)">已加入 · </text>{{ team.member_count }} 位队员<text v-if="team.trust_label"> · {{ team.trust_label }}</text></text>
         </view>
         <!-- #ifdef MP-WEIXIN -->
         <view class="team-result-choice">
@@ -125,8 +144,8 @@ function handleJoin() {
     </view>
     <!-- #ifdef MP-WEIXIN -->
     <view v-else-if="!loadError" class="empty-box ui-card-panel">
-      <text class="empty-title">{{ searching ? '正在加载球队' : !hasSearched ? '球队列表待加载' : searchKeyword.trim() ? '没有找到匹配的球队' : '暂无可加入的球队' }}</text>
-      <text>{{ searching ? '稍等一下，马上就好。' : searchKeyword.trim() ? '试试更短的关键词，或确认球队名称。' : '可以创建自己的球队，邀请球友一起加入。' }}</text>
+      <text class="empty-title">{{ searching ? '正在加载球队' : !hasSearched ? '球队列表待加载' : safeKeyword ? '没有找到匹配的球队' : '暂无可加入的球队' }}</text>
+      <text>{{ searching ? '稍等一下，马上就好。' : safeKeyword ? '试试更短的关键词，或确认球队名称。' : '可以创建自己的球队，邀请球友一起加入。' }}</text>
     </view>
     <!-- #endif -->
     <!-- #ifndef MP-WEIXIN -->

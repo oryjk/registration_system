@@ -26,6 +26,7 @@ import HomeRedesignHero from "./components/HomeRedesignHero.vue";
 import HomeRedesignQuickCards from "./components/HomeRedesignQuickCards.vue";
 import HomeRedesignDateRail from "./components/HomeRedesignDateRail.vue";
 import HomeRedesignMatchFeed from "./components/HomeRedesignMatchFeed.vue";
+import HomeTeamCenterSheet, { type TeamCenterActionKey } from "./components/HomeTeamCenterSheet.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import { useMiniAppEntry } from "@/stores/miniAppEntry";
 import { useHomeRedesignFeed } from "./useHomeRedesignFeed";
@@ -256,26 +257,31 @@ function openVenueMap() {
   void guidanceNavigation.navigateTo("/pages/venues/map");
 }
 
+const teamCenterSheetVisible = ref(false);
+
 function openTeamCenter() {
-  const choices: Array<{ label: string; run: () => unknown }> = [];
-  if (currentTeam.value) {
-    choices.push({ label: `当前球队 · ${currentTeam.value.name}`, run: openTeamDetail });
-  }
-  choices.push({ label: "加入已有球队", run: openJoinTeam });
-  if (!shouldHideCreationEntrances.value) {
-    choices.push({ label: "创建我的新球队", run: openCreateTeam });
-  }
-  if (choices.length === 1) {
-    void choices[0].run();
+  const hasCurrentTeam = !!currentTeam.value;
+  const canCreate = !shouldHideCreationEntrances.value;
+  if (!hasCurrentTeam && !canCreate) {
+    void openJoinTeam();
     return;
   }
-  uni.showActionSheet({
-    itemList: choices.map((item) => item.label),
-    success: ({ tapIndex }) => {
-      const picked = choices[tapIndex];
-      if (picked) void picked.run();
-    },
-  });
+  teamCenterSheetVisible.value = true;
+}
+
+function handleTeamCenterSelect(key: TeamCenterActionKey) {
+  teamCenterSheetVisible.value = false;
+  if (key === "current-team") {
+    openTeamDetail();
+    return;
+  }
+  if (key === "join-team") {
+    void openJoinTeam();
+    return;
+  }
+  if (key === "create-team") {
+    void openCreateTeam();
+  }
 }
 
 function handleRedesignEmptyHeroAction() {
@@ -736,6 +742,13 @@ onShareTimeline(() => {
     />
 
     <!-- #ifdef MP-WEIXIN -->
+    <HomeTeamCenterSheet
+      :visible="teamCenterSheetVisible"
+      :current-team-name="currentTeam?.name"
+      :creation-allowed="!shouldHideCreationEntrances"
+      @close="teamCenterSheetVisible = false"
+      @select="handleTeamCenterSelect"
+    />
     <ConfirmDialog
       :visible="homeTour.confirmingSkip.value"
       title="如何跳过新手引导？"

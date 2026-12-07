@@ -26,6 +26,16 @@ export function useTeamJoinPage() {
   const joinedTeam = ref<BackendTeamSummary | null>(null);
   const checkingPassword = ref(false);
   let selectionVersion = 0;
+  const submitting = ref(false);
+  const searching = ref(false);
+  const hasSearched = ref(false);
+  const searchKeyword = ref("");
+  const searchResults = ref<BackendTeamSummary[]>([]);
+  const directory = useTeamDirectory(searchKeyword, offset => searchTeamsByKeyword("", offset));
+  const selectedTeam = ref<BackendTeamSummary | null>(null);
+  const selectedTeamRequiresPassword = ref(false);
+  const joinPassword = ref("");
+
   watch(() => currentUser.value?.id, (id) => {
     if (successUserId && !hasManualLogout() && (!id || id === successUserId)) return;
     successCheckVersion++;
@@ -38,15 +48,6 @@ export function useTeamJoinPage() {
     joinPassword.value = "";
     profileGate.handleProfileGateCancel();
   });
-  const submitting = ref(false);
-  const searching = ref(false);
-  const hasSearched = ref(false);
-  const searchKeyword = ref("");
-  const searchResults = ref<BackendTeamSummary[]>([]);
-  const directory = useTeamDirectory(searchKeyword, offset => searchTeamsByKeyword("", offset));
-  const selectedTeam = ref<BackendTeamSummary | null>(null);
-  const selectedTeamRequiresPassword = ref(false);
-  const joinPassword = ref("");
   const joinedTeamIds = computed(() => myTeams.value.map(team => team.id));
   const selectedTeamIsMember = computed(() => !!selectedTeam.value && joinedTeamIds.value.includes(selectedTeam.value.id));
   const canJoin = computed(() => !!selectedTeam.value && !submitting.value && !checkingPassword.value && !joinedTeam.value);
