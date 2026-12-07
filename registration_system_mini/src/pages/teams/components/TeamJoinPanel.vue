@@ -103,7 +103,22 @@ function handleJoin() {
         <!-- #endif -->
         <input :value="searchKeyword" class="search-input" placeholder="输入球队名称或关键词" confirm-type="search" @input="updateSearchKeyword" @confirm="handleSearch" />
       </view>
-      <view class="search-action"><AppButton block size="sm" variant="lime" :loading="searching" :disabled="searching" @click="handleSearch">搜索</AppButton></view>
+      <view class="search-action">
+        <!-- #ifdef MP-WEIXIN -->
+        <button
+          class="mp-search-btn"
+          :class="{ 'mp-search-btn--disabled': searching }"
+          hover-class="mp-search-btn--pressed"
+          :disabled="searching"
+          @tap="handleSearch"
+        >
+          {{ searching ? "搜索中" : "搜索" }}
+        </button>
+        <!-- #endif -->
+        <!-- #ifndef MP-WEIXIN -->
+        <AppButton block size="sm" variant="lime" :loading="searching" :disabled="searching" @click="handleSearch">搜索</AppButton>
+        <!-- #endif -->
+      </view>
     </view>
     <!-- #ifdef MP-WEIXIN -->
     <view v-if="showCreateEntry" class="directory-create-entry">
@@ -222,10 +237,18 @@ function handleJoin() {
 /* 微信端复用统一排版尺度；H5 保留原有样式。 */
 .directory-create-entry { display: flex; flex-direction: column; align-items: stretch; margin-top: var(--ui-space-4); }
 .directory-error { display: flex; flex-direction: column; gap: var(--ui-space-2); margin-bottom: var(--ui-space-4); font-size: var(--ui-text-body); color: var(--ui-color-danger-fg); }
-.search-row { gap: var(--ui-space-3); }
-.search-field { gap: var(--ui-space-3); padding: 0 var(--ui-input-padding); height: var(--ui-input-height); border: var(--ui-input-border); border-radius: var(--ui-input-radius); }
+.search-row { gap: 16rpx; }
+.search-field {
+  gap: 12rpx;
+  height: 78rpx;
+  padding: 0 22rpx;
+  border: 2rpx solid rgba(120, 134, 210, 0.16);
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 6rpx 20rpx rgba(30, 41, 82, 0.05);
+}
 .search-icon { margin-right: var(--ui-space-1); }
-.search-input { font-size: var(--ui-text-label); }
+.search-input { font-size: 26rpx; color: #1b2234; }
 .results-heading { margin: var(--ui-space-8) 0 var(--ui-space-4); font-size: var(--ui-text-subtitle); font-weight: var(--ui-font-weight-heading); }
 .results-count { font-size: var(--ui-text-sm); font-weight: var(--ui-font-weight-body); }
 .team-result-list { gap: 0; }
@@ -241,7 +264,28 @@ function handleJoin() {
 .join-panel-note { margin-top: var(--ui-space-2); font-size: var(--ui-text-body); line-height: var(--ui-line-height-body); }
 .password-input { width: 100%; box-sizing: border-box; margin-top: var(--ui-space-5); padding: 0 var(--ui-input-padding); font-size: var(--ui-text-label); height: var(--ui-input-height); border: var(--ui-input-border); border-radius: var(--ui-input-radius); background: var(--ui-color-surface); }
 .join-action { margin-top: var(--ui-space-6); }
-.search-action { width: calc(var(--ui-space-12) * 2); --ui-button-height-sm: var(--ui-input-height); }
+.search-action { width: auto; flex-shrink: 0; }
+.mp-search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 78rpx;
+  min-width: 124rpx;
+  margin: 0;
+  padding: 0 32rpx;
+  border: 0;
+  border-radius: 999rpx;
+  background: #16b954;
+  color: #ffffff;
+  font-size: 26rpx;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 6rpx 16rpx rgba(22, 185, 84, 0.24);
+  box-sizing: border-box;
+}
+.mp-search-btn::after { border: 0; }
+.mp-search-btn--pressed { opacity: 0.86; }
+.mp-search-btn--disabled { opacity: 0.6; }
 .team-result-card + .team-result-card { border-top: var(--ui-list-divider); }
 .team-result-card-active { background: var(--ui-control-selected-bg); }
 /* #endif */
