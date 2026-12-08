@@ -2,6 +2,7 @@ package matchhttp
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"time"
 
@@ -179,7 +180,29 @@ func (h *LineupHandler) serveMiniCode(
 		sharedhttpapi.WriteError(c, err)
 		return
 	}
-	sharedhttpapi.WriteSuccess(c, LineupMiniCodeResponse{ImageURL: imageURL})
+	sharedhttpapi.WriteSuccess(c, LineupMiniCodeResponse{ImageURL: resolveMiniCodePublicURL(c, imageURL)})
+}
+
+func resolveMiniCodePublicURL(c *gin.Context, rawURL string) string {
+	trimmed := strings.TrimSpace(rawURL)
+	if !strings.HasPrefix(trimmed, "/") {
+		return trimmed
+	}
+	scheme := "http"
+	if c.Request.TLS != nil {
+		scheme = "https"
+	}
+	if forwarded := strings.TrimSpace(c.GetHeader("X-Forwarded-Proto")); forwarded != "" {
+		scheme = strings.TrimSpace(strings.Split(forwarded, ",")[0])
+	}
+	host := strings.TrimSpace(c.GetHeader("X-Forwarded-Host"))
+	if host == "" {
+		host = c.Request.Host
+	}
+	if host == "" {
+		return trimmed
+	}
+	return fmt.Sprintf("%s://%s%s", scheme, strings.TrimSpace(strings.Split(host, ",")[0]), trimmed)
 }
 
 func (h *LineupHandler) RegisterPublicRoutes(group *gin.RouterGroup) {
