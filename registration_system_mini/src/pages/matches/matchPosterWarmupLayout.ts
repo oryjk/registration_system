@@ -1,7 +1,11 @@
 import {
   buildTeamKitView,
+  drawShirtIcon,
+  drawShortsIcon,
+  drawSocksIcon,
   fitText,
   type MatchShareCanvasImage,
+  type MatchShareKitPiece,
 } from "./matchShareCardCompose";
 import { resolveDisplayOpponentName } from "./detailRedesignState";
 import type { MatchPosterTheme } from "./matchPosterPresets";
@@ -307,14 +311,47 @@ export function drawWarmupPosterLayout(p: WarmupPosterDrawContext) {
       ctx.restore();
     }
 
+    const drawKitIconsRow = (pieces: readonly MatchShareKitPiece[], cx: number, cy: number) => {
+      if (pieces.length === 0) return;
+      const iconSize = 20;
+      const gap = 8;
+      const totalIconsW = pieces.length * iconSize + (pieces.length - 1) * gap;
+      const pillW = totalIconsW + 22;
+      const pillH = 28;
+      ctx.save();
+      drawRoundRect(ctx, cx - pillW / 2, cy - pillH / 2, pillW, pillH, 14);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.06)";
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.12)";
+      ctx.stroke();
+
+      let cursorX = cx - totalIconsW / 2;
+      for (const piece of pieces) {
+        const ix = cursorX + iconSize / 2;
+        if (piece.kind === "shirt") {
+          drawShirtIcon(ctx, ix, cy, iconSize, piece.swatch);
+        } else if (piece.kind === "shorts") {
+          drawShortsIcon(ctx, ix, cy + 0.5, iconSize * 0.94, piece.swatch);
+        } else if (piece.kind === "socks") {
+          drawSocksIcon(ctx, ix, cy + 0.5, iconSize * 0.94, piece.swatch);
+        }
+        cursorX += iconSize + gap;
+      }
+      ctx.restore();
+    };
+
     const drawTeamTextBlock = (
       name: string,
-      kitSummary: string,
+      kitPieces: readonly MatchShareKitPiece[],
+      fallbackSubText: string,
       centerX: number,
       maxTextW: number,
     ) => {
       const lines = splitBalancedLines(ctx, name, maxTextW, 22);
-      const hasKit = Boolean(kitSummary.trim());
+      const hasIcons = kitPieces.length > 0;
+      const hasFallbackText = !hasIcons && Boolean(fallbackSubText.trim());
+      const hasSub = hasIcons || hasFallbackText;
       ctx.save();
       ctx.fillStyle = teamTextColor;
       ctx.textAlign = "center";
@@ -322,30 +359,32 @@ export function drawWarmupPosterLayout(p: WarmupPosterDrawContext) {
       if (lines.length === 1) {
         const fitted = fitText(ctx, lines[0]!, maxTextW, 24, 17, 800);
         ctx.font = `800 ${fitted.size}px ${FONT_FAMILY}`;
-        ctx.fillText(fitted.text, centerX, hasKit ? cardMidY - 11 : cardMidY);
+        ctx.fillText(fitted.text, centerX, hasSub ? cardMidY - 13 : cardMidY);
       } else {
         const l1 = fitText(ctx, lines[0]!, maxTextW, 20, 15, 800);
         const l2 = fitText(ctx, lines[1]!, maxTextW, 20, 15, 800);
         const sz = Math.min(l1.size, l2.size);
         ctx.font = `800 ${sz}px ${FONT_FAMILY}`;
-        ctx.fillText(l1.text, centerX, hasKit ? cardMidY - 21 : cardMidY - 12);
-        ctx.fillText(l2.text, centerX, hasKit ? cardMidY + 3 : cardMidY + 12);
+        ctx.fillText(l1.text, centerX, hasSub ? cardMidY - 23 : cardMidY - 12);
+        ctx.fillText(l2.text, centerX, hasSub ? cardMidY - 1 : cardMidY + 12);
       }
 
-      if (hasKit) {
-        const compactKit = kitSummary.replace(/\s*·\s*/g, "·");
-        const fittedKit = fitText(ctx, compactKit, maxTextW, 13, 11, 600);
-        ctx.font = `600 ${fittedKit.size}px ${FONT_FAMILY}`;
+      if (hasIcons) {
+        drawKitIconsRow(kitPieces, centerX, cardMidY + 23);
+      } else if (hasFallbackText) {
+        const fittedSub = fitText(ctx, fallbackSubText, maxTextW, 13, 11, 600);
+        ctx.font = `600 ${fittedSub.size}px ${FONT_FAMILY}`;
         ctx.fillStyle = kitTextColor;
-        ctx.fillText(fittedKit.text, centerX, cardMidY + 28);
+        ctx.fillText(fittedSub.text, centerX, cardMidY + 25);
       }
       ctx.restore();
     };
 
-    drawTeamTextBlock(homeName, homeKit.summaryText, 136, 136);
+    drawTeamTextBlock(homeName, homeKit.iconPieces, "", 136, 136);
     drawTeamTextBlock(
       awayName,
-      p.isAwayEmpty ? "可带队报名" : awayKit.summaryText,
+      p.isAwayEmpty ? [] : awayKit.iconPieces,
+      p.isAwayEmpty ? "可带队报名" : "",
       W - 136,
       136,
     );

@@ -224,6 +224,10 @@ describe("composeMatchFullPoster", () => {
       expect(env.fillTexts.includes("云山竞技")).toEqual(true);
       expect(env.fillTexts.some((t) => t.includes("2026.12.08") && t.includes("20:20"))).toEqual(true);
       expect(env.fillTexts.some((t) => t.includes("悦享动运动公园"))).toEqual(true);
+      // 商业预热版式用矢量球衣/球裤/球袜图标表达球服，不再输出「白衣·黑裤」文字
+      expect(env.fillTexts.some((t) => t.includes("白衣") || t.includes("黑裤"))).toEqual(false);
+      expect(env.fillStyles.includes("#111310")).toEqual(true);
+      expect(env.fillStyles.includes("#2f6bff")).toEqual(true);
       expect(env.drawnImages.some((img) => img.src.includes("real-code.png"))).toEqual(true);
     } finally {
       env.restore();

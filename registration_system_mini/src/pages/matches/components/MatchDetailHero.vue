@@ -82,9 +82,10 @@ const formatLabel = computed(() => {
   return players && players > 0 ? `${players}人制` : "";
 });
 
-const greenPillText = computed(() => {
+const metaLineText = computed(() => {
   const fee = (props.feeLabel || "费用待确认").split(" · ")[0] || "费用待确认";
-  return formatLabel.value ? `${formatLabel.value} · ${fee}` : fee;
+  const base = formatLabel.value ? `${formatLabel.value} · ${fee}` : fee;
+  return props.recordedScore ? `已完赛 · ${base}` : base;
 });
 
 const hasCoordinates = computed(
@@ -201,23 +202,28 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
         </view>
       </view>
 
-      <!-- 中央时间 / 比分 / 费用与球场导航 -->
+      <!-- 中央时间 / 比分 / 紧凑元信息与双胶囊操作 -->
       <view class="hero-center">
         <text v-if="isPickupMatch" class="hero-pickup-title">{{ match.name }}</text>
         <text class="hero-date">{{ dateLabel }}</text>
-        <template v-if="recordedScore">
-          <text class="hero-clock">{{ recordedScore.host }} : {{ recordedScore.away }}</text>
-          <text class="hero-score-sub">已完赛 · {{ matchClockLabel }} 开赛</text>
-        </template>
+        <text v-if="recordedScore" class="hero-clock">{{ recordedScore.host }} : {{ recordedScore.away }}</text>
         <text v-else class="hero-clock">{{ matchClockLabel || "待定" }}</text>
 
         <view
-          class="hero-pill-green"
+          class="hero-meta-line"
           hover-class="hero-pill--pressed"
           @tap="emit('openRoster')"
         >
-          <AppIcon name="users" size="24rpx" tone="inverse" />
-          <text class="hero-pill-green__text">{{ greenPillText }}</text>
+          <text class="hero-meta-line__text">{{ metaLineText }}</text>
+        </view>
+
+        <view
+          class="hero-poster-btn"
+          hover-class="hero-pill--pressed"
+          @tap="emit('openPoster')"
+        >
+          <AppIcon name="image" size="24rpx" />
+          <text class="hero-poster-btn__text">一键生成海报</text>
         </view>
 
         <view
@@ -225,9 +231,9 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
           hover-class="hero-pill--pressed"
           @tap="emit('openLocation')"
         >
-          <AppIcon name="map-pin" size="24rpx" />
+          <AppIcon name="map-pin" size="22rpx" />
           <text class="hero-pill-white__text">{{ matchLocation || "球场待定" }}</text>
-          <AppIcon v-if="hasCoordinates" name="chevron-right" size="24rpx" tone="muted" />
+          <AppIcon v-if="hasCoordinates" name="chevron-right" size="22rpx" tone="muted" />
         </view>
       </view>
 
@@ -269,18 +275,6 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
       </view>
     </view>
 
-    <!-- 底部居中显著入口：一键生成海报 -->
-    <view class="hero-poster-row">
-      <view
-        class="hero-poster-btn"
-        hover-class="hero-pill--pressed"
-        @tap="emit('openPoster')"
-      >
-        <AppIcon name="image" size="26rpx" />
-        <text class="hero-poster-btn__text">一键生成海报</text>
-      </view>
-    </view>
-
     <view class="broadcast-hero__edge" aria-hidden="true" />
   </view>
 </template>
@@ -293,7 +287,7 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
   background: #062116;
   color: #ffffff;
   overflow: hidden;
-  padding-bottom: 24rpx;
+  padding-bottom: 10rpx;
   box-sizing: border-box;
 }
 
@@ -338,7 +332,7 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
   display: flex;
   align-items: center;
   padding-left: 16rpx;
-  padding-bottom: 12rpx;
+  padding-bottom: 6rpx;
   box-sizing: border-box;
 }
 
@@ -391,8 +385,8 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
   z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 316rpx minmax(0, 1fr);
-  align-items: start;
-  padding: 16rpx 16rpx 6rpx;
+  align-items: center;
+  padding: 6rpx 16rpx 14rpx;
   gap: 6rpx;
   box-sizing: border-box;
 }
@@ -400,7 +394,7 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
 .hero-board--single {
   grid-template-columns: 1fr;
   justify-items: center;
-  padding: 18rpx 36rpx 8rpx;
+  padding: 10rpx 36rpx 16rpx;
 }
 
 .hero-team {
@@ -409,13 +403,12 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
   align-items: center;
   text-align: center;
   min-width: 0;
-  gap: 10rpx;
-  padding-top: 8rpx;
+  gap: 6rpx;
 }
 
 .hero-team__crest-slot {
-  width: 144rpx;
-  height: 144rpx;
+  width: 124rpx;
+  height: 124rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -423,9 +416,9 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
 }
 
 .team-crest {
-  width: 140rpx;
-  height: 140rpx;
-  border-radius: 34rpx;
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 30rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -434,17 +427,17 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
 }
 
 .team-crest__img {
-  width: 136rpx;
-  height: 136rpx;
+  width: 118rpx;
+  height: 118rpx;
   background: transparent;
-  filter: drop-shadow(0 10rpx 20rpx rgba(0, 0, 0, 0.52));
+  filter: drop-shadow(0 8rpx 18rpx rgba(0, 0, 0, 0.52));
   flex-shrink: 0;
 }
 
 .team-crest__mystery {
-  width: 132rpx;
-  height: 148rpx;
-  filter: drop-shadow(0 10rpx 20rpx rgba(0, 0, 0, 0.52));
+  width: 114rpx;
+  height: 128rpx;
+  filter: drop-shadow(0 8rpx 18rpx rgba(0, 0, 0, 0.52));
   flex-shrink: 0;
 }
 
@@ -474,12 +467,12 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
 
 .hero-team__name {
   width: 100%;
-  height: 42rpx;
-  font-size: 32rpx;
+  height: 38rpx;
+  font-size: 30rpx;
   font-weight: 600;
-  letter-spacing: 0.6rpx;
+  letter-spacing: 0.4rpx;
   color: #ffffff;
-  line-height: 42rpx;
+  line-height: 38rpx;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -491,13 +484,13 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 6rpx;
+  gap: 4rpx;
   width: 100%;
   max-width: 100%;
 }
 
 .hero-team__kit-icons {
-  height: 36rpx;
+  height: 32rpx;
   width: 100%;
   display: flex;
   align-items: center;
@@ -507,10 +500,10 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
 
 .hero-team__kit-text {
   width: 100%;
-  min-height: 52rpx;
-  font-size: 21rpx;
+  min-height: 24rpx;
+  font-size: 20rpx;
   color: rgba(226, 232, 240, 0.80);
-  line-height: 26rpx;
+  line-height: 24rpx;
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -520,65 +513,78 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 10rpx;
-  padding-top: 12rpx;
+  gap: 6rpx;
   min-width: 0;
 }
 
 .hero-pickup-title {
-  font-size: 34rpx;
+  font-size: 32rpx;
   font-weight: 700;
   color: #ffffff;
-  line-height: 1.28;
-  margin-bottom: 4rpx;
+  line-height: 1.24;
+  margin-bottom: 2rpx;
   text-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.32);
 }
 
 .hero-date {
-  font-size: 27rpx;
+  font-size: 24rpx;
   font-weight: 600;
-  color: #ffffff;
+  color: rgba(255, 255, 255, 0.88);
   letter-spacing: 0.6rpx;
+  line-height: 30rpx;
   white-space: nowrap;
 }
 
 .hero-clock {
   font-family: "DIN Alternate", "Helvetica Neue", "Arial Narrow", -apple-system, sans-serif;
-  font-size: 80rpx;
+  font-size: 72rpx;
   font-weight: 700;
-  line-height: 1.02;
+  line-height: 1;
   letter-spacing: -2rpx;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 6rpx 22rpx rgba(0, 0, 0, 0.32);
+  text-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.32);
 }
 
-.hero-score-sub {
+.hero-meta-line {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 2rpx 10rpx;
+}
+
+.hero-meta-line__text {
+  color: rgba(226, 232, 240, 0.86);
   font-size: 22rpx;
-  color: rgba(255, 255, 255, 0.8);
-  margin-top: -4rpx;
+  font-weight: 500;
+  line-height: 28rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.hero-pill-green {
+.hero-poster-btn {
   margin-top: 6rpx;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8rpx;
-  padding: 12rpx 24rpx;
+  height: 50rpx;
+  padding: 0 28rpx;
   border-radius: 999rpx;
-  background: #16b954;
-  box-shadow: 0 8rpx 26rpx rgba(22, 185, 84, 0.38);
+  background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
+  box-shadow: 0 6rpx 18rpx rgba(245, 158, 11, 0.36);
+  box-sizing: border-box;
   max-width: 100%;
 }
 
-.hero-pill-green__text {
-  color: #ffffff;
+.hero-poster-btn__text {
+  color: #1c1917;
   font-size: 23rpx;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.4rpx;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .hero-pill-white {
@@ -587,11 +593,12 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
   align-items: center;
   justify-content: center;
   gap: 6rpx;
+  height: 44rpx;
   max-width: 310rpx;
-  padding: 10rpx 20rpx;
+  padding: 0 18rpx;
   border-radius: 999rpx;
   background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 6rpx 18rpx rgba(0, 0, 0, 0.22);
+  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.22);
   box-sizing: border-box;
 }
 
@@ -601,39 +608,10 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
 
 .hero-pill-white__text {
   color: #1f2937;
-  font-size: 23rpx;
+  font-size: 22rpx;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.hero-poster-row {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  justify-content: center;
-  padding: 14rpx 24rpx 0;
-}
-
-.hero-poster-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10rpx;
-  height: 62rpx;
-  padding: 0 34rpx;
-  border-radius: 999rpx;
-  background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
-  box-shadow: 0 8rpx 22rpx rgba(245, 158, 11, 0.36);
-  box-sizing: border-box;
-}
-
-.hero-poster-btn__text {
-  color: #1c1917;
-  font-size: 25rpx;
-  font-weight: 700;
-  letter-spacing: 0.6rpx;
   white-space: nowrap;
 }
 
