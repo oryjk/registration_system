@@ -518,6 +518,7 @@ const metaPageStyle = computed(() => {
             @back="mpRedesign.handleHeroBack"
             @open-location="openMatchLocation"
             @open-roster="mpRedesign.openRosterSheet()"
+            @open-poster="void mpRedesign.fullPoster.openPosterModal()"
           />
 
           <MatchDetailTabs

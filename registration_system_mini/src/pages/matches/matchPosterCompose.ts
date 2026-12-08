@@ -23,6 +23,7 @@ import {
   type MatchPosterPresetId,
   type MatchPosterTheme,
 } from "./matchPosterPresets";
+import { drawWarmupPosterLayout } from "./matchPosterWarmupLayout";
 import { HOME_REDESIGN_VISUAL_ASSETS } from "@/config/homeVisualAssets";
 import type { AppMatchPublicationMode } from "@/types/match";
 import { getMatchPublicationModeLabel } from "@/utils/matchPublicationMode";
@@ -494,6 +495,47 @@ export async function composeMatchFullPoster(
       ctx.fill();
       ctx.restore();
     }
+  }
+
+  // 1.5 若命中独立「对阵预热」赛事横幅版式（且未使用自定义背景），走专属绘制分支后直接导出
+  if (theme.layout === "warmup" && !preferCustomBg) {
+    drawWarmupPosterLayout({
+      ctx,
+      width: W,
+      height: H,
+      theme,
+      name: input.name,
+      publicationMode: input.publicationMode,
+      playersPerTeam: input.playersPerTeam,
+      homeTeamLabel: input.homeTeamLabel,
+      homeShirtColor: input.homeShirtColor,
+      homeShortsColor: input.homeShortsColor,
+      homeSocksColor: input.homeSocksColor,
+      awayTeamLabel: input.awayTeamLabel,
+      awayShirtColor: input.awayShirtColor,
+      awayShortsColor: input.awayShortsColor,
+      awaySocksColor: input.awaySocksColor,
+      isAwayEmpty: input.isAwayEmpty,
+      startTime: input.startTime,
+      clockLabel: input.clockLabel,
+      location: input.location,
+      feeLabel: input.feeLabel,
+      isPickupMatch: input.isPickupMatch,
+      recordedScore: input.recordedScore,
+      homeLogo,
+      awayLogo,
+      mysteryShield,
+      miniCode,
+      drawDefaultShield: (cx, cy, label, isAway, accent) =>
+        drawDefaultTeamShield(ctx, cx, cy, label, isAway, accent),
+      drawEmptyCrest: (cx, cy) => drawEmptyVenueCrest(ctx, cx, cy, theme),
+      drawMiniCode: (cx, cy, outerR) => drawThemedMiniCodeBadge(ctx, cx, cy, outerR, miniCode, theme),
+    });
+
+    if (offsetX > 0) {
+      ctx.restore();
+    }
+    return exportCanvas2DToTempFile(canvas, isCurrent, canvasW, canvasH);
   }
 
   // 2. 全出血画面（不绘制外圈边框，保持通透大气的球场海报观感）

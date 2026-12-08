@@ -1,6 +1,7 @@
 import { POSTER_PRESET_BG_ASSETS } from "@/config/homeVisualAssets";
 
 export type MatchPosterBuiltinPresetId =
+  | "warmup"
   | "blackgold"
   | "emerald"
   | "arena"
@@ -14,7 +15,9 @@ export type MatchPosterBuiltinPresetId =
 
 export type MatchPosterPresetId = MatchPosterBuiltinPresetId | "custom";
 
-export const DEFAULT_MATCH_POSTER_PRESET_ID: MatchPosterBuiltinPresetId = "blackgold";
+export const DEFAULT_MATCH_POSTER_PRESET_ID: MatchPosterBuiltinPresetId = "warmup";
+
+export type MatchPosterLayoutKind = "classic" | "warmup";
 
 export interface MatchPosterPresetOption {
   id: MatchPosterPresetId;
@@ -27,6 +30,7 @@ export interface MatchPosterPresetOption {
 export interface MatchPosterTheme {
   id: MatchPosterBuiltinPresetId;
   name: string;
+  layout?: MatchPosterLayoutKind;
   tone: "dark" | "light";
   bgUrl: string;
   accentColor: string;
@@ -81,10 +85,68 @@ export interface MatchPosterTheme {
 }
 
 /**
- * 10 套比赛邀请卡预置视觉主题（5 暗色 + 5 亮/暖色，全部 MinIO v3 内容哈希托管）。
- * 每套均针对其底图明暗与核心构图（如大空翼人物、水墨人物、球门横梁）单独调校字色、描边与纵深留白。
+ * 11 套比赛邀请卡预置视觉主题（含默认「对阵预热」独立赛事横幅版式 + 10 套经典暗/亮主题，全部 MinIO v3 内容哈希托管）。
+ * 每套均针对其底图明暗与核心构图单独调校字色、描边与纵深留白。
  */
 export const MATCH_POSTER_PRESETS: readonly MatchPosterTheme[] = [
+  {
+    id: "warmup",
+    name: "对阵预热",
+    layout: "warmup",
+    tone: "light",
+    bgUrl: POSTER_PRESET_BG_ASSETS.warmup,
+    accentColor: "#facc15",
+    baseBg: ["#0a6fe8", "#16803c"],
+    shadeStops: [
+      [0, "rgba(7, 56, 138, 0.14)"],
+      [0.48, "rgba(255, 255, 255, 0)"],
+      [0.72, "rgba(6, 46, 22, 0.04)"],
+      [1, "rgba(6, 38, 18, 0.24)"],
+    ],
+    topGlow: null,
+    showBokeh: false,
+    bokehColor: "255, 255, 255",
+    frameOuterColor: "#0f3e9e",
+    frameOuterWidth: 3,
+    frameInnerColor: "#facc15",
+    frameInnerWidth: 2,
+    wingLeft: "#fde047",
+    wingRight: "#fde047",
+    kickerColor: "#ffffff",
+    kickerShadow: "rgba(9, 32, 82, 0.65)",
+    titleStops: ["#ffffff", "#ffffff", "#e0f2fe"],
+    titleShadow: "rgba(9, 36, 94, 0.56)",
+    titleStroke: { color: "#0b3d91", width: 6 },
+    haloHome: ["rgba(255, 255, 255, 0.45)", "rgba(255, 255, 255, 0)"],
+    haloAway: ["rgba(255, 255, 255, 0.45)", "rgba(255, 255, 255, 0)"],
+    teamNameColor: "#0c1d42",
+    teamNameShadow: "rgba(255, 255, 255, 0.4)",
+    kitPillBg: "rgba(15, 62, 158, 0.08)",
+    kitPillBorder: "rgba(15, 62, 158, 0.22)",
+    kitPillText: "#1e3a6e",
+    dateColor: "#fde047",
+    dateShadow: "rgba(0, 0, 0, 0.42)",
+    clockStops: ["#ffffff", "#fef08a", "#f59e0b"],
+    clockShadow: "rgba(124, 18, 18, 0.72)",
+    statusPillBg: "#0b2c78",
+    statusPillBorder: "#ffffff",
+    statusPillText: "#ffffff",
+    footerBg: ["rgba(10, 42, 114, 0.88)", "rgba(7, 29, 82, 0.92)"],
+    footerBorder: "rgba(250, 204, 21, 0.72)",
+    footerHighlight: "rgba(255, 255, 255, 0.26)",
+    footerShadow: "rgba(7, 26, 68, 0.36)",
+    pinFill: "#ffffff",
+    pinDot: "#0b2c78",
+    pinShadow: "rgba(0, 0, 0, 0.25)",
+    venueColor: "#fde047",
+    metaColor: "#ffffff",
+    scanTipColor: "#ffffff",
+    qrRing: ["#fde047", "#2563eb", "#16a34a"],
+    qrShadow: "rgba(8, 30, 74, 0.42)",
+    qrAccent: "#16a34a",
+    boardOffsetY: 0,
+    centerOffsetY: 0,
+  },
   {
     id: "blackgold",
     name: "欧冠黑金",
@@ -661,6 +723,9 @@ export function isBuiltinPosterPresetId(value?: string | null): value is MatchPo
 }
 
 export function resolveMatchPosterTheme(presetId?: string | null): MatchPosterTheme {
+  if (presetId === "custom") {
+    return PRESET_MAP.get("blackgold") ?? MATCH_POSTER_PRESETS[0]!;
+  }
   if (presetId && PRESET_MAP.has(presetId)) {
     return PRESET_MAP.get(presetId)!;
   }

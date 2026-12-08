@@ -103,7 +103,7 @@ const dockStatus = computed(() => {
     </view>
 
     <view class="sticky-bar">
-    <!-- 独立微信卡片分享按钮（纯白无边框轻量图标操作） -->
+    <!-- 独立微信卡片分享按钮（纯白无边框轻量图标操作；海报入口已上提至顶部战报 Hero「一键生成海报」） -->
     <button
       class="bar-icon-btn bar-icon-btn--share"
       open-type="share"
@@ -111,17 +111,6 @@ const dockStatus = computed(() => {
     >
       <AppIcon name="share-2" size="38rpx" />
       <text class="bar-icon-btn__label">分享</text>
-    </button>
-
-    <!-- 独立海报预览按钮（已完赛合并为主按钮“生成战报海报”，其余状态常驻独立入口） -->
-    <button
-      v-if="hasPendingPay || !registrationClosed"
-      class="bar-icon-btn bar-icon-btn--poster"
-      hover-class="bar-btn--pressed"
-      @tap="emit('openPoster')"
-    >
-      <AppIcon name="image" size="38rpx" />
-      <text class="bar-icon-btn__label bar-icon-btn__label--poster">海报</text>
     </button>
 
     <!-- 1. 待支付状态（优先于报名关闭） -->
@@ -417,19 +406,13 @@ const dockStatus = computed(() => {
   border: 0;
 }
 
-.bar-icon-btn--share,
-.bar-icon-btn--poster {
+.bar-icon-btn--share {
   border: 0;
   background: transparent;
 }
 
 .bar-icon-btn__label {
   font-size: 21rpx;
-  font-weight: 600;
-  color: #334155;
-}
-
-.bar-icon-btn__label--poster {
   font-weight: 600;
   color: #334155;
 }

@@ -51,6 +51,7 @@ const emit = defineEmits<{
   (event: "back"): void;
   (event: "openLocation"): void;
   (event: "openRoster"): void;
+  (event: "openPoster"): void;
 }>();
 
 const homeLogoFailed = ref(false);
@@ -268,6 +269,18 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
       </view>
     </view>
 
+    <!-- 底部居中显著入口：一键生成海报 -->
+    <view class="hero-poster-row">
+      <view
+        class="hero-poster-btn"
+        hover-class="hero-pill--pressed"
+        @tap="emit('openPoster')"
+      >
+        <AppIcon name="image" size="26rpx" />
+        <text class="hero-poster-btn__text">一键生成海报</text>
+      </view>
+    </view>
+
     <view class="broadcast-hero__edge" aria-hidden="true" />
   </view>
 </template>
@@ -280,7 +293,7 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
   background: #062116;
   color: #ffffff;
   overflow: hidden;
-  padding-bottom: 40rpx;
+  padding-bottom: 24rpx;
   box-sizing: border-box;
 }
 
@@ -592,6 +605,35 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hero-poster-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding: 14rpx 24rpx 0;
+}
+
+.hero-poster-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  height: 62rpx;
+  padding: 0 34rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
+  box-shadow: 0 8rpx 22rpx rgba(245, 158, 11, 0.36);
+  box-sizing: border-box;
+}
+
+.hero-poster-btn__text {
+  color: #1c1917;
+  font-size: 25rpx;
+  font-weight: 700;
+  letter-spacing: 0.6rpx;
   white-space: nowrap;
 }
 

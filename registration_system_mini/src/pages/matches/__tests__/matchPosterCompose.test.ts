@@ -59,7 +59,9 @@ function createFakeCanvasEnv() {
       fillTexts.push(text);
     },
     measureText(text: string) {
-      return { width: text.length * 16 };
+      const m = /(\d+(?:\.\d+)?)px/.exec(ctx.font);
+      const sz = m ? Number(m[1]) : 16;
+      return { width: text.length * sz * 0.65 };
     },
     drawImage(img: { src?: string }, ...args: number[]) {
       const w = args.length >= 8 ? args[6]! : args[2] ?? 0;
@@ -153,6 +155,7 @@ describe("composeMatchFullPoster", () => {
         location: "滨江体育公园 2号场",
         feeLabel: "队费扣除",
         isPickupMatch: false,
+        presetId: "blackgold",
         miniCodeUrl: "https://oryjk.cn:18443/registration/match-mini-codes/real-code.png",
       };
 
@@ -191,6 +194,41 @@ describe("composeMatchFullPoster", () => {
     }
   });
 
+  test("renders default Warmup (对阵预热) poster layout with hexagonal VS cards, date/venue bar, and battle report mode", async () => {
+    const env = createFakeCanvasEnv();
+    try {
+      const path = await composeMatchFullPoster(
+        "match-full-poster-canvas",
+        {},
+        {
+          name: "2026春季贺岁杯",
+          publicationMode: "offline_confirmed",
+          playersPerTeam: 8,
+          homeTeamLabel: "洛悦御府",
+          homeShirtColor: "#ffffff",
+          homeShortsColor: "#111310",
+          awayTeamLabel: "云山竞技",
+          awayShirtColor: "#2f6bff",
+          startTime: "2026-12-08T12:20:00Z",
+          clockLabel: "20:20",
+          location: "悦享动运动公园",
+          feeLabel: "队费扣除",
+          miniCodeUrl: "https://oryjk.cn:18443/registration/match-mini-codes/real-code.png",
+        },
+        async (src) => ({ path: src, width: 1000, height: 800 }),
+      );
+      expect(path).toEqual("/tmp/full-poster.png");
+      expect(env.fillTexts.includes("对阵预热")).toEqual(true);
+      expect(env.fillTexts.includes("VS")).toEqual(true);
+      expect(env.fillTexts.includes("8人制足球赛")).toEqual(true);
+      expect(env.fillTexts.some((t) => t.includes("2026.12.08") && t.includes("20:20"))).toEqual(true);
+      expect(env.fillTexts.some((t) => t.includes("悦享动运动公园"))).toEqual(true);
+      expect(env.drawnImages.some((img) => img.src.includes("real-code.png"))).toEqual(true);
+    } finally {
+      env.restore();
+    }
+  });
+
   test("renders final score and battle report hint when match has recorded score", async () => {
     const env = createFakeCanvasEnv();
     try {
@@ -214,6 +252,7 @@ describe("composeMatchFullPoster", () => {
       );
 
       expect(path).toEqual("/tmp/full-poster.png");
+      expect(env.fillTexts.includes("赛果战报")).toEqual(true);
       expect(env.fillTexts.includes("3 : 2")).toEqual(true);
       expect(env.fillTexts.some((t) => t.includes("直达本场战报"))).toEqual(true);
     } finally {
@@ -259,11 +298,12 @@ describe("composeMatchFullPoster", () => {
     }
   });
 
-  test("supports all 10 built-in dark/light poster presets and overrides customBg when explicit preset selected", async () => {
-    expect(MATCH_POSTER_PRESETS.length).toEqual(10);
+  test("supports all 11 built-in poster presets (warmup default + 10 classic) and overrides customBg when explicit preset selected", async () => {
+    expect(MATCH_POSTER_PRESETS.length).toEqual(11);
+    expect(MATCH_POSTER_PRESETS[0]?.id).toEqual("warmup");
     expect(MATCH_POSTER_PRESETS.filter((p) => p.tone === "dark").length).toEqual(5);
-    expect(MATCH_POSTER_PRESETS.filter((p) => p.tone === "light").length).toEqual(5);
-    expect(buildPosterPresetOptions().length).toEqual(10);
+    expect(MATCH_POSTER_PRESETS.filter((p) => p.tone === "light").length).toEqual(6);
+    expect(buildPosterPresetOptions().length).toEqual(11);
     expect(buildPosterPresetOptions("https://example.com/custom.jpg")[0]?.id).toEqual("custom");
 
     for (const preset of MATCH_POSTER_PRESETS) {
