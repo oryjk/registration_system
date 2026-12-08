@@ -298,12 +298,13 @@ describe("composeMatchFullPoster", () => {
     }
   });
 
-  test("supports all 11 built-in poster presets (warmup default + 10 classic) and overrides customBg when explicit preset selected", async () => {
-    expect(MATCH_POSTER_PRESETS.length).toEqual(11);
+  test("supports all 12 built-in poster presets (2 commercial warmup/showdown + 10 classic) and overrides customBg when explicit preset selected", async () => {
+    expect(MATCH_POSTER_PRESETS.length).toEqual(12);
     expect(MATCH_POSTER_PRESETS[0]?.id).toEqual("warmup");
-    expect(MATCH_POSTER_PRESETS.filter((p) => p.tone === "dark").length).toEqual(5);
+    expect(MATCH_POSTER_PRESETS[1]?.id).toEqual("showdown");
+    expect(MATCH_POSTER_PRESETS.filter((p) => p.tone === "dark").length).toEqual(6);
     expect(MATCH_POSTER_PRESETS.filter((p) => p.tone === "light").length).toEqual(6);
-    expect(buildPosterPresetOptions().length).toEqual(11);
+    expect(buildPosterPresetOptions().length).toEqual(12);
     expect(buildPosterPresetOptions("https://example.com/custom.jpg")[0]?.id).toEqual("custom");
 
     for (const preset of MATCH_POSTER_PRESETS) {

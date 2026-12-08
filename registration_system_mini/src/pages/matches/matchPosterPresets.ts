@@ -2,6 +2,7 @@ import { POSTER_PRESET_BG_ASSETS } from "@/config/homeVisualAssets";
 
 export type MatchPosterBuiltinPresetId =
   | "warmup"
+  | "showdown"
   | "blackgold"
   | "emerald"
   | "arena"
@@ -19,6 +20,28 @@ export const DEFAULT_MATCH_POSTER_PRESET_ID: MatchPosterBuiltinPresetId = "warmu
 
 export type MatchPosterLayoutKind = "classic" | "warmup";
 
+/** 商业预热类底图（顶部动态标题 + 中部双白卡 + 底部信息栏与小程序码）的差异化排版/配色配置。 */
+export interface WarmupLayoutConfig {
+  cardMidY?: number;
+  titleY?: number;
+  pillY?: number;
+  barLayout?: "inline" | "dock";
+  barY?: number;
+  titleStrokeColor?: string;
+  titleGradient?: readonly [string, string, string];
+  underlineColor?: string;
+  pillBg?: string;
+  pillBorder?: string;
+  iconAccent?: string;
+  teamTextColor?: string;
+  kitTextColor?: string;
+  barBgStops?: readonly [string, string, string];
+  barBorderColor?: string;
+  barValueColor?: string;
+  tipBg?: string;
+  tipBorder?: string;
+}
+
 export interface MatchPosterPresetOption {
   id: MatchPosterPresetId;
   name: string;
@@ -31,6 +54,7 @@ export interface MatchPosterTheme {
   id: MatchPosterBuiltinPresetId;
   name: string;
   layout?: MatchPosterLayoutKind;
+  warmupConfig?: WarmupLayoutConfig;
   tone: "dark" | "light";
   bgUrl: string;
   accentColor: string;
@@ -85,7 +109,7 @@ export interface MatchPosterTheme {
 }
 
 /**
- * 11 套比赛邀请卡预置视觉主题（含默认「对阵预热」独立赛事横幅版式 + 10 套经典暗/亮主题，全部 MinIO v3 内容哈希托管）。
+ * 12 套比赛邀请卡预置视觉主题（含「对阵预热」「巅峰对决」2 套商业精修横幅版式 + 10 套经典暗/亮主题，全部 MinIO v3 内容哈希托管）。
  * 每套均针对其底图明暗与核心构图单独调校字色、描边与纵深留白。
  */
 export const MATCH_POSTER_PRESETS: readonly MatchPosterTheme[] = [
@@ -144,6 +168,84 @@ export const MATCH_POSTER_PRESETS: readonly MatchPosterTheme[] = [
     qrRing: ["#fde047", "#2563eb", "#16a34a"],
     qrShadow: "rgba(8, 30, 74, 0.42)",
     qrAccent: "#16a34a",
+    boardOffsetY: 0,
+    centerOffsetY: 0,
+  },
+  {
+    id: "showdown",
+    name: "巅峰对决",
+    layout: "warmup",
+    warmupConfig: {
+      cardMidY: 411,
+      titleY: 44,
+      pillY: 78,
+      barLayout: "dock",
+      barY: 558,
+      titleStrokeColor: "#061b2e",
+      titleGradient: ["#ffffff", "#fef3c7", "#fcd34d"],
+      underlineColor: "#fbbf24",
+      pillBg: "rgba(5, 36, 30, 0.90)",
+      pillBorder: "#fbbf24",
+      iconAccent: "#063b2d",
+      teamTextColor: "#062c22",
+      kitTextColor: "#0f766e",
+      barBgStops: ["rgba(4, 28, 22, 0.92)", "rgba(6, 48, 36, 0.90)", "rgba(4, 28, 22, 0.92)"],
+      barBorderColor: "rgba(251, 191, 36, 0.78)",
+      barValueColor: "#fde68a",
+      tipBg: "rgba(4, 24, 18, 0.82)",
+      tipBorder: "rgba(251, 191, 36, 0.62)",
+    },
+    tone: "dark",
+    bgUrl: POSTER_PRESET_BG_ASSETS.showdown,
+    accentColor: "#fbbf24",
+    baseBg: ["#061124", "#06291a"],
+    shadeStops: [
+      [0, "rgba(4, 14, 32, 0.14)"],
+      [0.48, "rgba(0, 0, 0, 0)"],
+      [0.74, "rgba(4, 24, 16, 0.04)"],
+      [1, "rgba(3, 18, 12, 0.28)"],
+    ],
+    topGlow: null,
+    showBokeh: false,
+    bokehColor: "251, 191, 36",
+    frameOuterColor: "#063b2d",
+    frameOuterWidth: 2.5,
+    frameInnerColor: "#fbbf24",
+    frameInnerWidth: 1.5,
+    wingLeft: "#fbbf24",
+    wingRight: "#22d3ee",
+    kickerColor: "#fde68a",
+    kickerShadow: "rgba(0, 0, 0, 0.65)",
+    titleStops: ["#ffffff", "#fef3c7", "#fcd34d"],
+    titleShadow: "rgba(0, 0, 0, 0.68)",
+    titleStroke: { color: "#061b2e", width: 6 },
+    haloHome: ["rgba(251, 191, 36, 0.36)", "rgba(251, 191, 36, 0)"],
+    haloAway: ["rgba(34, 211, 238, 0.36)", "rgba(34, 211, 238, 0)"],
+    teamNameColor: "#062c22",
+    teamNameShadow: "rgba(255, 255, 255, 0.4)",
+    kitPillBg: "rgba(6, 59, 45, 0.08)",
+    kitPillBorder: "rgba(6, 59, 45, 0.24)",
+    kitPillText: "#0f766e",
+    dateColor: "#fde68a",
+    dateShadow: "rgba(0, 0, 0, 0.55)",
+    clockStops: ["#ffffff", "#fef08a", "#f59e0b"],
+    clockShadow: "rgba(0, 0, 0, 0.72)",
+    statusPillBg: "rgba(5, 36, 30, 0.90)",
+    statusPillBorder: "#fbbf24",
+    statusPillText: "#ffffff",
+    footerBg: ["rgba(4, 28, 22, 0.92)", "rgba(4, 22, 18, 0.95)"],
+    footerBorder: "rgba(251, 191, 36, 0.78)",
+    footerHighlight: "rgba(254, 243, 199, 0.20)",
+    footerShadow: "rgba(0, 0, 0, 0.48)",
+    pinFill: "#ffffff",
+    pinDot: "#063b2d",
+    pinShadow: "rgba(0, 0, 0, 0.30)",
+    venueColor: "#fde68a",
+    metaColor: "#ffffff",
+    scanTipColor: "#ffffff",
+    qrRing: ["#fbbf24", "#10b981", "#22d3ee"],
+    qrShadow: "rgba(0, 0, 0, 0.55)",
+    qrAccent: "#10b981",
     boardOffsetY: 0,
     centerOffsetY: 0,
   },
