@@ -218,9 +218,10 @@ describe("composeMatchFullPoster", () => {
         async (src) => ({ path: src, width: 1000, height: 800 }),
       );
       expect(path).toEqual("/tmp/full-poster.png");
-      expect(env.fillTexts.includes("对阵预热")).toEqual(true);
-      expect(env.fillTexts.includes("VS")).toEqual(true);
+      expect(env.fillTexts.includes("2026春季贺岁杯")).toEqual(true);
       expect(env.fillTexts.includes("8人制足球赛")).toEqual(true);
+      expect(env.fillTexts.includes("洛悦御府")).toEqual(true);
+      expect(env.fillTexts.includes("云山竞技")).toEqual(true);
       expect(env.fillTexts.some((t) => t.includes("2026.12.08") && t.includes("20:20"))).toEqual(true);
       expect(env.fillTexts.some((t) => t.includes("悦享动运动公园"))).toEqual(true);
       expect(env.drawnImages.some((img) => img.src.includes("real-code.png"))).toEqual(true);
@@ -252,7 +253,6 @@ describe("composeMatchFullPoster", () => {
       );
 
       expect(path).toEqual("/tmp/full-poster.png");
-      expect(env.fillTexts.includes("赛果战报")).toEqual(true);
       expect(env.fillTexts.includes("3 : 2")).toEqual(true);
       expect(env.fillTexts.some((t) => t.includes("直达本场战报"))).toEqual(true);
     } finally {

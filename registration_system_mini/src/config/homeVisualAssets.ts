@@ -28,7 +28,7 @@ export const HOME_REDESIGN_VISUAL_ASSETS = {
 
 /** 比赛邀请卡 11 套预置背景底图（MinIO v3 内容哈希永久缓存，不打入小程序包）。 */
 export const POSTER_PRESET_BG_ASSETS = {
-  warmup: `${publicAssetOrigin}/registration/static/home/visuals/v3/a25e072bd176dbd6272d02bc.jpg`,
+  warmup: `${publicAssetOrigin}/registration/static/home/visuals/v3/143aec9d236560f6364dc2e0.jpg`,
   blackgold: `${publicAssetOrigin}/registration/static/home/visuals/v3/393dddc11e1d53bebccce3a1.jpg`,
   emerald: `${publicAssetOrigin}/registration/static/home/visuals/v3/05c69d1fc87dee646cfb7948.jpg`,
   arena: `${publicAssetOrigin}/registration/static/home/visuals/v3/7ebe123c7b3c6178fbc849bf.jpg`,
