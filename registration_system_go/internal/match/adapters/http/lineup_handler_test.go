@@ -193,16 +193,6 @@ func TestLineupHandlerGetSaveAndMiniCode(t *testing.T) {
 	if detailCodeResp.Code != http.StatusOK || service.miniCodeEnv != "develop" || !bytes.Contains(detailCodeResp.Body.Bytes(), []byte(`"image_url":"https://cdn.example.com/lineup-code.png"`)) {
 		t.Fatalf("detail mini-code 响应异常 %d env=%q body=%s", detailCodeResp.Code, service.miniCodeEnv, detailCodeResp.Body.String())
 	}
-
-	// 4.5 本地存储返回相对路径 /uploads/... 时自动补全当前请求的 scheme+host
-	service.miniCodeURL = "/uploads/static/share/mini-codes/v1/develop/local.png"
-	req := httptest.NewRequest(http.MethodGet, "http://172.16.60.233:18081/matches/"+matchID.String()+"/mini-code?env=develop", nil)
-	req.Header.Set("Authorization", "Bearer ok")
-	localRec := httptest.NewRecorder()
-	router.ServeHTTP(localRec, req)
-	if localRec.Code != http.StatusOK || !bytes.Contains(localRec.Body.Bytes(), []byte(`"image_url":"http://172.16.60.233:18081/uploads/static/share/mini-codes/v1/develop/local.png"`)) {
-		t.Fatalf("本地相对路径 mini-code 补全异常 %d body=%s", localRec.Code, localRec.Body.String())
-	}
 }
 
 func TestLineupHandlerRejectsInvalidInputAndMapsErrors(t *testing.T) {

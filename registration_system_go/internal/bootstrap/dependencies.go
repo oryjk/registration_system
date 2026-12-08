@@ -195,7 +195,7 @@ func BuildDependencies(ctx context.Context, config Config) (Dependencies, func()
 	appTeamSelfHandler := teamhttp.NewAppSelfHandler(appTeamSelfService)
 	appTeamInviteService := teamapplication.NewAppInviteService(teamRepository, []byte(config.JWTSecret))
 	appTeamInviteHandler := teamhttp.NewAppInviteHandler(appTeamInviteService)
-	honorCodes := wechatcode.New(&http.Client{Timeout: 20 * time.Second}, "https://api.weixin.qq.com", config.WechatAppID, config.WechatAppSecret, buildMiniCodeStore(config))
+	honorCodes := wechatcode.New(&http.Client{Timeout: 20 * time.Second}, "https://api.weixin.qq.com", config.WechatAppID, config.WechatAppSecret, buildSystemAssetStore(config))
 	honorShareHandler := teamhttp.NewHonorShareHandler(teamapplication.NewHonorShareService(teamRepository, honorCodes))
 	miniLinkHandler := minilinkhttp.NewHandler(minilinkapplication.NewService(honorCodes))
 	matchLineups := matchapplication.NewLineupService(matchRepository, teamService, honorCodes, matchClock)
@@ -304,18 +304,6 @@ func buildTeamLogoStore(config Config) teamapplication.TeamLogoStore {
 		return store
 	}
 	return logostore.NewLocal(config.UploadDir, config.PublicBaseURL)
-}
-
-// buildMiniCodeStore 优先复用 MinIO 对象存储；未配置 MinIO 时（本地开发）回退到本地 uploads 目录，
-// 避免开发环境下详情页/排阵/荣誉分享小程序码接口报 500。
-func buildMiniCodeStore(config Config) wechatcode.Store {
-	if store := buildSystemAssetStore(config); store != nil {
-		return store
-	}
-	if strings.TrimSpace(config.UploadDir) != "" {
-		return wechatcode.NewLocalStore(config.UploadDir, config.PublicBaseURL)
-	}
-	return nil
 }
 
 // buildSystemAssetStore 按 UPLOAD_STORAGE_BACKEND 提供首页运营资源的对象存储；
