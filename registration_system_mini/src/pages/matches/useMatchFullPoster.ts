@@ -92,15 +92,19 @@ function serializePosterInputKey(input: MatchFullPosterInput | null, presetId: M
   ]);
 }
 
+export type MatchPosterModalMode = "poster" | "share";
+
 /**
  * 微信小程序比赛邀请卡与微信转发卡片统一引擎：
- * - 弹窗内支持 750×680 全幅海报左右滑动切换 10 套风格与会话缓存；
- * - 后台同步按当前风格合成 850×680（5:4）同款转发卡片，分享给好友与海报完全一致。
+ * - 弹窗内支持 750×680 全幅海报左右滑动切换全部预置风格与会话缓存；
+ * - 后台同步按当前风格合成 850×680（5:4）同款转发卡片，并按风格缓存，
+ *   点击「分享」或「一键生成海报」均可自由切换 12 套样式并直接转发同款微信卡片。
  */
 export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
   const canvasId = options.canvasId || MATCH_FULL_POSTER_CANVAS_ID;
   const shareCardCanvasId = options.shareCardCanvasId || MATCH_SHARE_CARD_CANVAS_ID;
   const modalVisible = ref(false);
+  const modalMode = ref<MatchPosterModalMode>("poster");
   const posterImagePath = ref("");
   /** 本次打开弹窗期间按风格 ID 缓存已合成的临时图路径，左右回滑零延迟秒出。 */
   const posterImagePaths = ref<Record<string, string>>({});
@@ -108,9 +112,10 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
   const errorMessage = ref("");
   const selectedPresetId = ref<MatchPosterPresetId>(readStoredBuiltinPreset());
 
-  // 微信转发 5:4 同款海报卡片状态
+  // 微信转发 5:4 同款海报卡片状态（按 renderKey 缓存，切回已选样式零延迟命中）
   const composedShareCardPath = ref("");
   const composedShareCardKey = ref("");
+  const shareCardImagePaths = ref<Record<string, string>>({});
 
   const presetOptions = computed(() =>
     buildPosterPresetOptions(options.posterInput.value?.customBgImageUrl),
@@ -130,11 +135,28 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
 
   const shareCardImageUrl = computed(() => {
     // #ifdef MP-WEIXIN
+    const cachedByKey = shareCardImagePaths.value[shareCardRenderKey.value];
+    if (cachedByKey) return cachedByKey;
     if (composedShareCardPath.value && composedShareCardKey.value === shareCardRenderKey.value) {
       return composedShareCardPath.value;
     }
+    // 若 5:4 卡片仍在后台合成中，但当前风格的全幅海报已就绪，优先使用当前风格海报，避免退回默认静态封面。
+    const activePoster = posterImagePaths.value[effectiveSharePresetId.value];
+    if (activePoster) return activePoster;
     // #endif
     return options.fallbackShareImageUrl?.value ?? "";
+  });
+
+  const shareCardReady = computed(() => {
+    // #ifdef MP-WEIXIN
+    if (shareCardImagePaths.value[shareCardRenderKey.value]) return true;
+    if (composedShareCardPath.value && composedShareCardKey.value === shareCardRenderKey.value) return true;
+    if (posterImagePaths.value[effectiveSharePresetId.value]) return true;
+    return false;
+    // #endif
+    // #ifndef MP-WEIXIN
+    return true;
+    // #endif
   });
 
   let renderVersion = 0;
@@ -184,8 +206,20 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
 
     // #ifdef MP-WEIXIN
     const force = !!refreshOptions?.force;
+    const cachedShare = !force ? shareCardImagePaths.value[key] : "";
+    if (cachedShare) {
+      composedShareCardPath.value = cachedShare;
+      composedShareCardKey.value = key;
+      lastQueuedShareKey = key;
+      return;
+    }
     if (!force && (key === lastQueuedShareKey || (key === composedShareCardKey.value && composedShareCardPath.value))) {
       return;
+    }
+    if (force) {
+      const nextMap = { ...shareCardImagePaths.value };
+      delete nextMap[key];
+      shareCardImagePaths.value = nextMap;
     }
     if (force && input.customBgImageUrl?.trim()) {
       imageLoader.evict(input.customBgImageUrl.trim());
@@ -221,6 +255,10 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
       if (!disposed && version === shareRenderVersion && shareCardRenderKey.value === key) {
         composedShareCardPath.value = tempPath;
         composedShareCardKey.value = key;
+        shareCardImagePaths.value = {
+          ...shareCardImagePaths.value,
+          [key]: tempPath,
+        };
       }
     } catch {
       if (version === shareRenderVersion && lastQueuedShareKey === key) {
@@ -308,10 +346,11 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
     return posterImagePaths.value[selectedPresetId.value] || posterImagePath.value || "";
   }
 
-  async function openPosterModal() {
+  async function openModalWithMode(mode: MatchPosterModalMode) {
     const input = options.posterInput.value;
     if (!input) return;
 
+    modalMode.value = mode;
     // 每次重新打开弹窗清空旧图缓存，确保展示最新比赛时间、球服与比分。
     posterImagePaths.value = {};
     posterImagePath.value = "";
@@ -324,7 +363,18 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
     }
 
     modalVisible.value = true;
-    await renderPosterWithPreset(selectedPresetId.value, true);
+    await Promise.all([
+      renderPosterWithPreset(selectedPresetId.value, true),
+      refreshShareCard(),
+    ]);
+  }
+
+  async function openPosterModal() {
+    await openModalWithMode("poster");
+  }
+
+  async function openShareModal() {
+    await openModalWithMode("share");
   }
 
   async function selectPreset(presetId: MatchPosterPresetId) {
@@ -473,8 +523,10 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
     canvasId,
     shareCardCanvasId,
     shareCardImageUrl,
+    shareCardReady,
     refreshShareCard,
     modalVisible,
+    modalMode,
     posterImagePath,
     posterImagePaths,
     isGenerating,
@@ -482,6 +534,7 @@ export function useMatchFullPoster(options: UseMatchFullPosterOptions) {
     presetOptions,
     selectedPresetId,
     openPosterModal,
+    openShareModal,
     retryPoster,
     selectPreset,
     closePosterModal,

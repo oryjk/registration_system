@@ -466,7 +466,46 @@ export async function composeMatchFullPoster(
 
   const backdrop = (preferCustomBg ? customBg : null) || presetBg || fallbackHeroBg;
   if (backdrop) {
-    drawCoverImage(ctx, backdrop, 0, 0, canvasW, canvasH, 0.5);
+    if (theme.layout === "warmup" && !preferCustomBg && isShare54 && offsetX > 0) {
+      // 商业预热底图按 750×680 精准留白：在 850×680（5:4 微信转发卡片）上居中 1:1 绘主画幅，
+      // 左右各 50px 用边缘镜像自然延展全出血，保证双白卡、足球与底部小程序码零裁剪、零错位。
+      const stripSrcW = Math.min(backdrop.width * 0.12, Math.max(1, Math.round((offsetX / W) * backdrop.width)));
+      ctx.save();
+      ctx.translate(offsetX, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(
+        backdrop.image as unknown as CanvasImageSource,
+        0,
+        0,
+        stripSrcW,
+        backdrop.height,
+        0,
+        0,
+        offsetX + 1,
+        canvasH,
+      );
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(offsetX + W, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(
+        backdrop.image as unknown as CanvasImageSource,
+        backdrop.width - stripSrcW,
+        0,
+        stripSrcW,
+        backdrop.height,
+        -offsetX - 1,
+        0,
+        offsetX + 1,
+        canvasH,
+      );
+      ctx.restore();
+
+      drawCoverImage(ctx, backdrop, offsetX, 0, W, H, 0.5);
+    } else {
+      drawCoverImage(ctx, backdrop, 0, 0, canvasW, canvasH, 0.5);
+    }
   }
 
   // 主题自适应压暗/柔光遮罩

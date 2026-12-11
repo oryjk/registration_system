@@ -3,15 +3,31 @@ import { computed } from "vue";
 import AppIcon from "@/components/ui/AppIcon.vue";
 import type { MatchPosterPresetId, MatchPosterPresetOption } from "../matchPosterPresets";
 
-const props = defineProps<{
-  visible: boolean;
-  imagePath: string;
-  imagePaths: Record<string, string>;
-  isGenerating: boolean;
-  errorMessage: string;
-  presets: readonly MatchPosterPresetOption[];
-  selectedPresetId: MatchPosterPresetId;
-}>();
+const props = withDefaults(
+  defineProps<{
+    visible: boolean;
+    mode?: "poster" | "share";
+    shareCardReady?: boolean;
+    imagePath: string;
+    imagePaths: Record<string, string>;
+    isGenerating: boolean;
+    errorMessage: string;
+    presets: readonly MatchPosterPresetOption[];
+    selectedPresetId: MatchPosterPresetId;
+  }>(),
+  {
+    mode: "poster",
+    shareCardReady: true,
+  },
+);
+
+const isShareMode = computed(() => props.mode === "share");
+const modalTitle = computed(() => (isShareMode.value ? "选择微信分享样式" : "比赛邀请卡"));
+const modalHint = computed(() =>
+  isShareMode.value
+    ? "左右滑动切换样式 · 微信转发卡片将直接展示当前选中样式"
+    : "左右滑动切换风格 · 支持转发微信卡片、发原图或保存",
+);
 
 const emit = defineEmits<{
   (event: "close"): void;
@@ -53,7 +69,7 @@ function stepPreset(delta: -1 | 1) {
   <view v-if="visible" class="poster-overlay" @tap="emit('close')">
     <view class="poster-modal" @tap.stop>
       <view class="poster-modal__top">
-        <text class="poster-modal__title">比赛邀请卡</text>
+        <text class="poster-modal__title">{{ modalTitle }}</text>
         <view class="poster-modal__close" hover-class="poster-modal__close--pressed" @tap="emit('close')">
           <AppIcon name="x" size="30rpx" tone="inverse" />
         </view>
@@ -137,9 +153,57 @@ function stepPreset(delta: -1 | 1) {
         </view>
       </view>
 
-      <text class="poster-hint">左右滑动切换风格 · 长按或点击下方发送 / 保存</text>
+      <text class="poster-hint">{{ modalHint }}</text>
 
-      <view class="poster-actions">
+      <!-- 分享模式：突出「转发当前样式给微信好友/群」（open-type="share"），下方附带原图/相册快捷项 -->
+      <view v-if="isShareMode" class="poster-actions poster-actions--share">
+        <button
+          class="poster-share-primary-btn"
+          open-type="share"
+          hover-class="poster-btn--pressed"
+          :disabled="!shareCardReady"
+        >
+          <AppIcon name="share-2" size="32rpx" tone="inverse" />
+          <text class="poster-share-primary-btn__text">
+            {{ shareCardReady ? "转发当前样式给微信好友 / 群" : "正在生成当前分享卡片…" }}
+          </text>
+        </button>
+
+        <view class="poster-share-secondary-row">
+          <button
+            class="poster-share-secondary-btn"
+            hover-class="poster-btn--pressed"
+            @tap="emit('shareFriends')"
+          >
+            <AppIcon name="send" size="26rpx" />
+            <text class="poster-share-secondary-btn__text">发海报原图</text>
+          </button>
+          <view class="poster-share-secondary-divider" aria-hidden="true" />
+          <button
+            class="poster-share-secondary-btn"
+            hover-class="poster-btn--pressed"
+            @tap="emit('saveAlbum')"
+          >
+            <AppIcon name="image" size="26rpx" />
+            <text class="poster-share-secondary-btn__text">保存到相册</text>
+          </button>
+        </view>
+      </view>
+
+      <!-- 海报模式：三列并行支持「发微信卡片」「发海报原图」「保存到相册」 -->
+      <view v-else class="poster-actions poster-actions--triple">
+        <button
+          class="poster-action-btn"
+          open-type="share"
+          hover-class="poster-btn--pressed"
+          :disabled="!shareCardReady"
+        >
+          <view class="poster-action-circle poster-action-circle--card">
+            <AppIcon name="share-2" size="36rpx" tone="inverse" />
+          </view>
+          <text class="poster-action-label">发微信卡片</text>
+        </button>
+
         <button
           class="poster-action-btn"
           hover-class="poster-btn--pressed"
@@ -148,7 +212,7 @@ function stepPreset(delta: -1 | 1) {
           <view class="poster-action-circle poster-action-circle--wechat">
             <AppIcon name="send" size="36rpx" tone="inverse" />
           </view>
-          <text class="poster-action-label">发给群 / 好友</text>
+          <text class="poster-action-label">发海报原图</text>
         </button>
 
         <button
@@ -398,10 +462,94 @@ function stepPreset(delta: -1 | 1) {
   background: rgba(255, 255, 255, 0.98);
   border-radius: 30rpx;
   padding: 22rpx 20rpx 18rpx;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16rpx;
   box-sizing: border-box;
+}
+
+.poster-actions--triple {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12rpx;
+}
+
+.poster-actions--share {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+  padding: 20rpx 22rpx 16rpx;
+}
+
+.poster-share-primary-btn {
+  margin: 0;
+  width: 100%;
+  height: 86rpx;
+  padding: 0 28rpx;
+  border: 0;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #16b954 0%, #059669 100%);
+  box-shadow: 0 12rpx 26rpx rgba(22, 185, 84, 0.34);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
+.poster-share-primary-btn::after {
+  border: 0;
+}
+
+.poster-share-primary-btn[disabled] {
+  opacity: 0.62;
+}
+
+.poster-share-primary-btn__text {
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 700;
+  letter-spacing: 0.4rpx;
+}
+
+.poster-share-secondary-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+}
+
+.poster-share-secondary-btn {
+  flex: 1;
+  margin: 0;
+  height: 58rpx;
+  padding: 0 12rpx;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  line-height: 1;
+}
+
+.poster-share-secondary-btn::after {
+  border: 0;
+}
+
+.poster-share-secondary-btn__text {
+  color: #334155;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.poster-share-secondary-divider {
+  width: 2rpx;
+  height: 24rpx;
+  background: rgba(148, 163, 184, 0.45);
+}
+
+.poster-action-circle--card {
+  background: linear-gradient(135deg, #16b954 0%, #10b981 100%);
+  box-shadow: 0 10rpx 24rpx rgba(22, 185, 84, 0.34);
 }
 
 .poster-action-btn {
@@ -434,13 +582,13 @@ function stepPreset(delta: -1 | 1) {
 }
 
 .poster-action-circle--wechat {
-  background: #16b954;
-  box-shadow: 0 10rpx 24rpx rgba(22, 185, 84, 0.32);
+  background: #2563eb;
+  box-shadow: 0 10rpx 24rpx rgba(37, 99, 235, 0.30);
 }
 
 .poster-action-circle--album {
-  background: #059669;
-  box-shadow: 0 10rpx 24rpx rgba(16, 185, 129, 0.28);
+  background: #0f766e;
+  box-shadow: 0 10rpx 24rpx rgba(15, 118, 110, 0.28);
 }
 
 .poster-action-label {

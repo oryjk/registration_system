@@ -686,6 +686,7 @@ const metaPageStyle = computed(() => {
           :submitting-payment="submittingPayment"
           :has-recorded-score="!!matchScore.recordedScore.value"
           @open-poster="void mpRedesign.fullPoster.openPosterModal()"
+          @open-share="void mpRedesign.fullPoster.openShareModal()"
           @pay-registration="handlePayRegistration"
           @select-individual-signup="handleSelectIndividualSignup"
           @cancel-pickup="void mpRedesign.handleCancelPickupFromBar()"
@@ -708,6 +709,8 @@ const metaPageStyle = computed(() => {
 
       <MatchPosterModal
         :visible="mpRedesign.fullPoster.modalVisible.value"
+        :mode="mpRedesign.fullPoster.modalMode.value"
+        :share-card-ready="mpRedesign.fullPoster.shareCardReady.value"
         :image-path="mpRedesign.fullPoster.posterImagePath.value"
         :image-paths="mpRedesign.fullPoster.posterImagePaths.value"
         :is-generating="mpRedesign.fullPoster.isGenerating.value"

@@ -23,6 +23,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (event: "openPoster"): void;
+  (event: "openShare"): void;
   (event: "payRegistration"): void;
   (event: "selectIndividualSignup"): void;
   (event: "cancelPickup"): void;
@@ -103,11 +104,11 @@ const dockStatus = computed(() => {
     </view>
 
     <view class="sticky-bar">
-    <!-- 独立微信卡片分享按钮（纯白无边框轻量图标操作；海报入口已上提至顶部战报 Hero「一键生成海报」） -->
+    <!-- 独立微信卡片分享按钮：点击弹出 12 套海报样式选择器，选好样式后一键转发同款微信卡片 -->
     <button
       class="bar-icon-btn bar-icon-btn--share"
-      open-type="share"
       hover-class="bar-btn--pressed"
+      @tap="emit('openShare')"
     >
       <AppIcon name="share-2" size="38rpx" />
       <text class="bar-icon-btn__label">分享</text>
