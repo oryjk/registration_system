@@ -150,7 +150,8 @@ func BuildDependencies(ctx context.Context, config Config) (Dependencies, func()
 	teamApplications := matchapplication.NewTeamApplicationService(matchRepository, teamService, matchClock)
 	teamApplicationHandler := matchhttp.NewTeamApplicationHandler(teamApplications)
 	userRegistrations := matchapplication.NewUserRegistrationService(matchRepository, matchClock)
-	userRegistrationHandler := matchhttp.NewUserRegistrationHandler(userRegistrations)
+	teamMemberRegistrations := matchapplication.NewTeamMemberRegistrationService(matchRepository, teamService, appUserService, matchClock)
+	userRegistrationHandler := matchhttp.NewUserRegistrationHandler(userRegistrations).WithMemberManager(teamMemberRegistrations)
 
 	paymentRepository := paymentpostgres.NewRepository(pool)
 	var paymentGateway paymentports.Gateway

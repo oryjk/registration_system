@@ -156,4 +156,51 @@ func (f *fakeUserRegistrationService) Delete(_ context.Context, actor sharedauth
 	return f.registration, f.err
 }
 
+func TestUserRegistrationMemberManagePatchRoute(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	matchID, groupID := uuid.New(), uuid.New()
+	updatedAt := time.Date(2026, 12, 12, 3, 0, 0, 0, time.UTC)
+	memberSvc := &fakeTeamMemberRegistrationService{registration: domain.Registration{
+		ID: uuid.New(), GroupID: groupID, UserID: 55, Status: domain.RegistrationLeave,
+		RegistrationCount: 1, CreatedAt: updatedAt, UpdatedAt: updatedAt,
+	}}
+	router := gin.New()
+	routes := router.Group("")
+	routes.Use(authhttp.NewMiddleware(fakeUserTokens{}).RequireUser())
+	NewUserRegistrationHandler(&fakeUserRegistrationService{}).WithMemberManager(memberSvc).RegisterRoutes(routes)
+
+	req := httptest.NewRequest(http.MethodPatch, "/matches/"+matchID.String()+"/groups/"+groupID.String()+"/registrations/55", bytes.NewBufferString(`{"status":"leave"}`))
+	req.Header.Set("Authorization", "Bearer user-token")
+	req.Header.Set("Content-Type", "application/json")
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK || memberSvc.userID != 55 || memberSvc.status != domain.RegistrationLeave || !bytes.Contains(rec.Body.Bytes(), []byte(`"status":"leave"`)) {
+		t.Fatalf("patch member failed: code=%d userID=%d status=%s body=%s", rec.Code, memberSvc.userID, memberSvc.status, rec.Body.String())
+	}
+
+	// 非法 user_id 拦截
+	badReq := httptest.NewRequest(http.MethodPatch, "/matches/"+matchID.String()+"/groups/"+groupID.String()+"/registrations/0", bytes.NewBufferString(`{"status":"attending"}`))
+	badReq.Header.Set("Authorization", "Bearer user-token")
+	badReq.Header.Set("Content-Type", "application/json")
+	badRec := httptest.NewRecorder()
+	router.ServeHTTP(badRec, badReq)
+	if badRec.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("expected 422 for invalid user_id, got %d", badRec.Code)
+	}
+}
+
+type fakeTeamMemberRegistrationService struct {
+	registration domain.Registration
+	err          error
+	userID       int64
+	status       domain.RegistrationStatus
+}
+
+func (f *fakeTeamMemberRegistrationService) Put(_ context.Context, _ sharedauth.Actor, _, _ uuid.UUID, userID int64, status domain.RegistrationStatus) (domain.Registration, error) {
+	f.userID = userID
+	f.status = status
+	return f.registration, f.err
+}
+
 var _ UserRegistrationUseCase = (*fakeUserRegistrationService)(nil)
+var _ TeamMemberRegistrationUseCase = (*fakeTeamMemberRegistrationService)(nil)

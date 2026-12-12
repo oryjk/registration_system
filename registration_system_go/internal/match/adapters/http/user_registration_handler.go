@@ -2,6 +2,7 @@ package matchhttp
 
 import (
 	"context"
+	"strconv"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -18,8 +19,13 @@ type UserRegistrationUseCase interface {
 	Delete(context.Context, sharedauth.Actor, uuid.UUID, uuid.UUID) (domain.Registration, error)
 }
 
+type TeamMemberRegistrationUseCase interface {
+	Put(context.Context, sharedauth.Actor, uuid.UUID, uuid.UUID, int64, domain.RegistrationStatus) (domain.Registration, error)
+}
+
 type UserRegistrationHandler struct {
-	service UserRegistrationUseCase
+	service       UserRegistrationUseCase
+	memberService TeamMemberRegistrationUseCase
 }
 
 type MyRegistrationRequest struct {
@@ -38,6 +44,11 @@ type MyRegistrationResponse struct {
 
 func NewUserRegistrationHandler(service UserRegistrationUseCase) *UserRegistrationHandler {
 	return &UserRegistrationHandler{service: service}
+}
+
+func (h *UserRegistrationHandler) WithMemberManager(service TeamMemberRegistrationUseCase) *UserRegistrationHandler {
+	h.memberService = service
+	return h
 }
 
 func (h *UserRegistrationHandler) Put(c *gin.Context) {
@@ -73,10 +84,40 @@ func (h *UserRegistrationHandler) Delete(c *gin.Context) {
 	sharedhttpapi.WriteSuccess(c, mapMyRegistration(registration))
 }
 
+func (h *UserRegistrationHandler) PutMemberRegistration(c *gin.Context) {
+	actor, matchID, groupID, ok := userRegistrationRouteContext(c)
+	if !ok {
+		return
+	}
+	if h.memberService == nil {
+		sharedhttpapi.WriteError(c, sharederror.New(sharederror.KindInternal, "队员报名管理服务未初始化"))
+		return
+	}
+	userID, err := strconv.ParseInt(c.Param("user_id"), 10, 64)
+	if err != nil || userID <= 0 {
+		sharedhttpapi.WriteError(c, sharederror.New(sharederror.KindValidation, "队员 ID 无效"))
+		return
+	}
+	var request struct {
+		Status domain.RegistrationStatus `json:"status" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&request); err != nil {
+		sharedhttpapi.WriteError(c, sharederror.New(sharederror.KindValidation, "报名状态不完整"))
+		return
+	}
+	registration, err := h.memberService.Put(c.Request.Context(), actor, matchID, groupID, userID, request.Status)
+	if err != nil {
+		sharedhttpapi.WriteError(c, err)
+		return
+	}
+	sharedhttpapi.WriteSuccess(c, mapMyRegistration(registration))
+}
+
 func (h *UserRegistrationHandler) RegisterRoutes(group *gin.RouterGroup) {
 	path := "/matches/:id/groups/:group_id/my-registration"
 	group.PUT(path, h.Put)
 	group.DELETE(path, h.Delete)
+	group.PATCH("/matches/:id/groups/:group_id/registrations/:user_id", h.PutMemberRegistration)
 }
 
 func userRegistrationRouteContext(c *gin.Context) (sharedauth.Actor, uuid.UUID, uuid.UUID, bool) {

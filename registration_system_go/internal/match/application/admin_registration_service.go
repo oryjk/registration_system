@@ -24,6 +24,18 @@ func (s AdminRegistrationService) Put(ctx context.Context, actor sharedauth.Acto
 	if !actor.IsAdmin() {
 		return domain.Registration{}, sharederror.ErrForbidden
 	}
+	return putTeamMemberRegistration(ctx, s.repository, s.clock, matchID, groupID, userID, status, nil)
+}
+
+func putTeamMemberRegistration(
+	ctx context.Context,
+	repository ports.UserRegistrationRepository,
+	clock ports.Clock,
+	matchID, groupID uuid.UUID,
+	userID int64,
+	status domain.RegistrationStatus,
+	authorizeTeam func(context.Context, int64) error,
+) (domain.Registration, error) {
 	if matchID == uuid.Nil || groupID == uuid.Nil || userID <= 0 {
 		return domain.Registration{}, sharederror.New(sharederror.KindValidation, "比赛、报名组或队员无效")
 	}
@@ -31,9 +43,9 @@ func (s AdminRegistrationService) Put(ctx context.Context, actor sharedauth.Acto
 	if !status.IsAdminEditable() {
 		return domain.Registration{}, sharederror.New(sharederror.KindValidation, "报名状态无效")
 	}
-	now := s.clock.Now()
+	now := clock.Now()
 	var result domain.Registration
-	err := s.repository.WithinUserRegistrationTransaction(ctx, func(tx ports.UserRegistrationTransaction) error {
+	err := repository.WithinUserRegistrationTransaction(ctx, func(tx ports.UserRegistrationTransaction) error {
 		match, group, err := loadUserRegistrationContext(ctx, tx, matchID, groupID)
 		if err != nil {
 			return err
@@ -43,6 +55,11 @@ func (s AdminRegistrationService) Put(ctx context.Context, actor sharedauth.Acto
 		}
 		if err := authorizeAdminTeamRegistration(ctx, tx, match, group, userID); err != nil {
 			return err
+		}
+		if authorizeTeam != nil {
+			if err := authorizeTeam(ctx, *group.TeamID); err != nil {
+				return err
+			}
 		}
 		current, found, err := tx.FindUserRegistrationForUpdate(ctx, groupID, userID)
 		if err != nil {
