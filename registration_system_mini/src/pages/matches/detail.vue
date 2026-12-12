@@ -26,6 +26,7 @@ import MatchSignupTab from "./components/MatchSignupTab.vue";
 import MatchLineupTab from "./components/MatchLineupTab.vue";
 import MatchInfoTab from "./components/MatchInfoTab.vue";
 import MatchManageTab from "./components/MatchManageTab.vue";
+import MatchManageRosterCard from "./components/MatchManageRosterCard.vue";
 import MatchDetailStickyBar from "./components/MatchDetailStickyBar.vue";
 import MatchRosterSheet from "./components/MatchRosterSheet.vue";
 import MatchPosterModal from "./components/MatchPosterModal.vue";
@@ -131,6 +132,9 @@ const {
   handleCancelSecondary,
   handleCancelClose,
   matchScore,
+  canManageTeamRegistrations,
+  updatingMemberUserId,
+  handleManageTeamMemberStatus,
   loadPageData,
 } = useMatchDetailPage();
 
@@ -318,6 +322,7 @@ const mpRedesign = useMatchDetailRedesign({
   matchApplications,
   canEditMatch,
   canManageApplications,
+  canManageTeamRegistrations,
   canRecordScore: matchScore.canRecordScore,
   recordedScore: matchScore.recordedScore,
   canManageShareBg: shareBg.canManageShareBg,
@@ -632,6 +637,16 @@ const metaPageStyle = computed(() => {
                     @open-finish="handleOpenFinishDialog"
                     @cancel-match="handleCancelMatch"
                   >
+                    <template #roster>
+                      <MatchManageRosterCard
+                        v-if="canManageTeamRegistrations"
+                        :team-name="mpRedesign.myRegistrationTeamLabel.value"
+                        :groups="teamMemberRegistrationGroups"
+                        :disabled="match.status === 3"
+                        :updating-user-id="updatingMemberUserId"
+                        @change-status="void handleManageTeamMemberStatus($event)"
+                      />
+                    </template>
                     <template #applications>
                       <MatchTeamApplications
                         v-if="canManageApplications"

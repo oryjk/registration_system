@@ -183,6 +183,26 @@ export function cancelMyMatchRegistration(matchId: string, groupId: string) {
   });
 }
 
+export type TeamMemberManageRegistrationStatus = Extract<
+  AppMatchRegistration["status"],
+  "attending" | "leave" | "unknown" | "absent"
+>;
+
+/** 球队管理者（队长/领队）或比赛管理员在详情管理页代改本队队员的报名状态。 */
+export function updateTeamMemberRegistration(
+  matchId: string,
+  groupId: string,
+  userId: number,
+  status: TeamMemberManageRegistrationStatus,
+) {
+  return requestApi<AppMatchRegistration>({
+    url: `/matches/${matchId}/groups/${groupId}/registrations/${userId}`,
+    method: "PATCH",
+    data: { status },
+    auth: true,
+  });
+}
+
 /** 比赛结算摘要；未结算时 items 为可扣名单并预填人均费，需结算管理权限。 */
 export function getMatchSettlement(matchId: string) {
   return requestApi<BackendMatchSettlementSummary>({

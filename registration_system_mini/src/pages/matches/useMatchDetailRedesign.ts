@@ -38,6 +38,7 @@ export interface UseMatchDetailRedesignOptions {
   matchApplications: MaybeReadonlyRef<AppTeamApplication[]>;
   canEditMatch: MaybeReadonlyRef<boolean>;
   canManageApplications: MaybeReadonlyRef<boolean>;
+  canManageTeamRegistrations?: MaybeReadonlyRef<boolean>;
   canRecordScore: MaybeReadonlyRef<boolean>;
   recordedScore: MaybeReadonlyRef<{ host: number; away: number } | null>;
   canManageShareBg: MaybeReadonlyRef<boolean>;
@@ -77,6 +78,7 @@ export function useMatchDetailRedesign(options: UseMatchDetailRedesignOptions) {
     () =>
       options.canEditMatch.value ||
       options.canManageApplications.value ||
+      Boolean(options.canManageTeamRegistrations?.value) ||
       options.canRecordScore.value ||
       options.canManageShareBg.value ||
       ((options.canFinishMatch.value || options.canCancelMatch.value) && !!options.sourceMatch.value),

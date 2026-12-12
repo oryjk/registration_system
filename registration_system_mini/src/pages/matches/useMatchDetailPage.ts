@@ -1,4 +1,6 @@
 import { usePageRefresh } from "@/composables/usePageRefresh";
+import { updateTeamMemberRegistration } from "@/api/match";
+import { ApiRequestError } from "@/utils/request";
 import { formatDetailFee, isDetailRegistrationReadOnly } from "./detailPresentation";
 import { computed, ref } from "vue";
 import { onLoad, onUnload } from "@dcloudio/uni-app";
@@ -362,6 +364,36 @@ export function useMatchDetailPage() {
     reload: loadPageData,
   });
 
+  // 球队管理者（队长/领队）或比赛管理员在详情管理页代改本队队员报名状态。
+  const canManageTeamRegistrations = computed(() =>
+    !isGuestMode.value
+    && Boolean(registrationGroupId.value)
+    && rosterMatchesRegistrationTeam.value
+    && (Boolean(currentTeam.value?.canManageTeam) || currentUser.value?.is_match_admin === true),
+  );
+  const updatingMemberUserId = ref<number | null>(null);
+
+  async function handleManageTeamMemberStatus(payload: { userId: number; status: "attending" | "leave" | "unknown" }) {
+    if (!canManageTeamRegistrations.value || !matchId.value || !registrationGroupId.value) return;
+    if (updatingMemberUserId.value != null) return;
+    updatingMemberUserId.value = payload.userId;
+    try {
+      await updateTeamMemberRegistration(matchId.value, registrationGroupId.value, payload.userId, payload.status);
+      await loadPageData({ preserveContent: true });
+      const label = payload.status === "attending" ? "已报名" : payload.status === "leave" ? "请假" : "未报名";
+      uni.showToast({ title: `已更新为${label}`, icon: "none" });
+    } catch (error) {
+      const msg = error instanceof ApiRequestError
+        ? error.message
+        : error instanceof Error
+          ? error.message
+          : "修改报名状态失败";
+      uni.showToast({ title: msg || "修改报名状态失败", icon: "none" });
+    } finally {
+      updatingMemberUserId.value = null;
+    }
+  }
+
   async function loadPageData(options?: { preserveContent?: boolean }) {
     const preserveContent = !!options?.preserveContent && !!match.value;
     isLoading.value = !preserveContent;
@@ -528,5 +560,8 @@ export function useMatchDetailPage() {
     handleSelectTeamMemberStand,
     ...matchFinish,
     matchScore,
+    canManageTeamRegistrations,
+    updatingMemberUserId,
+    handleManageTeamMemberStatus,
   };
 }

@@ -110,6 +110,9 @@ const emit = defineEmits<{
       </view>
     </view>
 
+    <!-- 队员报名状态管理（管理员/队长代改） -->
+    <slot name="roster" />
+
     <!-- 接约申请与收尾卡复用既有组件 -->
     <slot name="applications" />
     <slot name="finish" />
