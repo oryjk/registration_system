@@ -52,6 +52,16 @@ type Config struct {
 	// ImpersonationAllowedUserIDs 允许在小程序端切换身份（impersonate）的用户白名单
 	//（env IMPERSONATION_ALLOWED_USER_IDS，逗号分隔，默认 "4" 产品负责人）；为空时接口对所有人关闭。
 	ImpersonationAllowedUserIDs map[int64]struct{}
+	// AppleWeatherKit* 用于服务端代理 Apple WeatherKit REST API；未配置时天气接口降级返回 available=false。
+	AppleWeatherKitTeamID         string
+	AppleWeatherKitServiceID      string
+	AppleWeatherKitKeyID          string
+	AppleWeatherKitPrivateKeyPEM  string
+	AppleWeatherKitPrivateKeyPath string
+	AppleWeatherKitBaseURL        string
+	WeatherDefaultLatitude        float64
+	WeatherDefaultLongitude       float64
+	WeatherCacheTTLSeconds        int64
 }
 
 func LoadConfig() (Config, error) {
@@ -60,32 +70,53 @@ func LoadConfig() (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
+	weatherCacheTTLSeconds, err := positiveInt64Env("WEATHER_CACHE_TTL_SECONDS", 1800)
+	if err != nil {
+		return Config{}, err
+	}
+	weatherDefaultLat, err := float64Env("WEATHER_DEFAULT_LATITUDE", 30.6570)
+	if err != nil {
+		return Config{}, err
+	}
+	weatherDefaultLon, err := float64Env("WEATHER_DEFAULT_LONGITUDE", 104.0660)
+	if err != nil {
+		return Config{}, err
+	}
 	config := Config{
-		HTTPAddr:                    envOrDefault("HTTP_ADDR", ":18081"),
-		DatabaseURL:                 os.Getenv("DATABASE_URL"),
-		JWTSecret:                   os.Getenv("JWT_SECRET"),
-		WechatAppID:                 os.Getenv("WECHAT_APP_ID"),
-		WechatAppSecret:             os.Getenv("WECHAT_APP_SECRET"),
-		AppEnvironment:              parseAppEnvironment(os.Getenv("APP_ENV")),
-		EnableH5TestLogin:           os.Getenv("ENABLE_H5_TEST_LOGIN") == "true",
-		H5TestDefaultUserID:         defaultUserID,
-		WechatPayUseMock:            os.Getenv("WECHAT_PAY_USE_MOCK") == "true",
-		WechatPayMerchantID:         strings.TrimSpace(os.Getenv("WECHAT_PAY_MCH_ID")),
-		WechatPayAPIKey:             strings.TrimSpace(os.Getenv("WECHAT_PAY_API_KEY")),
-		WechatPayAPIBaseURL:         envOrDefault("WECHAT_PAY_API_BASE_URL", "https://api.mch.weixin.qq.com"),
-		PublicBaseURL:               strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_BASE_URL")), "/"),
-		WechatPayNotifyPath:         envOrDefault("WECHAT_PAY_NOTIFY_PATH", "/api/v1/webhooks/wechat-pay"),
-		UploadDir:                   envOrDefault("UPLOAD_DIR", "uploads"),
-		UploadStorage:               os.Getenv("UPLOAD_STORAGE_BACKEND"),
-		UploadMinioEndpoint:         os.Getenv("UPLOAD_MINIO_ENDPOINT"),
-		UploadMinioAccessKey:        os.Getenv("UPLOAD_MINIO_ACCESS_KEY"),
-		UploadMinioSecretKey:        os.Getenv("UPLOAD_MINIO_SECRET_KEY"),
-		UploadMinioBucket:           os.Getenv("UPLOAD_MINIO_BUCKET"),
-		UploadMinioRegion:           os.Getenv("UPLOAD_MINIO_REGION"),
-		UploadMinioPublicURLPrefix:  os.Getenv("UPLOAD_MINIO_PUBLIC_URL_PREFIX"),
-		MiniReviewAPIKey:            strings.TrimSpace(os.Getenv("MINI_REVIEW_API_KEY")),
-		MiniReviewControlUserIDs:    parseUserIDListEnv(os.Getenv("MINI_REVIEW_CONTROL_USER_IDS")),
-		ImpersonationAllowedUserIDs: parseUserIDListEnv(envOrDefault("IMPERSONATION_ALLOWED_USER_IDS", "4")),
+		HTTPAddr:                      envOrDefault("HTTP_ADDR", ":18081"),
+		DatabaseURL:                   os.Getenv("DATABASE_URL"),
+		JWTSecret:                     os.Getenv("JWT_SECRET"),
+		WechatAppID:                   os.Getenv("WECHAT_APP_ID"),
+		WechatAppSecret:               os.Getenv("WECHAT_APP_SECRET"),
+		AppEnvironment:                parseAppEnvironment(os.Getenv("APP_ENV")),
+		EnableH5TestLogin:             os.Getenv("ENABLE_H5_TEST_LOGIN") == "true",
+		H5TestDefaultUserID:           defaultUserID,
+		WechatPayUseMock:              os.Getenv("WECHAT_PAY_USE_MOCK") == "true",
+		WechatPayMerchantID:           strings.TrimSpace(os.Getenv("WECHAT_PAY_MCH_ID")),
+		WechatPayAPIKey:               strings.TrimSpace(os.Getenv("WECHAT_PAY_API_KEY")),
+		WechatPayAPIBaseURL:           envOrDefault("WECHAT_PAY_API_BASE_URL", "https://api.mch.weixin.qq.com"),
+		PublicBaseURL:                 strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_BASE_URL")), "/"),
+		WechatPayNotifyPath:           envOrDefault("WECHAT_PAY_NOTIFY_PATH", "/api/v1/webhooks/wechat-pay"),
+		UploadDir:                     envOrDefault("UPLOAD_DIR", "uploads"),
+		UploadStorage:                 os.Getenv("UPLOAD_STORAGE_BACKEND"),
+		UploadMinioEndpoint:           os.Getenv("UPLOAD_MINIO_ENDPOINT"),
+		UploadMinioAccessKey:          os.Getenv("UPLOAD_MINIO_ACCESS_KEY"),
+		UploadMinioSecretKey:          os.Getenv("UPLOAD_MINIO_SECRET_KEY"),
+		UploadMinioBucket:             os.Getenv("UPLOAD_MINIO_BUCKET"),
+		UploadMinioRegion:             os.Getenv("UPLOAD_MINIO_REGION"),
+		UploadMinioPublicURLPrefix:    os.Getenv("UPLOAD_MINIO_PUBLIC_URL_PREFIX"),
+		MiniReviewAPIKey:              strings.TrimSpace(os.Getenv("MINI_REVIEW_API_KEY")),
+		MiniReviewControlUserIDs:      parseUserIDListEnv(os.Getenv("MINI_REVIEW_CONTROL_USER_IDS")),
+		ImpersonationAllowedUserIDs:   parseUserIDListEnv(envOrDefault("IMPERSONATION_ALLOWED_USER_IDS", "4")),
+		AppleWeatherKitTeamID:         strings.TrimSpace(os.Getenv("APPLE_WEATHERKIT_TEAM_ID")),
+		AppleWeatherKitServiceID:      strings.TrimSpace(os.Getenv("APPLE_WEATHERKIT_SERVICE_ID")),
+		AppleWeatherKitKeyID:          strings.TrimSpace(os.Getenv("APPLE_WEATHERKIT_KEY_ID")),
+		AppleWeatherKitPrivateKeyPEM:  strings.TrimSpace(os.Getenv("APPLE_WEATHERKIT_PRIVATE_KEY")),
+		AppleWeatherKitPrivateKeyPath: strings.TrimSpace(os.Getenv("APPLE_WEATHERKIT_PRIVATE_KEY_PATH")),
+		AppleWeatherKitBaseURL:        envOrDefault("APPLE_WEATHERKIT_BASE_URL", "https://weatherkit.apple.com"),
+		WeatherDefaultLatitude:        weatherDefaultLat,
+		WeatherDefaultLongitude:       weatherDefaultLon,
+		WeatherCacheTTLSeconds:        weatherCacheTTLSeconds,
 	}
 
 	for name, value := range map[string]string{
@@ -159,6 +190,18 @@ func positiveInt64Env(name string, fallback int64) (int64, error) {
 	parsed, err := strconv.ParseInt(value, 10, 64)
 	if err != nil || parsed <= 0 {
 		return 0, fmt.Errorf("%s must be a positive integer", name)
+	}
+	return parsed, nil
+}
+
+func float64Env(name string, fallback float64) (float64, error) {
+	value := strings.TrimSpace(os.Getenv(name))
+	if value == "" {
+		return fallback, nil
+	}
+	parsed, err := strconv.ParseFloat(value, 64)
+	if err != nil {
+		return 0, fmt.Errorf("%s must be a valid number", name)
 	}
 	return parsed, nil
 }

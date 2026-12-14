@@ -1,3 +1,4 @@
+import type { AppDailyWeatherItem, WeatherIconKey } from "@/api/weather";
 import type { AppMatchDetailResponse, AppMatchPublicationMode, AppMatchSummary } from "@/types/match";
 import type { HomeMatchCardViewModel } from "@/types/viewModels";
 import {
@@ -61,11 +62,25 @@ export interface HomeRedesignHeroViewModel {
   sourceCard: HomeMatchCardViewModel;
 }
 
+export interface HomeRedesignWeatherViewModel {
+  icon: WeatherIconKey;
+  iconSrc: string;
+  activeIconSrc: string;
+  label: string;
+  tempText: string;
+}
+
 export interface HomeRedesignDateOption {
   key: string;
   top: string;
   day: string;
   hasMatch: boolean;
+  weather?: HomeRedesignWeatherViewModel;
+}
+
+export interface HomeWeatherCoordinates {
+  latitude: number;
+  longitude: number;
 }
 
 export interface HomeRedesignMatchItem {
@@ -293,20 +308,110 @@ export function buildHomeRedesignHero(
   };
 }
 
-/** 构造 7 天日期选择条（严格北京时间：今天/明天/周X 共 6 天 + 全部/近期）。 */
-export function buildHomeDateRail(now: Date, matchDateKeys: ReadonlySet<string>): HomeRedesignDateOption[] {
+const VALID_WEATHER_ICONS: ReadonlySet<WeatherIconKey> = new Set<WeatherIconKey>([
+  "sunny",
+  "partly_cloudy",
+  "cloudy",
+  "rain",
+  "heavy_rain",
+  "storm",
+  "snow",
+  "fog",
+  "wind",
+]);
+
+function normalizeWeatherIcon(icon: string | undefined): WeatherIconKey {
+  if (icon && VALID_WEATHER_ICONS.has(icon as WeatherIconKey)) {
+    return icon as WeatherIconKey;
+  }
+  return "cloudy";
+}
+
+function isValidCoordinatePair(lat?: number | null, lon?: number | null): boolean {
+  if (typeof lat !== "number" || typeof lon !== "number") return false;
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return false;
+  if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return false;
+  if (lat === 0 && lon === 0) return false;
+  return true;
+}
+
+/** 优先从最近待开赛的比赛场地提取坐标；本队无有效坐标时回退公共约球场地，再无则返回 null（走后端默认城市）。 */
+export function resolveHomeWeatherCoordinates(params: {
+  upcomingMatches: readonly HomeMatchCardViewModel[];
+  details?: Readonly<Record<string, { detail?: AppMatchDetailResponse | null }>>;
+  publicMatches?: readonly AppMatchSummary[];
+}): HomeWeatherCoordinates | null {
+  for (const card of params.upcomingMatches) {
+    if (isValidCoordinatePair(card.latitude, card.longitude)) {
+      return { latitude: card.latitude as number, longitude: card.longitude as number };
+    }
+    const detailMatch = params.details?.[card.id]?.detail?.match;
+    if (detailMatch && isValidCoordinatePair(detailMatch.location_latitude, detailMatch.location_longitude)) {
+      return {
+        latitude: detailMatch.location_latitude as number,
+        longitude: detailMatch.location_longitude as number,
+      };
+    }
+  }
+  for (const item of params.publicMatches ?? []) {
+    if (isValidCoordinatePair(item.location_latitude, item.location_longitude)) {
+      return {
+        latitude: item.location_latitude as number,
+        longitude: item.location_longitude as number,
+      };
+    }
+  }
+  return null;
+}
+
+/** 将后端按日天气列表转为按北京时间日期索引的轻量展示模型，仅保留当天及未来日期。 */
+export function indexHomeDailyWeather(
+  items: readonly AppDailyWeatherItem[],
+  now: Date,
+): Record<string, HomeRedesignWeatherViewModel> {
+  const todayKey = beijingDateKey(beijingStartOfDay(now));
+  const map: Record<string, HomeRedesignWeatherViewModel> = {};
+  for (const item of items) {
+    const dateKey = item.date?.trim();
+    if (!dateKey || dateKey < todayKey) continue;
+    if (!Number.isFinite(item.temp_min_c) || !Number.isFinite(item.temp_max_c)) continue;
+    const min = Math.round(item.temp_min_c);
+    const max = Math.round(item.temp_max_c);
+    const low = Math.min(min, max);
+    const high = Math.max(min, max);
+    const icon = normalizeWeatherIcon(item.icon);
+    map[dateKey] = {
+      icon,
+      iconSrc: `/static/weather-icons/${icon}.png`,
+      activeIconSrc: `/static/weather-icons/${icon}-active.png`,
+      label: item.label?.trim() || "多云",
+      tempText: `${low}°/${high}°`,
+    };
+  }
+  return map;
+}
+
+/** 构造 7 天日期选择条（严格北京时间：今天/明天/周X 共 6 天 + 全部/近期；仅当天及未来日期格挂载天气）。 */
+export function buildHomeDateRail(
+  now: Date,
+  matchDateKeys: ReadonlySet<string>,
+  weatherByDate?: Readonly<Record<string, HomeRedesignWeatherViewModel>>,
+): HomeRedesignDateOption[] {
   const startOfToday = beijingStartOfDay(now);
+  const todayKey = beijingDateKey(startOfToday);
   const days: HomeRedesignDateOption[] = [];
   for (let offset = 0; offset < 6; offset++) {
     const ts = startOfToday + offset * DAY_MS;
     const key = beijingDateKey(ts);
     const parts = beijingDateParts(ts);
     const top = offset === 0 ? "今天" : offset === 1 ? "明天" : formatWeekdayLabel(ts);
+    const weather = key >= todayKey ? weatherByDate?.[key] : undefined;
     days.push({
       key,
       top,
       day: `${pad(parts.month)}-${pad(parts.day)}`,
       hasMatch: matchDateKeys.has(key),
+      ...(weather ? { weather } : {}),
     });
   }
   days.push({

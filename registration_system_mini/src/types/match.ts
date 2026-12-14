@@ -40,6 +40,8 @@ export interface AppHomeActionMatch extends AppMatchPhaseSource {
   opponent_name: string;
   players_per_team: number;
   location: string;
+  location_latitude?: number | null;
+  location_longitude?: number | null;
   group: AppHomeMatchGroup;
 }
 

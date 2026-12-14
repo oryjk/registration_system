@@ -7,8 +7,10 @@ import {
   buildHomeRedesignHero,
   fromHomeCardToRedesignItem,
   fromPublicMatchToRedesignItem,
+  indexHomeDailyWeather,
   mergeUpcomingFeedItems,
   pickHomeRedesignCover,
+  resolveHomeWeatherCoordinates,
 } from "../homeRedesignState";
 
 const baseActionSource = {
@@ -217,5 +219,91 @@ describe("homeRedesignState", () => {
       selectedDateKey: "2026-12-06",
     });
     expect(onlyDec6.map((m) => m.id)).toEqual(["m-pub-1"]);
+  });
+
+  test("indexHomeDailyWeather and buildHomeDateRail only attach weather for today and future dates", () => {
+    // 北京时间 2026-12-06 01:30
+    const now = new Date("2026-12-05T17:30:00Z");
+    const weatherMap = indexHomeDailyWeather(
+      [
+        {
+          date: "2026-12-05",
+          condition_code: "Rain",
+          icon: "rain",
+          label: "小雨",
+          temp_min_c: 5,
+          temp_max_c: 10,
+          precip_chance: 0.7,
+        },
+        {
+          date: "2026-12-06",
+          condition_code: "Clear",
+          icon: "sunny",
+          label: "晴",
+          temp_min_c: 6,
+          temp_max_c: 16,
+          precip_chance: 0.05,
+        },
+        {
+          date: "2026-12-07",
+          condition_code: "Unknown",
+          icon: "unknown_icon",
+          label: "多云",
+          temp_min_c: 14,
+          temp_max_c: 8,
+          precip_chance: 0.2,
+        },
+      ],
+      now,
+    );
+
+    expect(weatherMap["2026-12-05"]).toEqual(undefined);
+    expect(weatherMap["2026-12-06"]).toEqual({
+      icon: "sunny",
+      iconSrc: "/static/weather-icons/sunny.png",
+      activeIconSrc: "/static/weather-icons/sunny-active.png",
+      label: "晴",
+      tempText: "6°/16°",
+    });
+    expect(weatherMap["2026-12-07"]?.icon).toEqual("cloudy");
+    expect(weatherMap["2026-12-07"]?.tempText).toEqual("8°/14°");
+
+    const days = buildHomeDateRail(now, new Set(["2026-12-06"]), weatherMap);
+    expect(days[0].weather?.tempText).toEqual("6°/16°");
+    expect(days[1].weather?.tempText).toEqual("8°/14°");
+    expect(days[2].weather).toEqual(undefined);
+    // 「全部」卡片永不挂载天气
+    expect(days[6].key).toEqual("all");
+    expect(days[6].weather).toEqual(undefined);
+  });
+
+  test("resolveHomeWeatherCoordinates prefers nearest upcoming match then falls back to public match", () => {
+    const noCoordCard = toHomeMatchCard(baseActionSource, "upcoming");
+    const withCoordCard = toHomeMatchCard(
+      { ...baseActionSource, id: "m-coord", location_latitude: 30.67, location_longitude: 104.08 },
+      "upcoming",
+    );
+
+    expect(resolveHomeWeatherCoordinates({ upcomingMatches: [noCoordCard, withCoordCard] })).toEqual({
+      latitude: 30.67,
+      longitude: 104.08,
+    });
+
+    const publicWithCoord = {
+      id: "m-pub-coord",
+      location_latitude: 31.23,
+      location_longitude: 121.47,
+    } as AppMatchSummary;
+    expect(
+      resolveHomeWeatherCoordinates({
+        upcomingMatches: [noCoordCard],
+        publicMatches: [publicWithCoord],
+      }),
+    ).toEqual({
+      latitude: 31.23,
+      longitude: 121.47,
+    });
+
+    expect(resolveHomeWeatherCoordinates({ upcomingMatches: [noCoordCard], publicMatches: [] })).toEqual(null);
   });
 });

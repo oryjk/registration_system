@@ -181,18 +181,20 @@ type UserHomeGroupResponse struct {
 }
 
 type UserHomeActionMatchResponse struct {
-	CoverImageURL   string                 `json:"cover_image_url"`
-	ID              string                 `json:"id"`
-	Name            string                 `json:"name"`
-	PublicationMode domain.PublicationMode `json:"publication_mode"`
-	Status          domain.MatchStatus     `json:"status"`
-	HostTeamName    string                 `json:"host_team_name"`
-	OpponentName    string                 `json:"opponent_name"`
-	PlayersPerTeam  int                    `json:"players_per_team"`
-	StartTime       time.Time              `json:"start_time"`
-	EndTime         time.Time              `json:"end_time"`
-	Location        string                 `json:"location"`
-	Group           UserHomeGroupResponse  `json:"group"`
+	CoverImageURL     string                 `json:"cover_image_url"`
+	ID                string                 `json:"id"`
+	Name              string                 `json:"name"`
+	PublicationMode   domain.PublicationMode `json:"publication_mode"`
+	Status            domain.MatchStatus     `json:"status"`
+	HostTeamName      string                 `json:"host_team_name"`
+	OpponentName      string                 `json:"opponent_name"`
+	PlayersPerTeam    int                    `json:"players_per_team"`
+	StartTime         time.Time              `json:"start_time"`
+	EndTime           time.Time              `json:"end_time"`
+	Location          string                 `json:"location"`
+	LocationLatitude  *float64               `json:"location_latitude"`
+	LocationLongitude *float64               `json:"location_longitude"`
+	Group             UserHomeGroupResponse  `json:"group"`
 }
 
 type UserHomeEndedMatchResponse struct {
@@ -605,7 +607,7 @@ func mapUserHome(result application.UserMatchHomeResult) UserMatchHomeResponse {
 			ID:            match.ID.String(), Name: match.Name, PublicationMode: match.PublicationMode, Status: match.Status,
 			HostTeamName: item.Item.HostTeamName, OpponentName: userOpponentName(item.Item),
 			PlayersPerTeam: match.PlayersPerTeam, StartTime: match.StartTime, EndTime: match.EndTime,
-			Location: match.Location,
+			Location: match.Location, LocationLatitude: match.LocationLatitude, LocationLongitude: match.LocationLongitude,
 			Group: UserHomeGroupResponse{
 				ID: item.Group.Group.ID.String(), Kind: item.Group.Group.Kind, Status: item.Group.Group.Status,
 				TeamID:     item.Group.Group.TeamID,

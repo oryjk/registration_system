@@ -1,5 +1,6 @@
-import { computed, ref, type Ref } from "vue";
+import { computed, ref, watch, type Ref } from "vue";
 import { listMatches } from "@/api/match";
+import { getDailyWeather, type AppDailyWeatherItem } from "@/api/weather";
 import type { AppMatchPublicationMode, AppMatchSummary } from "@/types/match";
 import type { HomeMatchCardViewModel } from "@/types/viewModels";
 import { toHomeMatchCard } from "./homeMatchState";
@@ -8,11 +9,17 @@ import {
   buildHomeRedesignHero,
   fromHomeCardToRedesignItem,
   fromPublicMatchToRedesignItem,
+  indexHomeDailyWeather,
   mergeUpcomingFeedItems,
+  resolveHomeWeatherCoordinates,
   type HomeRedesignMatchItem,
   type HomeRedesignTabKey,
+  type HomeWeatherCoordinates,
 } from "./homeRedesignState";
 import type { HomeMatchDetailEntry } from "./useHomeActionDeckDetails";
+
+const WEATHER_CLIENT_CACHE_TTL_MS = 15 * 60 * 1000;
+const WEATHER_FORECAST_DAYS = 6;
 
 const PUBLIC_FEED_MODES: AppMatchPublicationMode[] = [
   "online_team",
@@ -35,7 +42,62 @@ export function useHomeRedesignFeed(options: UseHomeRedesignFeedOptions) {
   const selectedDateKey = ref("all");
   const selectedTab = ref<HomeRedesignTabKey>("upcoming");
   const publicMatches = ref<AppMatchSummary[]>([]);
+  const dailyWeatherItems = ref<AppDailyWeatherItem[]>([]);
   let publicLoadVersion = 0;
+  let weatherLoadVersion = 0;
+  let weatherLastFetchedKey = "";
+  let weatherLastFetchedAt = 0;
+
+  function weatherGridKey(coords: HomeWeatherCoordinates | null): string {
+    if (!coords) return "default";
+    return `${(Math.round(coords.latitude * 10) / 10).toFixed(1)},${(Math.round(coords.longitude * 10) / 10).toFixed(1)}`;
+  }
+
+  const weatherCoords = computed<HomeWeatherCoordinates | null>(() =>
+    resolveHomeWeatherCoordinates({
+      upcomingMatches: options.upcomingMatches.value,
+      details: options.details.value,
+      publicMatches: publicMatches.value,
+    }),
+  );
+
+  async function loadDailyWeather(loadOptions?: { force?: boolean }) {
+    const coords = weatherCoords.value;
+    const gridKey = weatherGridKey(coords);
+    const nowMs = Date.now();
+    if (
+      !loadOptions?.force &&
+      weatherLastFetchedKey === gridKey &&
+      weatherLastFetchedAt > 0 &&
+      nowMs - weatherLastFetchedAt < WEATHER_CLIENT_CACHE_TTL_MS
+    ) {
+      return;
+    }
+
+    const version = ++weatherLoadVersion;
+    try {
+      const response = await getDailyWeather({
+        ...(coords ? { lat: coords.latitude, lon: coords.longitude } : {}),
+        days: WEATHER_FORECAST_DAYS,
+      });
+      if (version !== weatherLoadVersion) return;
+      weatherLastFetchedKey = gridKey;
+      weatherLastFetchedAt = Date.now();
+      dailyWeatherItems.value = response?.available && Array.isArray(response.days) ? response.days : [];
+    } catch {
+      if (version !== weatherLoadVersion) return;
+      // 首页天气为增强信息，加载失败静默降级，不阻塞比赛主链路。
+    }
+  }
+
+  // 当首页比赛列表或详情补全后首次拿到有效场地坐标（且与上次请求的网格不同）时，自动补拉对应片区天气。
+  watch(
+    () => weatherGridKey(weatherCoords.value),
+    (nextKey, prevKey) => {
+      if (!weatherLastFetchedKey || nextKey === prevKey || nextKey === weatherLastFetchedKey) return;
+      void loadDailyWeather();
+    },
+  );
 
   function clearPublicFeed() {
     publicLoadVersion++;
@@ -91,6 +153,10 @@ export function useHomeRedesignFeed(options: UseHomeRedesignFeedOptions) {
     }),
   );
 
+  const weatherByDate = computed(() =>
+    indexHomeDailyWeather(dailyWeatherItems.value, new Date(options.now.value)),
+  );
+
   const dateRailDays = computed(() => {
     const keys = new Set<string>();
     if (!options.isGuestMode.value) {
@@ -98,7 +164,7 @@ export function useHomeRedesignFeed(options: UseHomeRedesignFeedOptions) {
         if (item.dateKey) keys.add(item.dateKey);
       }
     }
-    return buildHomeDateRail(new Date(options.now.value), keys);
+    return buildHomeDateRail(new Date(options.now.value), keys, weatherByDate.value);
   });
 
   const ongoingItems = computed<HomeRedesignMatchItem[]>(() => {
@@ -158,6 +224,7 @@ export function useHomeRedesignFeed(options: UseHomeRedesignFeedOptions) {
     ongoingCount: computed(() => ongoingItems.value.length),
     endedCount: computed(() => endedItems.value.length),
     loadPublicFeed,
+    loadDailyWeather,
     clearPublicFeed,
     selectDate,
     selectTab,

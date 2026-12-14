@@ -390,6 +390,7 @@ async function loadPageData(options?: { preserveContent?: boolean }) {
       clearMatchSections();
       // #ifdef MP-WEIXIN
       redesignFeed.clearPublicFeed();
+      void redesignFeed.loadDailyWeather({ force: preserveContent });
       // #endif
       hasLoadedMatchData.value = true;
       hasLoadedOnce.value = true;
@@ -404,6 +405,7 @@ async function loadPageData(options?: { preserveContent?: boolean }) {
       clearMatchSections();
       // #ifdef MP-WEIXIN
       redesignFeed.clearPublicFeed();
+      void redesignFeed.loadDailyWeather({ force: preserveContent });
       // #endif
       hasLoadedMatchData.value = true;
       hasLoadedOnce.value = true;
@@ -421,6 +423,9 @@ async function loadPageData(options?: { preserveContent?: boolean }) {
     for (const section of sections) {
       applyMatchSection(section);
     }
+    // #ifdef MP-WEIXIN
+    void redesignFeed.loadDailyWeather({ force: preserveContent });
+    // #endif
 
     errorMessage.value = "";
     hasLoadedMatchData.value = true;

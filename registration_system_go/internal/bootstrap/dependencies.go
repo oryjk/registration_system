@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/oryjk/registration_system/registration_system_go/internal/shared/adapters/wechatcode"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
@@ -60,6 +61,11 @@ import (
 	wallethttp "github.com/oryjk/registration_system/registration_system_go/internal/wallet/adapters/http"
 	walletpostgres "github.com/oryjk/registration_system/registration_system_go/internal/wallet/adapters/postgres"
 	walletapplication "github.com/oryjk/registration_system/registration_system_go/internal/wallet/application"
+	weatherapple "github.com/oryjk/registration_system/registration_system_go/internal/weather/adapters/apple"
+	weatherhttp "github.com/oryjk/registration_system/registration_system_go/internal/weather/adapters/http"
+	weatherapplication "github.com/oryjk/registration_system/registration_system_go/internal/weather/application"
+	weatherdomain "github.com/oryjk/registration_system/registration_system_go/internal/weather/domain"
+	weatherports "github.com/oryjk/registration_system/registration_system_go/internal/weather/ports"
 )
 
 const (
@@ -212,6 +218,7 @@ func BuildDependencies(ctx context.Context, config Config) (Dependencies, func()
 	teamFundManualFund := teamfundapplication.NewManualFundService(
 		teamFundRepository, appTeamManagerAuthorizer{manage: appTeamManageService}, notificationService)
 	teamFundHandler := teamfundhttp.NewHandler(teamFundSettlement, teamFundQueries, teamFundManualFund)
+	weatherHandler := weatherhttp.NewHandler(buildWeatherService(config))
 
 	return Dependencies{
 		AuthMiddleware: &authMiddleware,
@@ -230,6 +237,7 @@ func BuildDependencies(ctx context.Context, config Config) (Dependencies, func()
 		Payments:        paymentHandler, Wallets: walletHandler, MiniReviews: miniReviewHandler,
 		SystemRuntime: systemhttp.NewHandler(systemSettingsService, systemHomeAssets),
 		TeamFunds:     teamFundHandler, Notifications: notificationHandler,
+		Weather:   weatherHandler,
 		UploadDir: config.UploadDir,
 	}, closePool, nil
 }
@@ -292,6 +300,35 @@ func (a matchTeamVipAdapter) HasTeamShareBackground(ctx context.Context, teamID 
 
 func (a matchTeamVipAdapter) ResolveDefaultShareBgForNewMatch(ctx context.Context, teamID int64) (string, bool, error) {
 	return a.vip.ResolveDefaultShareBgForNewMatch(ctx, teamID)
+}
+
+func buildWeatherService(config Config) *weatherapplication.Service {
+	var provider weatherports.ForecastProvider
+	if config.AppleWeatherKitTeamID != "" &&
+		config.AppleWeatherKitServiceID != "" &&
+		config.AppleWeatherKitKeyID != "" &&
+		(config.AppleWeatherKitPrivateKeyPEM != "" || config.AppleWeatherKitPrivateKeyPath != "") {
+		client, err := weatherapple.NewClient(&http.Client{Timeout: 8 * time.Second}, weatherapple.Config{
+			TeamID:         config.AppleWeatherKitTeamID,
+			ServiceID:      config.AppleWeatherKitServiceID,
+			KeyID:          config.AppleWeatherKitKeyID,
+			PrivateKeyPEM:  config.AppleWeatherKitPrivateKeyPEM,
+			PrivateKeyPath: config.AppleWeatherKitPrivateKeyPath,
+			BaseURL:        config.AppleWeatherKitBaseURL,
+		})
+		if err != nil {
+			slog.Warn("init apple weatherkit client failed; weather endpoint degraded", "err", err)
+		} else {
+			provider = client
+		}
+	}
+	return weatherapplication.NewService(provider, weatherapplication.Options{
+		DefaultCoords: weatherdomain.Coordinates{
+			Latitude:  config.WeatherDefaultLatitude,
+			Longitude: config.WeatherDefaultLongitude,
+		},
+		CacheTTL: time.Duration(config.WeatherCacheTTLSeconds) * time.Second,
+	})
 }
 
 func buildTeamLogoStore(config Config) teamapplication.TeamLogoStore {

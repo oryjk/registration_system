@@ -286,6 +286,12 @@ export function toHomeMatchCard(
     signupScope,
     signupScopeLabel,
     venue: item.location,
+    ...("location_latitude" in item && typeof item.location_latitude === "number"
+      ? { latitude: item.location_latitude }
+      : {}),
+    ...("location_longitude" in item && typeof item.location_longitude === "number"
+      ? { longitude: item.location_longitude }
+      : {}),
     hostTeamName: item.host_team_name ?? "",
     ...(summaryMatch?.host_team_logo_url ? { hostTeamLogoUrl: summaryMatch.host_team_logo_url } : {}),
     opponent: item.opponent_name ?? "待定",

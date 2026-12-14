@@ -18,6 +18,7 @@ import (
 	userhttp "github.com/oryjk/registration_system/registration_system_go/internal/user/adapters/http"
 	venuehttp "github.com/oryjk/registration_system/registration_system_go/internal/venue/adapters/http"
 	wallethttp "github.com/oryjk/registration_system/registration_system_go/internal/wallet/adapters/http"
+	weatherhttp "github.com/oryjk/registration_system/registration_system_go/internal/weather/adapters/http"
 )
 
 type Dependencies struct {
@@ -55,6 +56,7 @@ type Dependencies struct {
 	SystemRuntime      *systemhttp.Handler
 	TeamFunds          *teamfundhttp.Handler
 	Notifications      *notificationhttp.Handler
+	Weather            *weatherhttp.Handler
 	// UploadDir 非空时以 /uploads 静态路径对外提供上传文件（如头像）。
 	UploadDir string
 }
@@ -101,6 +103,10 @@ func NewRouter(dependencies Dependencies) *gin.Engine {
 	if dependencies.MatchLineups != nil {
 		// 比赛阵型公开只读：分享到微信群/朋友圈后非本队成员与未登录游客均可直接查看阵型。
 		dependencies.MatchLineups.RegisterPublicRoutes(app)
+	}
+	if dependencies.Weather != nil {
+		// 首页日历按日天气公开只读：游客与已登录用户均可读取。
+		dependencies.Weather.RegisterPublicRoutes(app)
 	}
 	admin := v1.Group("/admin")
 	if dependencies.AdminAuth != nil {

@@ -56,6 +56,8 @@ export interface HomeMatchCardViewModel {
   signupScopeLabel: string;
   signupScope: "external" | "internal";
   venue: string;
+  latitude?: number | null;
+  longitude?: number | null;
   hostTeamName?: string;
   hostTeamLogoUrl?: string;
   opponent: string;
