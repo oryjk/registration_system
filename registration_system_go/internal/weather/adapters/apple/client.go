@@ -115,6 +115,7 @@ type weatherKitDay struct {
 	TemperatureMax      float64 `json:"temperatureMax"`
 	TemperatureMin      float64 `json:"temperatureMin"`
 	PrecipitationChance float64 `json:"precipitationChance"`
+	PrecipitationAmount float64 `json:"precipitationAmount"`
 }
 
 func (c *Client) FetchDaily(ctx context.Context, coords domain.Coordinates) ([]domain.DailyForecast, error) {
@@ -167,7 +168,11 @@ func (c *Client) FetchDaily(ctx context.Context, coords domain.Coordinates) ([]d
 			continue
 		}
 		dateKey := domain.BeijingDateKey(startTime)
-		icon, label := domain.MapConditionCode(raw.ConditionCode)
+		precipAmount := raw.PrecipitationAmount
+		if math.IsNaN(precipAmount) || precipAmount < 0 {
+			precipAmount = 0
+		}
+		icon, label := domain.MapConditionWithPrecipitation(raw.ConditionCode, precipAmount)
 		tempMin := int(math.Round(raw.TemperatureMin))
 		tempMax := int(math.Round(raw.TemperatureMax))
 		if tempMin > tempMax {
@@ -180,13 +185,14 @@ func (c *Client) FetchDaily(ctx context.Context, coords domain.Coordinates) ([]d
 			precip = 1
 		}
 		byDate[dateKey] = domain.DailyForecast{
-			Date:          dateKey,
-			ConditionCode: strings.TrimSpace(raw.ConditionCode),
-			Icon:          icon,
-			Label:         label,
-			TempMinC:      tempMin,
-			TempMaxC:      tempMax,
-			PrecipChance:  math.Round(precip*100) / 100,
+			Date:           dateKey,
+			ConditionCode:  strings.TrimSpace(raw.ConditionCode),
+			Icon:           icon,
+			Label:          label,
+			TempMinC:       tempMin,
+			TempMaxC:       tempMax,
+			PrecipChance:   math.Round(precip*100) / 100,
+			PrecipAmountMM: math.Round(precipAmount*10) / 10,
 		}
 	}
 

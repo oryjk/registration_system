@@ -5,6 +5,7 @@ export type WeatherIconKey =
   | "partly_cloudy"
   | "cloudy"
   | "rain"
+  | "moderate_rain"
   | "heavy_rain"
   | "storm"
   | "snow"
@@ -19,6 +20,7 @@ export interface AppDailyWeatherItem {
   temp_min_c: number;
   temp_max_c: number;
   precip_chance: number;
+  precip_amount_mm?: number;
 }
 
 export interface AppDailyWeatherResponse {

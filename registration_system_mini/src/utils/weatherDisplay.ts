@@ -22,6 +22,7 @@ const VALID_WEATHER_ICONS: ReadonlySet<WeatherIconKey> = new Set<WeatherIconKey>
   "partly_cloudy",
   "cloudy",
   "rain",
+  "moderate_rain",
   "heavy_rain",
   "storm",
   "snow",

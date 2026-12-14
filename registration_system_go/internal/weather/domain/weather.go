@@ -24,6 +24,7 @@ const (
 	IconPartlyCloudy IconKey = "partly_cloudy"
 	IconCloudy       IconKey = "cloudy"
 	IconRain         IconKey = "rain"
+	IconModerateRain IconKey = "moderate_rain"
 	IconHeavyRain    IconKey = "heavy_rain"
 	IconStorm        IconKey = "storm"
 	IconSnow         IconKey = "snow"
@@ -63,13 +64,14 @@ func (c Coordinates) QuantizeToGrid() Coordinates {
 
 // DailyForecast 表示单日天气预报（日期严格按北京时间 YYYY-MM-DD）。
 type DailyForecast struct {
-	Date          string
-	ConditionCode string
-	Icon          IconKey
-	Label         string
-	TempMinC      int
-	TempMaxC      int
-	PrecipChance  float64
+	Date           string
+	ConditionCode  string
+	Icon           IconKey
+	Label          string
+	TempMinC       int
+	TempMaxC       int
+	PrecipChance   float64
+	PrecipAmountMM float64
 }
 
 // DailyForecastResult 表示首页日历天气查询结果。
@@ -106,7 +108,17 @@ func ClampDays(days int) int {
 
 // MapConditionCode 将 Apple WeatherKit conditionCode 映射为归一化图标与简短中文描述。
 func MapConditionCode(code string) (IconKey, string) {
-	switch strings.TrimSpace(code) {
+	return MapConditionWithPrecipitation(code, 0)
+}
+
+// MapConditionWithPrecipitation 结合 Apple WeatherKit conditionCode 与 24 小时降水量（mm），
+// 按中国气象局 24h 降水量标准区分小雨（<10mm）、中雨（10~24.9mm）、大雨（25~49.9mm）与暴雨（>=50mm）。
+func MapConditionWithPrecipitation(code string, precipAmountMM float64) (IconKey, string) {
+	trimmed := strings.TrimSpace(code)
+	if math.IsNaN(precipAmountMM) || precipAmountMM < 0 {
+		precipAmountMM = 0
+	}
+	switch trimmed {
 	case "Clear", "MostlyClear":
 		return IconSunny, "晴"
 	case "Hot":
@@ -115,12 +127,30 @@ func MapConditionCode(code string) (IconKey, string) {
 		return IconPartlyCloudy, "多云"
 	case "Cloudy":
 		return IconCloudy, "阴"
-	case "Drizzle":
-		return IconRain, "小雨"
-	case "Rain", "SunShowers":
-		return IconRain, "雨"
-	case "HeavyRain", "TropicalStorm", "Hurricane":
-		return IconHeavyRain, "大雨"
+	case "Drizzle", "Rain", "SunShowers", "HeavyRain":
+		if precipAmountMM >= 50 {
+			return IconHeavyRain, "暴雨"
+		}
+		if precipAmountMM >= 25 {
+			return IconHeavyRain, "大雨"
+		}
+		if precipAmountMM >= 10 {
+			return IconModerateRain, "中雨"
+		}
+		if precipAmountMM > 0 {
+			return IconRain, "小雨"
+		}
+		// 降水量字段缺失（0）时按原始状态码保底分级。
+		switch trimmed {
+		case "HeavyRain":
+			return IconHeavyRain, "大雨"
+		case "Drizzle":
+			return IconRain, "小雨"
+		default:
+			return IconModerateRain, "中雨"
+		}
+	case "TropicalStorm", "Hurricane":
+		return IconHeavyRain, "暴雨"
 	case "Thunderstorms", "StrongStorms", "IsolatedThunderstorms", "ScatteredThunderstorms":
 		return IconStorm, "雷阵雨"
 	case "Snow", "Flurries", "HeavySnow", "Blizzard", "BlowingSnow", "SunFlurries":

@@ -57,10 +57,11 @@ func TestClientSignsES256TokenAndParsesDailyForecast(t *testing.T) {
 					},
 					{
 						"forecastStart": "2026-12-14T16:00:00Z",
-						"conditionCode": "Drizzle",
+						"conditionCode": "Rain",
 						"temperatureMin": 8.2,
 						"temperatureMax": 12.1,
-						"precipitationChance": 0.65
+						"precipitationChance": 0.65,
+						"precipitationAmount": 16.4
 					}
 				]
 			}
@@ -124,7 +125,7 @@ func TestClientSignsES256TokenAndParsesDailyForecast(t *testing.T) {
 	if days[0].Date != "2026-12-14" || days[0].Icon != domain.IconPartlyCloudy || days[0].Label != "多云" || days[0].TempMinC != 6 || days[0].TempMaxC != 16 {
 		t.Fatalf("unexpected day[0]: %+v", days[0])
 	}
-	if days[1].Date != "2026-12-15" || days[1].Icon != domain.IconRain || days[1].Label != "小雨" || days[1].TempMinC != 8 || days[1].TempMaxC != 12 {
+	if days[1].Date != "2026-12-15" || days[1].Icon != domain.IconModerateRain || days[1].Label != "中雨" || days[1].TempMinC != 8 || days[1].TempMaxC != 12 || days[1].PrecipAmountMM != 16.4 {
 		t.Fatalf("unexpected day[1]: %+v", days[1])
 	}
 }

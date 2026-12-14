@@ -63,3 +63,28 @@ func TestMapConditionCode(t *testing.T) {
 		}
 	}
 }
+
+func TestMapConditionWithPrecipitationLevels(t *testing.T) {
+	cases := []struct {
+		code   string
+		amount float64
+		icon   IconKey
+		label  string
+	}{
+		{"Drizzle", 0.67, IconRain, "小雨"},
+		{"Rain", 4.5, IconRain, "小雨"},
+		{"Rain", 12.8, IconModerateRain, "中雨"},
+		{"Drizzle", 18.0, IconModerateRain, "中雨"},
+		{"Rain", 32.0, IconHeavyRain, "大雨"},
+		{"HeavyRain", 58.2, IconHeavyRain, "暴雨"},
+		{"Rain", 0, IconModerateRain, "中雨"},
+		{"HeavyRain", 0, IconHeavyRain, "大雨"},
+		{"Thunderstorms", 28.0, IconStorm, "雷阵雨"},
+	}
+	for _, tc := range cases {
+		icon, label := MapConditionWithPrecipitation(tc.code, tc.amount)
+		if icon != tc.icon || label != tc.label {
+			t.Fatalf("code=%q amount=%.2f: got (%q, %q), want (%q, %q)", tc.code, tc.amount, icon, label, tc.icon, tc.label)
+		}
+	}
+}

@@ -27,13 +27,14 @@ func (h *Handler) RegisterPublicRoutes(group *gin.RouterGroup) {
 }
 
 type DailyForecastItemResponse struct {
-	Date          string  `json:"date"`
-	ConditionCode string  `json:"condition_code"`
-	Icon          string  `json:"icon"`
-	Label         string  `json:"label"`
-	TempMinC      int     `json:"temp_min_c"`
-	TempMaxC      int     `json:"temp_max_c"`
-	PrecipChance  float64 `json:"precip_chance"`
+	Date           string  `json:"date"`
+	ConditionCode  string  `json:"condition_code"`
+	Icon           string  `json:"icon"`
+	Label          string  `json:"label"`
+	TempMinC       int     `json:"temp_min_c"`
+	TempMaxC       int     `json:"temp_max_c"`
+	PrecipChance   float64 `json:"precip_chance"`
+	PrecipAmountMM float64 `json:"precip_amount_mm"`
 }
 
 type DailyWeatherResponse struct {
@@ -69,13 +70,14 @@ func (h *Handler) GetDaily(c *gin.Context) {
 	items := make([]DailyForecastItemResponse, 0, len(result.Days))
 	for _, day := range result.Days {
 		items = append(items, DailyForecastItemResponse{
-			Date:          day.Date,
-			ConditionCode: day.ConditionCode,
-			Icon:          string(day.Icon),
-			Label:         day.Label,
-			TempMinC:      day.TempMinC,
-			TempMaxC:      day.TempMaxC,
-			PrecipChance:  day.PrecipChance,
+			Date:           day.Date,
+			ConditionCode:  day.ConditionCode,
+			Icon:           string(day.Icon),
+			Label:          day.Label,
+			TempMinC:       day.TempMinC,
+			TempMaxC:       day.TempMaxC,
+			PrecipChance:   day.PrecipChance,
+			PrecipAmountMM: day.PrecipAmountMM,
 		})
 	}
 	sharedhttpapi.WriteSuccess(c, DailyWeatherResponse{
