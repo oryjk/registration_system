@@ -3,12 +3,20 @@ import { useMinioImages } from "@/composables/useMinioImages";
 import { beijingDateParts, beijingTodayAt, formatTimeLabel, pad, parseDateValue } from "@/utils/datetime";
 import { usePageRefresh } from "@/composables/usePageRefresh";
 import { useAccentTheme } from "@/stores/theme";
-import { computed, reactive, ref } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 import { onLoad, onShow } from "@dcloudio/uni-app";
 import AppTabHeader from "@/components/AppTabHeader.vue";
+import type { DailyWeatherDisplay } from "@/utils/weatherDisplay";
 // #ifdef MP-WEIXIN
 import KitPieceIcons from "../components/KitPieceIcons.vue";
 import { getMatchPublicationModeLabel } from "@/utils/matchPublicationMode";
+import type { AppDailyWeatherItem } from "@/api/weather";
+import {
+  fetchCachedDailyWeather,
+  indexDailyWeather,
+  isValidWeatherCoordinates,
+  weatherGridCacheKey,
+} from "@/utils/weatherDisplay";
 // #endif
 import MatchPublishForm from "./components/MatchPublishForm.vue";
 import AppButton from "@/components/ui/AppButton.vue";
@@ -133,6 +141,46 @@ const pageStyle = computed(() => ({
 }));
 
 // #ifdef MP-WEIXIN
+const dailyWeatherItems = ref<AppDailyWeatherItem[]>([]);
+let weatherLoadVersion = 0;
+
+const weatherCoords = computed(() =>
+  isValidWeatherCoordinates(form.locationLatitude, form.locationLongitude)
+    ? { latitude: form.locationLatitude as number, longitude: form.locationLongitude as number }
+    : null,
+);
+// #endif
+
+const weatherByDate = computed<Record<string, DailyWeatherDisplay>>(() => {
+  // #ifdef MP-WEIXIN
+  return indexDailyWeather(dailyWeatherItems.value);
+  // #endif
+  // #ifndef MP-WEIXIN
+  return {};
+  // #endif
+});
+
+// #ifdef MP-WEIXIN
+async function loadScheduleWeather() {
+  const version = ++weatherLoadVersion;
+  try {
+    const days = await fetchCachedDailyWeather({ coords: weatherCoords.value, days: 7 });
+    if (version !== weatherLoadVersion) return;
+    dailyWeatherItems.value = days;
+  } catch {
+    if (version !== weatherLoadVersion) return;
+    // 日期卡天气为增强信息，加载失败静默降级，不阻塞创建比赛表单。
+  }
+}
+
+watch(
+  () => weatherGridCacheKey(weatherCoords.value),
+  (nextKey, prevKey) => {
+    if (!reviewGateReady.value || nextKey === prevKey) return;
+    void loadScheduleWeather();
+  },
+);
+
 const liveMatchSummary = computed(() => {
   const parts: string[] = [];
   const modeLabel = getMatchPublicationModeLabel(form.publicationMode);
@@ -274,6 +322,9 @@ onShow(async () => {
     if (!editId.value && await guardReviewMode()) return;
     reviewGateReady.value = true;
   }
+  // #ifdef MP-WEIXIN
+  void loadScheduleWeather();
+  // #endif
   await ensureSessionReady();
   if (editId.value) {
     try { await loadEditForm(); } catch (error) {
@@ -295,7 +346,6 @@ usePageRefresh(() => refreshSessionContext());
     <view class="create-page-content">
       <!-- #ifdef MP-WEIXIN -->
       <view class="create-host-card">
-        <view class="create-host-card__accent" aria-hidden="true" />
         <view class="create-host-card__body">
           <view class="create-host-card__crest">
             <image
@@ -351,6 +401,7 @@ usePageRefresh(() => refreshSessionContext());
         :show-check-in="false"
         :allowed-publication-modes="allowedPublicationModes"
         :time-valid-message="timeValidMessage"
+        :weather-by-date="weatherByDate"
         @location-input="handleLocationInput"
         @choose-location="venuePicker.chooseLocation"
         @open-venue-picker="venuePicker.open"
@@ -449,12 +500,6 @@ usePageRefresh(() => refreshSessionContext());
   border-radius: var(--ui-card-radius);
   background: var(--ui-card-bg);
   box-shadow: var(--ui-card-shadow);
-}
-
-.create-host-card__accent {
-  height: 8rpx;
-  width: 100%;
-  background: #16b954;
 }
 
 .create-host-card__body {

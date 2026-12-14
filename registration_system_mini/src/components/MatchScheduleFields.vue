@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { DAY_MS, beijingDateKey, beijingDateParts, beijingStartOfDay, formatTimeLabel,
   formatWeekdayLabel, mergeBeijingDate, mergeBeijingTime, pad } from "@/utils/datetime";
+import type { DailyWeatherDisplay } from "@/utils/weatherDisplay";
 
 // 比赛日期与起止时间：日期走近 7 日横滑卡 + 更多日期 picker，时间走两个 time picker。
 // 日期变更时同步保持已选的开始/结束钟点。
@@ -10,6 +11,7 @@ const props = defineProps<{
   matchEndTime: number;
   timeValidMessage?: string;
   compact?: boolean;
+  weatherByDate?: Readonly<Record<string, DailyWeatherDisplay>>;
 }>();
 
 const emit = defineEmits<{
@@ -53,6 +55,14 @@ function buildRecentDateOptions() {
 }
 
 const recentDateOptions = computed(() => buildRecentDateOptions());
+const hasAnyWeather = computed(() => {
+  // #ifdef MP-WEIXIN
+  return recentDateOptions.value.some((option) => Boolean(props.weatherByDate?.[option.pickerValue]));
+  // #endif
+  // #ifndef MP-WEIXIN
+  return false;
+  // #endif
+});
 const selectedDateValue = computed(() => formatPickerDateValue(props.holdingDate));
 const selectedOutsideRecent = computed(() => {
   let outside = false;
@@ -144,7 +154,11 @@ function handleMatchEndTimeChange(event: Event) {
           v-for="option in recentDateOptions"
           :id="dateOptionId(option.pickerValue)"
           :key="option.pickerValue"
-          :class="['date-option-card', selectedDateValue === option.pickerValue ? 'date-option-active' : '']"
+          :class="[
+            'date-option-card',
+            selectedDateValue === option.pickerValue ? 'date-option-active' : '',
+            hasAnyWeather ? 'date-option-card--with-weather' : '',
+          ]"
           hover-class="date-option-card--pressed"
           :hover-stay-time="100"
           @tap="handleSelectDateOption(option.value)"
@@ -152,6 +166,19 @@ function handleMatchEndTimeChange(event: Event) {
           <text class="date-option-top">{{ option.topLabel }}</text>
           <text class="date-option-day">{{ option.dayLabel }}</text>
           <text class="date-option-month">{{ option.monthLabel }}</text>
+          <!-- #ifdef MP-WEIXIN -->
+          <view v-if="weatherByDate?.[option.pickerValue]" class="date-option-weather">
+            <image
+              class="date-option-weather-icon"
+              :src="selectedDateValue === option.pickerValue
+                ? weatherByDate[option.pickerValue].activeIconSrc
+                : weatherByDate[option.pickerValue].iconSrc"
+              mode="aspectFit"
+              aria-hidden="true"
+            />
+            <text class="date-option-weather-temp">{{ weatherByDate[option.pickerValue].tempText }}</text>
+          </view>
+          <!-- #endif -->
         </view>
       </view>
     </scroll-view>
@@ -412,10 +439,18 @@ function handleMatchEndTimeChange(event: Event) {
 .date-option-active { border-color: var(--ui-color-accent); background: var(--ui-color-accent); color: var(--ui-color-accent-fg); }
 .date-option-active .date-option-top,
 .date-option-active .date-option-day,
-.date-option-active .date-option-month { color: var(--ui-color-accent-fg); }
+.date-option-active .date-option-month,
+.date-option-active .date-option-weather-temp { color: var(--ui-color-accent-fg); }
 .date-option-top { font-size: var(--ui-text-body); font-weight: var(--ui-font-weight-medium); }
 .date-option-day { margin-top: var(--ui-space-3); font-size: var(--ui-schedule-date-font-size); font-weight: var(--ui-font-weight-heading); }
 .date-option-month { margin-top: var(--ui-space-2); font-size: var(--ui-text-xs); }
+.date-option-card--with-weather { padding: 14rpx 8rpx; }
+.date-option-weather { display: flex; align-items: center; justify-content: center; gap: 4rpx; margin-top: 10rpx; }
+.date-option-weather-icon { display: block; width: 24rpx; height: 24rpx; flex-shrink: 0; }
+.date-option-weather-temp { color: var(--ui-color-text-secondary); font-size: 20rpx; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.match-schedule-fields--compact .date-option-weather { margin-top: 8rpx; gap: 3rpx; }
+.match-schedule-fields--compact .date-option-weather-icon { width: 22rpx; height: 22rpx; }
+.match-schedule-fields--compact .date-option-weather-temp { font-size: 18rpx; }
 .time-tile-grid { gap: var(--ui-space-4); margin-top: var(--ui-space-5); }
 .time-tile { min-height: var(--ui-schedule-time-min-height); padding: var(--ui-space-4) var(--ui-space-5); gap: var(--ui-space-4); border: var(--ui-input-border); background: var(--ui-color-surface); }
 .time-tile-label { font-size: var(--ui-text-label); font-weight: var(--ui-font-weight-medium); line-height: var(--ui-line-height-tight); }

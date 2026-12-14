@@ -5,11 +5,19 @@ import AppIcon from "@/components/ui/AppIcon.vue";
 import { beijingTodayAt, parseDateValue } from "@/utils/datetime";
 import { usePageRefresh } from "@/composables/usePageRefresh";
 import { useAccentTheme } from "@/stores/theme";
-import { computed, reactive, ref } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 import { onLoad, onShow } from "@dcloudio/uni-app";
 import AppTabHeader from "@/components/AppTabHeader.vue";
+import type { DailyWeatherDisplay } from "@/utils/weatherDisplay";
 // #ifdef MP-WEIXIN
 import AppPageIntro from "@/components/ui/AppPageIntro.vue";
+import type { AppDailyWeatherItem } from "@/api/weather";
+import {
+  fetchCachedDailyWeather,
+  indexDailyWeather,
+  isValidWeatherCoordinates,
+  weatherGridCacheKey,
+} from "@/utils/weatherDisplay";
 // #endif
 import MatchScheduleFields from "@/components/MatchScheduleFields.vue";
 import AppButton from "@/components/ui/AppButton.vue";
@@ -85,6 +93,47 @@ const venueOptions = computed(() => mergeVenueHistory(localVenues.value, venuePi
 // 比赛时间与散人对手（创建比赛）共用 MatchScheduleFields：近 7 日横滑卡 + 更多日期日历 + 时间磁贴。
 const holdingDate = ref(defaultTodayAt(20));
 const matchEndTime = ref(defaultTodayAt(22));
+
+// #ifdef MP-WEIXIN
+const dailyWeatherItems = ref<AppDailyWeatherItem[]>([]);
+let weatherLoadVersion = 0;
+
+const weatherCoords = computed(() =>
+  isValidWeatherCoordinates(form.locationLatitude, form.locationLongitude)
+    ? { latitude: form.locationLatitude as number, longitude: form.locationLongitude as number }
+    : null,
+);
+// #endif
+
+const weatherByDate = computed<Record<string, DailyWeatherDisplay>>(() => {
+  // #ifdef MP-WEIXIN
+  return indexDailyWeather(dailyWeatherItems.value);
+  // #endif
+  // #ifndef MP-WEIXIN
+  return {};
+  // #endif
+});
+
+// #ifdef MP-WEIXIN
+async function loadScheduleWeather() {
+  const version = ++weatherLoadVersion;
+  try {
+    const days = await fetchCachedDailyWeather({ coords: weatherCoords.value, days: 7 });
+    if (version !== weatherLoadVersion) return;
+    dailyWeatherItems.value = days;
+  } catch {
+    if (version !== weatherLoadVersion) return;
+  }
+}
+
+watch(
+  () => weatherGridCacheKey(weatherCoords.value),
+  (nextKey, prevKey) => {
+    if (!reviewGateReady.value || nextKey === prevKey) return;
+    void loadScheduleWeather();
+  },
+);
+// #endif
 
 const pageStyle = computed(() => ({
   paddingTop: `${navMetrics.pageTopPadding + 8}px`,
@@ -257,6 +306,9 @@ onShow(async () => {
     if (!editId.value && await guardReviewMode()) return;
     reviewGateReady.value = true;
   }
+  // #ifdef MP-WEIXIN
+  void loadScheduleWeather();
+  // #endif
   await ensureSessionReady();
   try { await loadEditForm(); } catch (error) {
     uni.showToast({ title: error instanceof Error ? error.message : "加载比赛失败，请返回重试", icon: "none" });
@@ -347,6 +399,7 @@ usePageRefresh(() => refreshSessionContext());
           :holding-date="holdingDate"
           :match-end-time="matchEndTime"
           :time-valid-message="timeValidMessage"
+          :weather-by-date="weatherByDate"
           @update:holding-date="holdingDate = $event"
           @update:match-end-time="matchEndTime = $event"
         />

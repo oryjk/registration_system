@@ -19,6 +19,7 @@ import TeamColorPicker from "./TeamColorPicker.vue";
 import { defaultMatchFeeType } from "./matchPublishFormModel";
 import type { MatchPublishFormModel } from "./matchPublishFormModel";
 import type { AppMatchPublicationMode } from "@/types/match";
+import type { DailyWeatherDisplay } from "@/utils/weatherDisplay";
 import { MATCH_PUBLICATION_MODE_OPTIONS } from "@/utils/matchPublicationMode";
 
 const { accentHex } = useAccentTheme();
@@ -30,6 +31,7 @@ const props = withDefaults(
     timeValidMessage?: string;
     showCheckIn?: boolean;
     allowedPublicationModes?: AppMatchPublicationMode[];
+    weatherByDate?: Readonly<Record<string, DailyWeatherDisplay>>;
   }>(),
   {
     mode: "match",
@@ -279,6 +281,7 @@ function handleConfirmKit(selection: TeamKitSelection) {
         :holding-date="form.holdingDate"
         :match-end-time="form.matchEndTime"
         :time-valid-message="timeValidMessage"
+        :weather-by-date="weatherByDate"
         @update:holding-date="updateField('holdingDate', $event)"
         @update:match-end-time="updateField('matchEndTime', $event)"
       />

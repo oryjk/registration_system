@@ -1,6 +1,7 @@
 import { computed, ref, watch, type Ref } from "vue";
 import { listMatches } from "@/api/match";
-import { getDailyWeather, type AppDailyWeatherItem } from "@/api/weather";
+import type { AppDailyWeatherItem } from "@/api/weather";
+import { fetchCachedDailyWeather, weatherGridCacheKey } from "@/utils/weatherDisplay";
 import type { AppMatchPublicationMode, AppMatchSummary } from "@/types/match";
 import type { HomeMatchCardViewModel } from "@/types/viewModels";
 import { toHomeMatchCard } from "./homeMatchState";
@@ -18,8 +19,7 @@ import {
 } from "./homeRedesignState";
 import type { HomeMatchDetailEntry } from "./useHomeActionDeckDetails";
 
-const WEATHER_CLIENT_CACHE_TTL_MS = 15 * 60 * 1000;
-const WEATHER_FORECAST_DAYS = 6;
+const WEATHER_FORECAST_DAYS = 7;
 
 const PUBLIC_FEED_MODES: AppMatchPublicationMode[] = [
   "online_team",
@@ -46,12 +46,6 @@ export function useHomeRedesignFeed(options: UseHomeRedesignFeedOptions) {
   let publicLoadVersion = 0;
   let weatherLoadVersion = 0;
   let weatherLastFetchedKey = "";
-  let weatherLastFetchedAt = 0;
-
-  function weatherGridKey(coords: HomeWeatherCoordinates | null): string {
-    if (!coords) return "default";
-    return `${(Math.round(coords.latitude * 10) / 10).toFixed(1)},${(Math.round(coords.longitude * 10) / 10).toFixed(1)}`;
-  }
 
   const weatherCoords = computed<HomeWeatherCoordinates | null>(() =>
     resolveHomeWeatherCoordinates({
@@ -63,27 +57,17 @@ export function useHomeRedesignFeed(options: UseHomeRedesignFeedOptions) {
 
   async function loadDailyWeather(loadOptions?: { force?: boolean }) {
     const coords = weatherCoords.value;
-    const gridKey = weatherGridKey(coords);
-    const nowMs = Date.now();
-    if (
-      !loadOptions?.force &&
-      weatherLastFetchedKey === gridKey &&
-      weatherLastFetchedAt > 0 &&
-      nowMs - weatherLastFetchedAt < WEATHER_CLIENT_CACHE_TTL_MS
-    ) {
-      return;
-    }
-
+    const gridKey = weatherGridCacheKey(coords);
     const version = ++weatherLoadVersion;
     try {
-      const response = await getDailyWeather({
-        ...(coords ? { lat: coords.latitude, lon: coords.longitude } : {}),
+      const days = await fetchCachedDailyWeather({
+        coords,
         days: WEATHER_FORECAST_DAYS,
+        force: loadOptions?.force,
       });
       if (version !== weatherLoadVersion) return;
       weatherLastFetchedKey = gridKey;
-      weatherLastFetchedAt = Date.now();
-      dailyWeatherItems.value = response?.available && Array.isArray(response.days) ? response.days : [];
+      dailyWeatherItems.value = days;
     } catch {
       if (version !== weatherLoadVersion) return;
       // 首页天气为增强信息，加载失败静默降级，不阻塞比赛主链路。
@@ -92,7 +76,7 @@ export function useHomeRedesignFeed(options: UseHomeRedesignFeedOptions) {
 
   // 当首页比赛列表或详情补全后首次拿到有效场地坐标（且与上次请求的网格不同）时，自动补拉对应片区天气。
   watch(
-    () => weatherGridKey(weatherCoords.value),
+    () => weatherGridCacheKey(weatherCoords.value),
     (nextKey, prevKey) => {
       if (!weatherLastFetchedKey || nextKey === prevKey || nextKey === weatherLastFetchedKey) return;
       void loadDailyWeather();

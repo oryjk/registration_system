@@ -1,4 +1,10 @@
-import type { AppDailyWeatherItem, WeatherIconKey } from "@/api/weather";
+import type { AppDailyWeatherItem } from "@/api/weather";
+import {
+  indexDailyWeather,
+  isValidWeatherCoordinates,
+  type DailyWeatherDisplay,
+  type WeatherCoordinates,
+} from "@/utils/weatherDisplay";
 import type { AppMatchDetailResponse, AppMatchPublicationMode, AppMatchSummary } from "@/types/match";
 import type { HomeMatchCardViewModel } from "@/types/viewModels";
 import {
@@ -62,13 +68,7 @@ export interface HomeRedesignHeroViewModel {
   sourceCard: HomeMatchCardViewModel;
 }
 
-export interface HomeRedesignWeatherViewModel {
-  icon: WeatherIconKey;
-  iconSrc: string;
-  activeIconSrc: string;
-  label: string;
-  tempText: string;
-}
+export type HomeRedesignWeatherViewModel = DailyWeatherDisplay;
 
 export interface HomeRedesignDateOption {
   key: string;
@@ -78,10 +78,7 @@ export interface HomeRedesignDateOption {
   weather?: HomeRedesignWeatherViewModel;
 }
 
-export interface HomeWeatherCoordinates {
-  latitude: number;
-  longitude: number;
-}
+export type HomeWeatherCoordinates = WeatherCoordinates;
 
 export interface HomeRedesignMatchItem {
   id: string;
@@ -308,33 +305,6 @@ export function buildHomeRedesignHero(
   };
 }
 
-const VALID_WEATHER_ICONS: ReadonlySet<WeatherIconKey> = new Set<WeatherIconKey>([
-  "sunny",
-  "partly_cloudy",
-  "cloudy",
-  "rain",
-  "heavy_rain",
-  "storm",
-  "snow",
-  "fog",
-  "wind",
-]);
-
-function normalizeWeatherIcon(icon: string | undefined): WeatherIconKey {
-  if (icon && VALID_WEATHER_ICONS.has(icon as WeatherIconKey)) {
-    return icon as WeatherIconKey;
-  }
-  return "cloudy";
-}
-
-function isValidCoordinatePair(lat?: number | null, lon?: number | null): boolean {
-  if (typeof lat !== "number" || typeof lon !== "number") return false;
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return false;
-  if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return false;
-  if (lat === 0 && lon === 0) return false;
-  return true;
-}
-
 /** 优先从最近待开赛的比赛场地提取坐标；本队无有效坐标时回退公共约球场地，再无则返回 null（走后端默认城市）。 */
 export function resolveHomeWeatherCoordinates(params: {
   upcomingMatches: readonly HomeMatchCardViewModel[];
@@ -342,11 +312,11 @@ export function resolveHomeWeatherCoordinates(params: {
   publicMatches?: readonly AppMatchSummary[];
 }): HomeWeatherCoordinates | null {
   for (const card of params.upcomingMatches) {
-    if (isValidCoordinatePair(card.latitude, card.longitude)) {
+    if (isValidWeatherCoordinates(card.latitude, card.longitude)) {
       return { latitude: card.latitude as number, longitude: card.longitude as number };
     }
     const detailMatch = params.details?.[card.id]?.detail?.match;
-    if (detailMatch && isValidCoordinatePair(detailMatch.location_latitude, detailMatch.location_longitude)) {
+    if (detailMatch && isValidWeatherCoordinates(detailMatch.location_latitude, detailMatch.location_longitude)) {
       return {
         latitude: detailMatch.location_latitude as number,
         longitude: detailMatch.location_longitude as number,
@@ -354,7 +324,7 @@ export function resolveHomeWeatherCoordinates(params: {
     }
   }
   for (const item of params.publicMatches ?? []) {
-    if (isValidCoordinatePair(item.location_latitude, item.location_longitude)) {
+    if (isValidWeatherCoordinates(item.location_latitude, item.location_longitude)) {
       return {
         latitude: item.location_latitude as number,
         longitude: item.location_longitude as number,
@@ -369,26 +339,7 @@ export function indexHomeDailyWeather(
   items: readonly AppDailyWeatherItem[],
   now: Date,
 ): Record<string, HomeRedesignWeatherViewModel> {
-  const todayKey = beijingDateKey(beijingStartOfDay(now));
-  const map: Record<string, HomeRedesignWeatherViewModel> = {};
-  for (const item of items) {
-    const dateKey = item.date?.trim();
-    if (!dateKey || dateKey < todayKey) continue;
-    if (!Number.isFinite(item.temp_min_c) || !Number.isFinite(item.temp_max_c)) continue;
-    const min = Math.round(item.temp_min_c);
-    const max = Math.round(item.temp_max_c);
-    const low = Math.min(min, max);
-    const high = Math.max(min, max);
-    const icon = normalizeWeatherIcon(item.icon);
-    map[dateKey] = {
-      icon,
-      iconSrc: `/static/weather-icons/${icon}.png`,
-      activeIconSrc: `/static/weather-icons/${icon}-active.png`,
-      label: item.label?.trim() || "多云",
-      tempText: `${low}°/${high}°`,
-    };
-  }
-  return map;
+  return indexDailyWeather(items, now);
 }
 
 /** 构造 7 天日期选择条（严格北京时间：今天/明天/周X 共 6 天 + 全部/近期；仅当天及未来日期格挂载天气）。 */
