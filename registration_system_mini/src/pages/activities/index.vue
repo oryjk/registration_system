@@ -51,6 +51,8 @@ const {
   hasMore,
   sourceMatchCount,
   calendarDays,
+  matchDateKeys,
+  weatherByDate,
   activeKind,
   activeSize,
   selectedDateKey,
@@ -289,7 +291,7 @@ onShareTimeline(() => ({
   imageUrl: shareImageUrl.value,
 }));
 // scroll-view 自定义下拉：页面本体不滚动，固定 header 不随下拉拖动。
-const { refreshing, handleRefresherRefresh } = usePullRefresh(() => hasSearched.value ? handleSearch() : loadPageData({ preserveContent: true }));
+const { refreshing, handleRefresherRefresh } = usePullRefresh(() => hasSearched.value ? handleSearch() : loadPageData({ preserveContent: true, forceWeather: true }));
 // 滚动锚点提升到页面根：AppTabHeader 与滚动容器是兄弟节点，provide 必须来自页面。
 const { anchor: appScrollAnchor, controller: appScrollController } = createAppScrollAnchor();
 provide(APP_SCROLL_CONTROLLER, appScrollController);
@@ -344,6 +346,8 @@ provide(APP_SCROLL_CONTROLLER, appScrollController);
           <HallCalendarStrip
             :days="calendarDays"
             :selected-key="selectedDateKey"
+            :weather-by-date="weatherByDate"
+            :match-date-keys="matchDateKeys"
             @select="selectDate"
           />
 

@@ -1,11 +1,15 @@
 import { describe, expect, test } from "bun:test";
 import {
   buildHallCalendarDays,
+  buildHallDateRailOptions,
+  collectHallMatchDateKeys,
   filterHallMatches,
   hallDateKey,
+  resolveHallWeatherCoordinates,
   toHallMatchCard,
   toBeijingMidnightDate,
 } from "../hallMatchState";
+import type { DailyWeatherDisplay } from "@/utils/weatherDisplay";
 import type { AppMatchSummary } from "@/types/match";
 
 function buildMatch(overrides: Partial<AppMatchSummary>): AppMatchSummary {
@@ -358,4 +362,47 @@ test("hall days and match keys follow Beijing across UTC year boundaries", () =>
   ]);
   expect(hallDateKey("2026-12-31T16:30:00Z")).toEqual("2027-01-01");
   expect(hallDateKey("2026-12-31")).toEqual("2026-12-31");
+});
+
+describe("hall weather rail helpers", () => {
+  test("picks the first valid match coordinates or falls back to null", () => {
+    expect(resolveHallWeatherCoordinates([
+      buildMatch({ location_latitude: null, location_longitude: null }),
+      buildMatch({ location_latitude: 0, location_longitude: 0 }),
+      buildMatch({ location_latitude: 39.9912, location_longitude: 116.4712 }),
+      buildMatch({ location_latitude: 31.23, location_longitude: 121.47 }),
+    ])).toEqual({ latitude: 39.9912, longitude: 116.4712 });
+
+    expect(resolveHallWeatherCoordinates([
+      buildMatch({ location_latitude: null, location_longitude: null }),
+    ])).toEqual(null);
+  });
+
+  test("builds unified DateWeatherRail items with 全部/近期 without weather and 今天/明天/周X MM-DD with weather and match dots", () => {
+    const days = buildHallCalendarDays(new Date("2026-12-14T02:00:00Z"), 3);
+    const rainDisplay: DailyWeatherDisplay = {
+      icon: "moderate_rain",
+      iconSrc: "/static/weather-icons/moderate_rain.png",
+      activeIconSrc: "/static/weather-icons/moderate_rain-active.png",
+      label: "中雨",
+      tempText: "11°/16°",
+    };
+    const matchKeys = collectHallMatchDateKeys([
+      buildMatch({ start_time: "2026-12-15T12:00:00Z" }),
+    ]);
+    const items = buildHallDateRailOptions({
+      days,
+      weatherByDate: {
+        "2026-12-14": rainDisplay,
+      },
+      matchDateKeys: matchKeys,
+    });
+
+    expect(items).toEqual([
+      { key: "", top: "全部", day: "近期", showDot: true, hasDot: true, weather: null },
+      { key: "2026-12-14", top: "今天", day: "12-14", showDot: true, hasDot: false, weather: rainDisplay },
+      { key: "2026-12-15", top: "明天", day: "12-15", showDot: true, hasDot: true, weather: null },
+      { key: "2026-12-16", top: "周三", day: "12-16", showDot: true, hasDot: false, weather: null },
+    ]);
+  });
 });

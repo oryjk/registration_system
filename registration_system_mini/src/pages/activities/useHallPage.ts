@@ -1,5 +1,14 @@
 import { computed, ref } from "vue";
 import { listMatches } from "@/api/match";
+// #ifdef MP-WEIXIN
+import type { AppDailyWeatherItem } from "@/api/weather";
+import {
+  fetchCachedDailyWeather,
+  indexDailyWeather,
+  type WeatherCoordinates,
+} from "@/utils/weatherDisplay";
+// #endif
+import type { DailyWeatherDisplay } from "@/utils/weatherDisplay";
 import { toHomeMatchCard } from "@/pages/home/homeMatchState";
 import { useMiniReviewStatus } from "@/stores/miniReview";
 import { useTeamContext } from "@/stores/teamContext";
@@ -8,7 +17,9 @@ import type { AppMatchPublicationMode, AppMatchSummary } from "@/types/match";
 import type { HomeMatchCardViewModel } from "@/types/viewModels";
 import {
   buildHallCalendarDays,
+  collectHallMatchDateKeys,
   filterHallMatches,
+  resolveHallWeatherCoordinates,
   toHallMatchCard,
   toBeijingMidnightDate,
   type HallCalendarDay,
@@ -19,6 +30,9 @@ import {
 
 const HALL_PAGE_SIZE = 20;
 const HALL_ENDED_REFERENCE_LIMIT = 3;
+// #ifdef MP-WEIXIN
+const HALL_WEATHER_FORECAST_DAYS = 7;
+// #endif
 let hallPublicationModes: AppMatchPublicationMode[] = ["online_team", "online_individual", "online_pickup"];
 // #ifdef MP-WEIXIN
 hallPublicationModes = [...hallPublicationModes, "venue_hosted"];
@@ -59,7 +73,13 @@ export function useHallPage() {
   const activeSize = ref<HallMatchSizeFilter>(0);
   const selectedDateKey = ref("");
   const calendarDays = ref<HallCalendarDay[]>(buildHallCalendarDays(new Date()));
+  const knownMatchDateKeys = ref<string[]>([]);
   const nowTick = ref(Date.now());
+  // #ifdef MP-WEIXIN
+  const dailyWeatherItems = ref<AppDailyWeatherItem[]>([]);
+  const weatherCoords = ref<WeatherCoordinates | null>(null);
+  let weatherLoadVersion = 0;
+  // #endif
 
   let loadVersion = 0;
   // 会话数据已由 useTeamContext 持有；切换日期只需要重新拉比赛。
@@ -101,6 +121,32 @@ export function useHallPage() {
   );
   const hasMore = computed(() => !isPaginationComplete(sourceMatches.value, pagination.value));
   const sourceMatchCount = computed(() => sourceMatches.value.length);
+  const matchDateKeys = computed(() => knownMatchDateKeys.value);
+  const weatherByDate = computed<Record<string, DailyWeatherDisplay>>(() => {
+    let map: Record<string, DailyWeatherDisplay> = {};
+    // #ifdef MP-WEIXIN
+    map = indexDailyWeather(dailyWeatherItems.value, new Date(nowTick.value));
+    // #endif
+    return map;
+  });
+
+  // #ifdef MP-WEIXIN
+  async function loadDailyWeather(options?: { force?: boolean }) {
+    const version = ++weatherLoadVersion;
+    try {
+      const days = await fetchCachedDailyWeather({
+        coords: weatherCoords.value,
+        days: HALL_WEATHER_FORECAST_DAYS,
+        force: options?.force,
+      });
+      if (version !== weatherLoadVersion) return;
+      dailyWeatherItems.value = days;
+    } catch {
+      if (version !== weatherLoadVersion) return;
+      // 大厅天气为增强信息，加载失败静默降级，不阻塞比赛主链路。
+    }
+  }
+  // #endif
 
   function fetchHallPage(page: number) {
     return listMatches({
@@ -125,9 +171,10 @@ export function useHallPage() {
     });
   }
 
-  async function loadPageData(options?: { preserveContent?: boolean; reuseSession?: boolean }) {
+  async function loadPageData(options?: { preserveContent?: boolean; reuseSession?: boolean; forceWeather?: boolean }) {
     const version = ++loadVersion;
     const preserveContent = !!options?.preserveContent && hasLoadedOnce.value;
+    calendarDays.value = buildHallCalendarDays(new Date());
 
     if (preserveContent) {
       isRefreshing.value = true;
@@ -142,6 +189,10 @@ export function useHallPage() {
         isGuestMode.value = true;
         sourceMatches.value = [];
         endedReferenceMatches.value = [];
+        knownMatchDateKeys.value = [];
+        // #ifdef MP-WEIXIN
+        weatherCoords.value = null;
+        // #endif
         pagination.value = createInitialPagination();
         hasLoadedOnce.value = true;
         return;
@@ -159,6 +210,26 @@ export function useHallPage() {
 
       sourceMatches.value = response.items;
       pagination.value = { page: 1, total: response.total };
+      if (!selectedDateKey.value) {
+        knownMatchDateKeys.value = collectHallMatchDateKeys(response.items);
+      } else {
+        const nextKeys = new Set(knownMatchDateKeys.value);
+        if (response.items.length > 0) {
+          nextKeys.add(selectedDateKey.value);
+        } else if (response.total === 0) {
+          nextKeys.delete(selectedDateKey.value);
+        }
+        knownMatchDateKeys.value = [...nextKeys];
+      }
+      // #ifdef MP-WEIXIN
+      const nextWeatherCoords = resolveHallWeatherCoordinates(response.items);
+      if (!selectedDateKey.value) {
+        weatherCoords.value = nextWeatherCoords;
+      } else if (nextWeatherCoords && !weatherCoords.value) {
+        weatherCoords.value = nextWeatherCoords;
+      }
+      void loadDailyWeather({ force: options?.forceWeather });
+      // #endif
 
       // 只有「全大厅确实没有可加入比赛」时才补历史参考。
       // 日期筛选导致的空结果属于 filtered empty，不展示历史卡片以免混淆。
@@ -209,6 +280,20 @@ export function useHallPage() {
       }
       sourceMatches.value = [...merged.values()];
       pagination.value = { page: pagination.value.page + 1, total: response.total };
+      const nextKeys = new Set(knownMatchDateKeys.value);
+      for (const key of collectHallMatchDateKeys(response.items)) {
+        nextKeys.add(key);
+      }
+      knownMatchDateKeys.value = [...nextKeys];
+      // #ifdef MP-WEIXIN
+      if (!weatherCoords.value) {
+        const nextWeatherCoords = resolveHallWeatherCoordinates(response.items);
+        if (nextWeatherCoords) {
+          weatherCoords.value = nextWeatherCoords;
+          void loadDailyWeather();
+        }
+      }
+      // #endif
     } catch (error) {
       uni.showToast({
         title: error instanceof Error ? error.message : "加载更多失败",
@@ -288,6 +373,8 @@ export function useHallPage() {
     hasMore,
     sourceMatchCount,
     calendarDays,
+    matchDateKeys,
+    weatherByDate,
     activeKind,
     activeSize,
     selectedDateKey,

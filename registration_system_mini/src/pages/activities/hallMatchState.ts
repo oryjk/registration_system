@@ -7,6 +7,11 @@ import { getMatchPublicationModeLabel } from "@/utils/matchPublicationMode";
 import { formatHomeMatchDateBlock } from "@/pages/home/homeMatchDate";
 import { resolveMatchPhase } from "../home/homeMatchState";
 import { resolveRegistrationWindow } from "@/utils/registrationWindow";
+import {
+  isValidWeatherCoordinates,
+  type DailyWeatherDisplay,
+  type WeatherCoordinates,
+} from "@/utils/weatherDisplay";
 
 export type HallMatchKindFilter = "all" | "team" | "individual" | "mine";
 export type HallMatchSizeFilter = 0 | 5 | 8;
@@ -55,6 +60,15 @@ export interface HallCalendarDay {
   key: string;
   badgeLabel: string;
   dayNumber: string;
+}
+
+export interface HallDateRailOption {
+  key: string;
+  top: string;
+  day: string;
+  showDot: boolean;
+  hasDot: boolean;
+  weather: DailyWeatherDisplay | null;
 }
 
 const KIND_LABELS: Record<AppMatchSummary["publication_mode"], string> = {
@@ -302,4 +316,65 @@ export function hallDateKey(isoText: string): string {
 export function toBeijingMidnightDate(dateKey: string): Date | null {
   const timestamp = beijingDateTimeToTimestamp(dateKey);
   return Number.isFinite(timestamp) ? new Date(timestamp) : null;
+}
+
+/** 优先从当前大厅近期比赛列表中取首个有效场地经纬度；无有效坐标时返回 null 走后端默认坐标。 */
+export function resolveHallWeatherCoordinates(
+  matches: readonly Pick<AppMatchSummary, "location_latitude" | "location_longitude">[],
+): WeatherCoordinates | null {
+  for (const match of matches) {
+    if (isValidWeatherCoordinates(match.location_latitude, match.location_longitude)) {
+      return {
+        latitude: match.location_latitude as number,
+        longitude: match.location_longitude as number,
+      };
+    }
+  }
+  return null;
+}
+
+/** 提取大厅比赛列表中的北京时间日期键集合，供日历条展示当日有赛圆点。 */
+export function collectHallMatchDateKeys(
+  matches: readonly Pick<AppMatchSummary, "start_time">[],
+): string[] {
+  const keys = new Set<string>();
+  for (const match of matches) {
+    const key = hallDateKey(match.start_time);
+    if (key) keys.add(key);
+  }
+  return [...keys];
+}
+
+/** 将大厅日期列表与天气/有赛标记映射为共享 DateWeatherRail 数据项（首项保留「全部/近期」且不展示天气）。 */
+export function buildHallDateRailOptions(params: {
+  days: readonly HallCalendarDay[];
+  weatherByDate?: Readonly<Record<string, DailyWeatherDisplay>>;
+  matchDateKeys?: ReadonlySet<string> | readonly string[];
+}): HallDateRailOption[] {
+  const matchKeys = params.matchDateKeys instanceof Set
+    ? params.matchDateKeys
+    : new Set(params.matchDateKeys ?? []);
+  const items: HallDateRailOption[] = [
+    {
+      key: "",
+      top: "全部",
+      day: "近期",
+      showDot: true,
+      hasDot: matchKeys.size > 0,
+      weather: null,
+    },
+  ];
+  params.days.forEach((day, index) => {
+    const top = index === 0 ? "今天" : index === 1 ? "明天" : day.badgeLabel;
+    const monthDay = /^\d{4}-\d{2}-\d{2}$/.test(day.key) ? day.key.slice(5) : day.dayNumber;
+    items.push({
+      key: day.key,
+      top,
+      day: monthDay,
+      showDot: true,
+      hasDot: matchKeys.has(day.key),
+      weather: params.weatherByDate?.[day.key] ?? null,
+    });
+  });
+  return items;
 }

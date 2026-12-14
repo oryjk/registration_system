@@ -1,17 +1,44 @@
 <script setup lang="ts">
+// #ifdef MP-WEIXIN
+import { computed } from "vue";
+import DateWeatherRail, { type DateWeatherRailItem } from "@/components/DateWeatherRail.vue";
+import { buildHallDateRailOptions } from "../hallMatchState";
+// #endif
+import type { DailyWeatherDisplay } from "@/utils/weatherDisplay";
 import type { HallCalendarDay } from "../hallMatchState";
 
-defineProps<{
+const props = defineProps<{
   days: HallCalendarDay[];
   selectedKey: string;
+  weatherByDate?: Readonly<Record<string, DailyWeatherDisplay>>;
+  matchDateKeys?: readonly string[];
 }>();
 
 const emit = defineEmits<{
   (event: "select", key: string): void;
 }>();
+
+// #ifdef MP-WEIXIN
+const railItems = computed<DateWeatherRailItem[]>(() =>
+  buildHallDateRailOptions({
+    days: props.days,
+    weatherByDate: props.weatherByDate,
+    matchDateKeys: props.matchDateKeys,
+  }),
+);
+// #endif
 </script>
 
 <template>
+  <!-- #ifdef MP-WEIXIN -->
+  <DateWeatherRail
+    :items="railItems"
+    :active-key="selectedKey"
+    embedded
+    @select="emit('select', $event)"
+  />
+  <!-- #endif -->
+  <!-- #ifndef MP-WEIXIN -->
   <scroll-view class="hall-calendar" scroll-x :show-scrollbar="false">
     <view class="hall-calendar-track">
       <view
@@ -32,9 +59,11 @@ const emit = defineEmits<{
       </view>
     </view>
   </scroll-view>
+  <!-- #endif -->
 </template>
 
 <style scoped>
+/* #ifndef MP-WEIXIN */
 @import "@/styles/list-surfaces.css";
 .hall-calendar {
   width: 100%;
@@ -88,15 +117,5 @@ const emit = defineEmits<{
 .hall-calendar-item-active .hall-calendar-day {
   color: var(--ui-color-text-inverse);
 }
-
-/* #ifdef MP-WEIXIN */
-.hall-calendar-track { gap: 12rpx; padding: 4rpx 0; }
-.hall-calendar { padding: 18rpx 16rpx; border: 2rpx solid rgba(120, 134, 210, 0.12); border-radius: 32rpx; background: rgba(255, 255, 255, 0.94); box-shadow: 0 8rpx 26rpx rgba(30, 41, 82, 0.055); box-sizing: border-box; }
-.hall-calendar-item { width: 108rpx; border: 2rpx solid transparent; padding: 14rpx 0; background: #f4f6fc; border-radius: 24rpx; }
-.hall-calendar-item-active { background: #16b954; border-color: transparent; box-shadow: 0 10rpx 24rpx rgba(22, 185, 84, 0.28); }
-.hall-calendar-day { font-size: 30rpx; font-weight: 700; color: #1b2234; }
-.hall-calendar-badge { font-size: 21rpx; font-weight: 600; color: #64748b; }
-.hall-calendar-item-active .hall-calendar-badge { color: rgba(255, 255, 255, 0.9); font-weight: 600; }
-.hall-calendar-item-active .hall-calendar-day { color: #ffffff; }
 /* #endif */
 </style>

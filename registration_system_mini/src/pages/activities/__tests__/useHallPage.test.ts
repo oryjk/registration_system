@@ -50,7 +50,20 @@ const matchScopes: string[] = [];
 const matchDateStarts: Array<string | undefined> = [];
 const matchStatuses: Array<string | undefined> = [];
 const matchPageSizes: number[] = [];
+const weatherRequests: Array<{ lat?: number; lon?: number; days?: number }> = [];
 let currentToken = "token-a";
+
+mock.module("@/api/weather", () => ({
+  getDailyWeather: async (params?: { lat?: number; lon?: number; days?: number }) => {
+    weatherRequests.push({ ...(params ?? {}) });
+    return {
+      available: true,
+      provider: "apple_weatherkit",
+      timezone: "Asia/Shanghai",
+      days: [],
+    };
+  },
+}));
 
 mock.module("@/api/match", () => ({
   listMatches: async (params: { scope: string; status?: string; pageSize: number; dateStart?: Date }) => {
@@ -105,6 +118,7 @@ afterEach(() => {
   matchDateStarts.length = 0;
   matchStatuses.length = 0;
   matchPageSizes.length = 0;
+  weatherRequests.length = 0;
   currentToken = "token-a";
 });
 
@@ -270,5 +284,31 @@ describe("useHallPage publish sheet gating", () => {
     await nextTick();
 
     expect(page.canOpenPublishSheet.value).toEqual(false);
+  });
+});
+
+describe("useHallPage calendar weather and match date dots", () => {
+  test("fetches cached weather using the first valid hall match coordinates and preserves match date dots across date filter", async () => {
+    registeringItems = [
+      {
+        ...match,
+        id: "geo-match",
+        start_time: "2026-08-20T12:00:00.000Z",
+        location_latitude: 39.9912,
+        location_longitude: 116.4712,
+      },
+    ];
+    const page = useHallPage();
+    await page.loadPageData();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(page.matchDateKeys.value).toEqual(["2026-08-20"]);
+    expect(weatherRequests.at(-1)).toEqual({ lat: 39.9912, lon: 116.4712, days: 7 });
+
+    // 切到无比赛日期后，原有日期圆点与天气坐标不被清空。
+    registeringItems = [];
+    page.selectDate("2026-08-21");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(page.matchDateKeys.value).toEqual(["2026-08-20"]);
   });
 });
