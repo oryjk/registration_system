@@ -40,7 +40,10 @@ import { useMiniReviewStatus } from "@/stores/miniReview";
 import { useTeamContext } from "@/stores/teamContext";
 import type { AppMatchUiPhase } from "@/types/match";
 import type { HomeMatchCardViewModel } from "@/types/viewModels";
-import { hasManualLogout } from "@/utils/authStorage";
+import { getAccessToken, hasManualLogout } from "@/utils/authStorage";
+// #ifdef MP-WEIXIN
+import { createWebViewCode } from "@/api/auth";
+// #endif
 import { getCustomNavMetrics } from "@/utils/customNav";
 import { useShareCover } from "@/composables/useShareCover";
 
@@ -61,6 +64,28 @@ import { useHomeShareCard } from "./useHomeShareCard";
 // #endif
 
 const { shareImageUrl, refreshShareCover } = useShareCover("home");
+
+// #ifdef MP-WEIXIN
+let openingLongquan = false;
+async function openLongquanGame() {
+  if (openingLongquan) return;
+  openingLongquan = true;
+  try {
+    let query = "guest=1";
+    if (getAccessToken()) {
+      try {
+        const { code } = await createWebViewCode();
+        if (code) query = `ticket=${encodeURIComponent(code)}`;
+      } catch {
+        // 签发失败仍允许游客态进入
+      }
+    }
+    uni.navigateTo({ url: `/pages/webview/longquan?${query}` });
+  } finally {
+    openingLongquan = false;
+  }
+}
+// #endif
 
 const { themePageStyle } = useAccentTheme();
 const previewAvatar = ref<AvatarItem | null>(null);
@@ -627,11 +652,11 @@ onShareTimeline(() => {
             @team-center="openTeamCenter"
           />
 
-          <navigator class="game-entry" url="/pages/webview/longquan" hover-class="game-entry--pressed">
+          <view class="game-entry" hover-class="game-entry--pressed" @tap="openLongquanGame">
             <text>龙泉在线</text>
             <text class="game-entry__hint">横屏联机</text>
             <text class="game-entry__action">开始游戏 ›</text>
-          </navigator>
+          </view>
 
           <view v-if="showHomeLoadError" class="home-empty home-empty-compact">
             <view>{{ errorMessage }}</view>
