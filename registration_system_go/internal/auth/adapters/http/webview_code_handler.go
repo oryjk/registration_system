@@ -35,7 +35,8 @@ type WebviewCodeExchangeRequest struct {
 }
 
 type WebviewCodeExchangeResponse struct {
-	Token string `json:"token"`
+	Token  string `json:"token"`
+	UserID int64  `json:"user_id"`
 }
 
 // RegisterUserRoutes 签发入口挂在需登录且激活的用户路由组。
@@ -77,5 +78,5 @@ func (h *WebviewCodeHandler) Exchange(c *gin.Context) {
 		sharedhttpapi.WriteError(c, err)
 		return
 	}
-	sharedhttpapi.WriteSuccess(c, WebviewCodeExchangeResponse{Token: result.Token})
+	sharedhttpapi.WriteSuccess(c, WebviewCodeExchangeResponse{Token: result.Token, UserID: result.UserID})
 }

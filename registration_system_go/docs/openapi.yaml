@@ -2613,11 +2613,15 @@ components:
           properties:
             data:
               type: object
-              required: [token]
+              required: [token, user_id]
               properties:
                 token:
                   type: string
                   description: 用户登录 JWT
+                user_id:
+                  type: integer
+                  format: int64
+                  description: 一次性 code 所属用户 ID
     ChanlunMiniLinkRequest:
       type: object
       properties:

@@ -22,7 +22,8 @@ type WebviewCodeIssueResult struct {
 }
 
 type WebviewCodeExchangeResult struct {
-	Token string
+	Token  string
+	UserID int64 `json:"user_id"`
 }
 
 type WebviewTokenService interface {
@@ -87,5 +88,5 @@ func (s *WebviewCodeService) Exchange(ctx context.Context, code string) (Webview
 	if err != nil {
 		return WebviewCodeExchangeResult{}, sharederror.Wrap(sharederror.KindInternal, "签发用户令牌失败", err)
 	}
-	return WebviewCodeExchangeResult{Token: token}, nil
+	return WebviewCodeExchangeResult{Token: token, UserID: userID}, nil
 }

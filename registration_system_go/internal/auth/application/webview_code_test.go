@@ -96,11 +96,21 @@ func TestWebviewCodeExchangeIssuesUserToken(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Exchange() error=%v", err)
 	}
-	if result.Token != "user-token" || tokens.userID != 37 {
+	if result.Token != "user-token" || result.UserID != 37 || tokens.userID != 37 {
 		t.Fatalf("result=%+v token_user=%d", result, tokens.userID)
 	}
 	if repository.consumedHash != authdomain.HashWebviewCode("some-code") {
 		t.Fatalf("消费应使用 SHA-256 哈希查询，得到 %q", repository.consumedHash)
+	}
+}
+
+func TestWebviewCodeExchangeOnlyOnce(t *testing.T) {
+	service := NewWebviewCodeService(&fakeWebviewCodeRepository{consumedUserID: 37, consumed: true}, &fakeWebviewCodeTokens{})
+	if _, err := service.Exchange(context.Background(), "same-code"); err != nil {
+		t.Fatal(err)
+	}
+	if result, err := service.Exchange(context.Background(), "same-code"); !errors.Is(err, sharederror.ErrUnauthorized) || result.Token != "" || result.UserID != 0 {
+		t.Fatalf("result=%+v err=%v", result, err)
 	}
 }
 
@@ -137,7 +147,9 @@ func (f *fakeWebviewCodeRepository) Create(_ context.Context, code authdomain.We
 func (f *fakeWebviewCodeRepository) Consume(_ context.Context, codeHash string) (int64, bool, error) {
 	f.consumeCalls++
 	f.consumedHash = codeHash
-	return f.consumedUserID, f.consumed, nil
+	consumed := f.consumed
+	f.consumed = false
+	return f.consumedUserID, consumed, nil
 }
 
 type fakeWebviewCodeTokens struct {
