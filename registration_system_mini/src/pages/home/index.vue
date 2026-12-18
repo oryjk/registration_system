@@ -627,6 +627,12 @@ onShareTimeline(() => {
             @team-center="openTeamCenter"
           />
 
+          <navigator class="game-entry" url="/pages/webview/longquan" hover-class="game-entry--pressed">
+            <text>龙泉在线</text>
+            <text class="game-entry__hint">横屏联机</text>
+            <text class="game-entry__action">开始游戏 ›</text>
+          </navigator>
+
           <view v-if="showHomeLoadError" class="home-empty home-empty-compact">
             <view>{{ errorMessage }}</view>
             <view class="home-empty-action" @tap="handleRetryLoad">点击重试</view>
@@ -904,6 +910,28 @@ onShareTimeline(() => {
 .home-mp-body {
   position: relative;
 }
+
+.game-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-4);
+  margin-top: var(--ui-space-5);
+  padding: var(--ui-space-5) var(--ui-card-padding);
+  border-radius: var(--ui-card-radius);
+  background: var(--ui-card-bg);
+  box-shadow: var(--ui-card-shadow);
+  font-size: var(--ui-text-subtitle);
+  font-weight: var(--ui-font-weight-heading);
+  color: var(--ui-color-text);
+}
+.game-entry__hint {
+  flex: 1;
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-text-sm);
+  font-weight: var(--ui-font-weight-body);
+}
+.game-entry__action { color: var(--ui-color-accent-deep); font-size: var(--ui-text-label); }
+.game-entry--pressed { background: var(--ui-color-accent-soft); }
 
 .home-content { padding-right: var(--ui-home-inset); padding-left: var(--ui-home-inset); }
 .home-empty { border: var(--ui-panel-border); border-radius: var(--ui-card-radius); background: var(--ui-card-bg); box-shadow: var(--ui-card-shadow); }

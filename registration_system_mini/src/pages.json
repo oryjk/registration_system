@@ -388,6 +388,14 @@
       "root": "pages/webview",
       "pages": [
         {
+          "path": "longquan",
+          "style": {
+            "navigationBarTitleText": "龙泉在线",
+            "pageOrientation": "landscape",
+            "disableScroll": true
+          }
+        },
+        {
           "path": "index",
           "style": {
             "navigationBarTitleText": "详情",
