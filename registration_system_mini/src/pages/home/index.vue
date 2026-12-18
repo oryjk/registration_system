@@ -68,7 +68,7 @@ const { shareImageUrl, refreshShareCover } = useShareCover("home");
 // #ifdef MP-WEIXIN
 let openingLongquan = false;
 async function openLongquanGame() {
-  if (openingLongquan) return;
+  if (openingLongquan || shouldHideCreationEntrances.value) return;
   openingLongquan = true;
   try {
     let query = "guest=1";
@@ -652,7 +652,7 @@ onShareTimeline(() => {
             @team-center="openTeamCenter"
           />
 
-          <view class="game-entry" hover-class="game-entry--pressed" @tap="openLongquanGame">
+          <view v-if="!shouldHideCreationEntrances" class="game-entry" hover-class="game-entry--pressed" @tap="openLongquanGame">
             <text>龙泉在线</text>
             <text class="game-entry__hint">横屏联机</text>
             <text class="game-entry__action">开始游戏 ›</text>
