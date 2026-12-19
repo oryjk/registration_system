@@ -62,6 +62,8 @@ ssh local109 "cd /home/wangrui/projects/registration_system_repo \
 
 **Agent 默认上传机器人**（用户于 2026-11-04 明确）：Agent 修改本项目后默认使用 `bun run mp:release -- --robot 2 --desc "..."` 上传，除非用户特别指定其他机器人或说明不上传；脚本自身的默认值（robot=1）不变。
 
+**上传备注（`--desc`）红线**（用户于 2026-12-19 明确）：微信公众平台版本备注对审核员可见，凡涉及审核态显隐或审核开关相关的上传，`--desc` 一律只写 `修复bug`，严禁包含“审核”“过审”“隐藏入口”“审核期间”等与审核相关的字样。
+
 流程细节（统一入口 `scripts/mini-release.mjs`）：
 
 1. 清理外层 `bun run` 可能提前注入的 `VITE_*` / `UNI_*` 变量，以 `NODE_ENV=production` 和显式 `.env.production` 重建子进程环境；所有子脚本使用 Bun 与 `--no-env-file`，编译命令固定 `--mode production`。小程序主备 API 依次使用 `https://oryjk.cn`、`https://backup.oryjk.cn:19443`、`https://home.oryjk.cn:18443`，H5 读取 `VITE_API_BASE_URL`。微信公众平台的 request 和 uploadFile 合法域名需包含三个 API 入口，静态资源仍使用 `https://oryjk.cn:18443`。
