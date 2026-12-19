@@ -8,16 +8,68 @@ const bypassMiniReviewMode = !forceMiniReviewMode && String(import.meta.env.VITE
 const reviewStatus = ref<BackendMiniReviewStatus | null>(null);
 const reviewMode = ref(false);
 const reviewStatusLoading = ref(false);
-const shouldCheckMiniReview = import.meta.env.PROD && !bypassMiniReviewMode;
+const shouldCheckMiniReview = Boolean(import.meta.env.PROD) && !bypassMiniReviewMode;
 const reviewStatusReady = ref(forceMiniReviewMode || !shouldCheckMiniReview);
 const reviewStatusAvailable = ref(forceMiniReviewMode || bypassMiniReviewMode);
-const shouldHideCreationEntrances = computed(
-  () => forceMiniReviewMode || (shouldCheckMiniReview && (!reviewStatusReady.value || !reviewStatusAvailable.value || reviewMode.value)),
+const manualReviewOverride = ref(false);
+const shouldHideCreationEntrances = computed(() =>
+  manualReviewOverride.value
+    ? reviewMode.value
+    : forceMiniReviewMode || (shouldCheckMiniReview && (!reviewStatusReady.value || !reviewStatusAvailable.value || reviewMode.value)),
 );
 
 let reviewStatusPromise: Promise<BackendMiniReviewStatus | null> | null = null;
 
+/** 直接查询服务端当前版本的真实审核状态，不受开发版 bypass 短路影响。 */
+export async function fetchRemoteMiniReviewStatus() {
+  const status = await getMiniReviewStatus("registration_system_mini", MINI_PROGRAM_VERSION);
+  if (shouldCheckMiniReview || manualReviewOverride.value) {
+    reviewStatus.value = status;
+    reviewMode.value = status.is_reviewing;
+    reviewStatusReady.value = true;
+    reviewStatusAvailable.value = true;
+  }
+  return status;
+}
+
+/** 手动切换审核状态后立即同步本地状态；开发版（bypass）下启用手动覆写以便本机实时验证。 */
+export function applyManualReviewStatus(status: BackendMiniReviewStatus) {
+  reviewStatus.value = status;
+  reviewMode.value = status.is_reviewing;
+  reviewStatusLoading.value = false;
+  reviewStatusReady.value = true;
+  reviewStatusAvailable.value = true;
+  if (!shouldCheckMiniReview) {
+    manualReviewOverride.value = true;
+  }
+  console.info(`[mini-review] manual override: version=${status.version}, reviewing=${status.is_reviewing}`);
+}
+
 export async function preloadMiniReviewStatus(force = false) {
+  if (manualReviewOverride.value) {
+    if (!force) {
+      return reviewStatus.value;
+    }
+    if (reviewStatusPromise) {
+      return reviewStatusPromise;
+    }
+    reviewStatusPromise = (async () => {
+      reviewStatusLoading.value = true;
+      try {
+        const status = await fetchRemoteMiniReviewStatus();
+        console.info(`[mini-review] loaded (manual override): version=${MINI_PROGRAM_VERSION}, reviewing=${status.is_reviewing}`);
+        return status;
+      } catch (_error) {
+        console.warn(`[mini-review] failed (manual override): version=${MINI_PROGRAM_VERSION}`);
+        return reviewStatus.value;
+      } finally {
+        reviewStatusLoading.value = false;
+        reviewStatusPromise = null;
+      }
+    })();
+    return reviewStatusPromise;
+  }
+
   if (forceMiniReviewMode) {
     reviewStatus.value = {
       project_code: "registration_system_mini",
@@ -92,6 +144,7 @@ export function useMiniReviewStatus() {
     forceMiniReviewMode,
     bypassMiniReviewMode,
     shouldCheckMiniReview,
+    manualReviewOverride,
     reviewStatusReady,
     reviewStatusAvailable,
     reviewStatus,
@@ -99,5 +152,7 @@ export function useMiniReviewStatus() {
     reviewStatusLoading,
     shouldHideCreationEntrances,
     preloadMiniReviewStatus,
+    fetchRemoteMiniReviewStatus,
+    applyManualReviewStatus,
   };
 }

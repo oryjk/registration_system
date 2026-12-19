@@ -27,7 +27,7 @@ const {
   handleConfirmLink,
   loadPageData,
   handleClearProfile,
-  handleToggleReviewStatus,
+  handleSelectReviewStatus,
 } = useSettingsPage();
 
 const navMetrics = getCustomNavMetrics();
@@ -78,7 +78,7 @@ usePageRefresh(loadPageData);
               :class="['settings-radio', reviewMode ? 'settings-radio--active' : '']"
               hover-class="settings-radio--pressed"
               :hover-stay-time="100"
-              @click="!reviewMode && handleToggleReviewStatus()"
+              @click="handleSelectReviewStatus(true)"
             >
               <view class="settings-radio__dot" />
               <text class="settings-radio__label">审核中</text>
@@ -87,7 +87,7 @@ usePageRefresh(loadPageData);
               :class="['settings-radio', !reviewMode ? 'settings-radio--active' : '']"
               hover-class="settings-radio--pressed"
               :hover-stay-time="100"
-              @click="reviewMode && handleToggleReviewStatus()"
+              @click="handleSelectReviewStatus(false)"
             >
               <view class="settings-radio__dot" />
               <text class="settings-radio__label">已过审</text>
