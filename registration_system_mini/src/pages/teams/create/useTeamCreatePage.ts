@@ -13,11 +13,11 @@ const reviewTeamNameOptions = ["星火联队", "周末竞技 FC", "白银风暴"
 // 创建球队独立页：对已有球队的用户同样开放（一人可创建多支球队），成功后自动切到新球队。
 export function useTeamCreatePage() {
   const { currentUser, currentTeam, ensureSessionReady, refreshSessionContext, switchTeam } = useTeamContext();
-  const { reviewMode, shouldHideCreationEntrances } = useMiniReviewStatus();
+  const { shouldHideCreationEntrances } = useMiniReviewStatus();
   const navMetrics = getCustomNavMetrics();
 
   const submitting = ref(false);
-  const createTeamReviewMode = reviewMode;
+  const createTeamReviewMode = shouldHideCreationEntrances;
   const createForm = reactive({ name: "", description: "", joinPassword: "" });
   let successUserId: number | undefined;
   const createdTeamId = ref<number | null>(null);

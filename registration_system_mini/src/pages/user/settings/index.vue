@@ -71,7 +71,7 @@ usePageRefresh(loadPageData);
         <view v-if="reviewToggleEnabled" class="settings-item settings-item--stacked ui-list-row">
           <view class="settings-item__texts">
             <text class="settings-item__title">审核状态</text>
-            <text class="settings-item__desc">针对当前小程序版本切换审核状态，全量用户创建入口显隐立即变化</text>
+            <text class="settings-item__desc">针对当前小程序版本切换审核状态，普通用户入口显隐立即变化（超级管理员始终可见全部功能）</text>
           </view>
           <view class="settings-radio-group">
             <view

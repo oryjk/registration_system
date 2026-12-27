@@ -5,7 +5,7 @@ import type { BackendMiniReviewStatus } from "@/types/backend";
 
 let serverStatus: BackendMiniReviewStatus = {
   project_code: "registration_system_mini",
-  version: "1.1.7",
+  version: "1.1.8",
   is_reviewing: false,
   status_text: "已过审（小程序端切换）",
 };
@@ -58,14 +58,14 @@ mock.module("@/config/runtimeConfig", () => ({
 const { useMiniReviewStatus, preloadMiniReviewStatus } = await import("@/stores/miniReview");
 const { useSettingsPage } = await import("../useSettingsPage");
 
-describe("settings mini-review status toggle", () => {
+describe("settings mini-review status toggle and super-admin exemption", () => {
   beforeEach(() => {
     putCalls.length = 0;
     toastCalls.length = 0;
     currentUser.value = { id: 4 };
     serverStatus = {
       project_code: "registration_system_mini",
-      version: "1.1.7",
+      version: "1.1.8",
       is_reviewing: false,
       status_text: "已过审（小程序端切换）",
     };
@@ -75,17 +75,19 @@ describe("settings mini-review status toggle", () => {
     store.reviewMode.value = false;
   });
 
-  test("switches from 已过审 back to 审核中 and preserves override across preload calls", async () => {
+  test("super admin (user id 4) keeps all features visible even when switching server status to reviewing", async () => {
     const store = useMiniReviewStatus();
     const page = useSettingsPage();
 
     await preloadMiniReviewStatus();
+    expect(store.isReviewExemptUser.value).toEqual(true);
     expect(store.shouldHideCreationEntrances.value).toEqual(false);
 
     await page.loadPageData();
     expect(page.reviewToggleEnabled.value).toEqual(true);
     expect(page.reviewMode.value).toEqual(false);
 
+    // 超级管理员将服务端切回「审核中」：服务端状态变为 true，但超管自身保持豁免（仍可见全部功能）。
     const selectReviewing = page.handleSelectReviewStatus(true);
     expect(page.confirmDialogVisible.value).toEqual(true);
     page.handleConfirmPrimary();
@@ -95,15 +97,27 @@ describe("settings mini-review status toggle", () => {
     expect(putCalls[0]?.isReviewing).toEqual(true);
     expect(page.reviewMode.value).toEqual(true);
     expect(store.reviewMode.value).toEqual(true);
-    expect(store.shouldHideCreationEntrances.value).toEqual(true);
+    expect(store.shouldHideCreationEntrances.value).toEqual(false);
     expect(toastCalls.at(-1)).toEqual("已切为审核中");
 
-    // 切到其他页面再次触发 preloadMiniReviewStatus() 不得把已手动切换的审核态冲回 false。
-    await preloadMiniReviewStatus();
-    expect(store.reviewMode.value).toEqual(true);
+    // 切到普通用户（如调试代用其他身份）或未登录态时，审核态限制立即生效。
+    currentUser.value = { id: 99 };
+    expect(store.isReviewExemptUser.value).toEqual(false);
     expect(store.shouldHideCreationEntrances.value).toEqual(true);
 
-    // 再切回「已过审」后立即恢复入口显示。
+    currentUser.value = null;
+    expect(store.shouldHideCreationEntrances.value).toEqual(true);
+
+    // 切回用户 ID 4 后，立刻恢复全功能可见。
+    currentUser.value = { id: 4 };
+    expect(store.shouldHideCreationEntrances.value).toEqual(false);
+
+    // 切到其他页面再次触发 preloadMiniReviewStatus() 仍保留真实 reviewMode 且超管持续豁免。
+    await preloadMiniReviewStatus();
+    expect(store.reviewMode.value).toEqual(true);
+    expect(store.shouldHideCreationEntrances.value).toEqual(false);
+
+    // 再切回「已过审」后，普通用户也恢复显示。
     const selectApproved = page.handleSelectReviewStatus(false);
     page.handleConfirmPrimary();
     await selectApproved;
@@ -112,14 +126,15 @@ describe("settings mini-review status toggle", () => {
     expect(putCalls[1]?.isReviewing).toEqual(false);
     expect(page.reviewMode.value).toEqual(false);
     expect(store.reviewMode.value).toEqual(false);
+    currentUser.value = { id: 99 };
     expect(store.shouldHideCreationEntrances.value).toEqual(false);
     expect(toastCalls.at(-1)).toEqual("已切为已过审");
   });
 
-  test("loads real server status on entry and allows activating local review mode when bypassed", async () => {
+  test("loads real server status on entry and allows super admin to switch reviewing -> approved", async () => {
     serverStatus = {
       project_code: "registration_system_mini",
-      version: "1.1.7",
+      version: "1.1.8",
       is_reviewing: true,
       status_text: "审核中（小程序端切换）",
     };
@@ -131,17 +146,22 @@ describe("settings mini-review status toggle", () => {
     expect(store.shouldHideCreationEntrances.value).toEqual(false);
 
     await page.loadPageData();
-    // 设置页展示服务端真实状态「审核中」，但未点击切换前保持开发版启动默认放行。
+    // 设置页展示服务端真实状态「审核中」，同时超管本账号保持豁免。
     expect(page.reviewMode.value).toEqual(true);
     expect(store.shouldHideCreationEntrances.value).toEqual(false);
 
-    // 点击「审核中」可将本机同步切入审核态预览。
-    const activateReviewing = page.handleSelectReviewStatus(true);
+    // 服务端已是审核中时，再次点击「审核中」不重复发请求。
+    await page.handleSelectReviewStatus(true);
+    expect(putCalls.length).toEqual(0);
+
+    // 点击「已过审」正常触发切换。
+    const approve = page.handleSelectReviewStatus(false);
     expect(page.confirmDialogVisible.value).toEqual(true);
     page.handleConfirmPrimary();
-    await activateReviewing;
+    await approve;
 
-    expect(store.shouldHideCreationEntrances.value).toEqual(true);
-    expect(page.reviewMode.value).toEqual(true);
+    expect(putCalls.length).toEqual(1);
+    expect(putCalls[0]?.isReviewing).toEqual(false);
+    expect(page.reviewMode.value).toEqual(false);
   });
 });

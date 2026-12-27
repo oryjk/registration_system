@@ -16,7 +16,6 @@ export function useSettingsPage() {
   const { currentUser, ensureSessionReady, refreshSessionContext } = useTeamContext();
   const {
     reviewMode,
-    shouldHideCreationEntrances,
     fetchRemoteMiniReviewStatus,
     applyManualReviewStatus,
   } = useMiniReviewStatus();
@@ -82,12 +81,8 @@ export function useSettingsPage() {
 
   async function handleSelectReviewStatus(targetReviewing: boolean) {
     if (isUpdatingReviewStatus.value) return;
-    // 服务端展示态与本机生效态均已是目标值时忽略重复点击；
-    // 开发版启动默认放行（bypass）但服务端已在审核中时，允许点击「审核中」让本机立即切入审核态。
-    if (
-      targetReviewing === displayedReviewMode.value
-      && shouldHideCreationEntrances.value === targetReviewing
-    ) {
+    // 以服务端登记库真实状态为准；超管本账号始终豁免审核限制，不参与重复点击判断。
+    if (targetReviewing === displayedReviewMode.value) {
       return;
     }
     const nextLabel = targetReviewing ? "审核中" : "已过审";

@@ -1,6 +1,8 @@
 import { computed, ref } from "vue";
 import { getMiniReviewStatus } from "@/api/miniReview";
 import { MINI_PROGRAM_VERSION } from "@/config/generatedMiniProgramVersion";
+import { PRODUCT_OWNER_USER_ID } from "@/config/productOwner";
+import { useTeamContext } from "@/stores/teamContext";
 import type { BackendMiniReviewStatus } from "@/types/backend";
 
 const forceMiniReviewMode = String(import.meta.env.VITE_FORCE_MINI_REVIEW_MODE || "").trim().toLowerCase() === "true";
@@ -12,11 +14,17 @@ const shouldCheckMiniReview = Boolean(import.meta.env.PROD) && !bypassMiniReview
 const reviewStatusReady = ref(forceMiniReviewMode || !shouldCheckMiniReview);
 const reviewStatusAvailable = ref(forceMiniReviewMode || bypassMiniReviewMode);
 const manualReviewOverride = ref(false);
-const shouldHideCreationEntrances = computed(() =>
-  manualReviewOverride.value
+const { currentUser } = useTeamContext();
+/** 超级管理员账号（ID=4）豁免审核态功能隐藏，审核中仍可见全部功能；代用普通身份时按目标账号生效。 */
+const isReviewExemptUser = computed(() => currentUser.value?.id === PRODUCT_OWNER_USER_ID);
+const shouldHideCreationEntrances = computed(() => {
+  if (isReviewExemptUser.value) {
+    return false;
+  }
+  return manualReviewOverride.value
     ? reviewMode.value
-    : forceMiniReviewMode || (shouldCheckMiniReview && (!reviewStatusReady.value || !reviewStatusAvailable.value || reviewMode.value)),
-);
+    : forceMiniReviewMode || (shouldCheckMiniReview && (!reviewStatusReady.value || !reviewStatusAvailable.value || reviewMode.value));
+});
 
 let reviewStatusPromise: Promise<BackendMiniReviewStatus | null> | null = null;
 
@@ -145,6 +153,7 @@ export function useMiniReviewStatus() {
     bypassMiniReviewMode,
     shouldCheckMiniReview,
     manualReviewOverride,
+    isReviewExemptUser,
     reviewStatusReady,
     reviewStatusAvailable,
     reviewStatus,
