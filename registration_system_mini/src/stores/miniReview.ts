@@ -1,7 +1,7 @@
 import { computed, ref } from "vue";
 import { getMiniReviewStatus } from "@/api/miniReview";
 import { MINI_PROGRAM_VERSION } from "@/config/generatedMiniProgramVersion";
-import { PRODUCT_OWNER_USER_ID } from "@/config/productOwner";
+import { isProductOwnerUser } from "@/config/productOwner";
 import { useTeamContext } from "@/stores/teamContext";
 import type { BackendMiniReviewStatus } from "@/types/backend";
 
@@ -15,8 +15,8 @@ const reviewStatusReady = ref(forceMiniReviewMode || !shouldCheckMiniReview);
 const reviewStatusAvailable = ref(forceMiniReviewMode || bypassMiniReviewMode);
 const manualReviewOverride = ref(false);
 const { currentUser } = useTeamContext();
-/** 超级管理员账号（ID=4）豁免审核态功能隐藏，审核中仍可见全部功能；代用普通身份时按目标账号生效。 */
-const isReviewExemptUser = computed(() => currentUser.value?.id === PRODUCT_OWNER_USER_ID);
+/** 超级管理员账号豁免审核态功能隐藏，审核中仍可见全部功能；代用普通身份时按目标账号生效。 */
+const isReviewExemptUser = computed(() => isProductOwnerUser(currentUser.value?.id));
 const shouldHideCreationEntrances = computed(() => {
   if (isReviewExemptUser.value) {
     return false;

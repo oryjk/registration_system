@@ -108,7 +108,12 @@ describe("settings mini-review status toggle and super-admin exemption", () => {
     currentUser.value = null;
     expect(store.shouldHideCreationEntrances.value).toEqual(true);
 
-    // 切回用户 ID 4 后，立刻恢复全功能可见。
+    // 切回用户 ID 4 或 117（ChengDu028）后，立刻恢复全功能可见。
+    currentUser.value = { id: 117 };
+    expect(store.isReviewExemptUser.value).toEqual(true);
+    expect(store.shouldHideCreationEntrances.value).toEqual(false);
+    expect(page.isOwner.value).toEqual(true);
+
     currentUser.value = { id: 4 };
     expect(store.shouldHideCreationEntrances.value).toEqual(false);
 

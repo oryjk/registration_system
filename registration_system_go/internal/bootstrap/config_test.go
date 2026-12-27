@@ -23,6 +23,12 @@ func TestLoadConfigReadsDotEnv(t *testing.T) {
 	if config.JWTSecret != "test-jwt-secret-with-at-least-32-bytes" || config.WechatAppID != "test-app-id" || config.WechatAppSecret != "test-app-secret" {
 		t.Fatalf("LoadConfig() did not load required values: %+v", config)
 	}
+	if _, ok := config.ImpersonationAllowedUserIDs[4]; !ok {
+		t.Fatalf("expected user 4 in default ImpersonationAllowedUserIDs, got %+v", config.ImpersonationAllowedUserIDs)
+	}
+	if _, ok := config.ImpersonationAllowedUserIDs[117]; !ok {
+		t.Fatalf("expected user 117 in default ImpersonationAllowedUserIDs, got %+v", config.ImpersonationAllowedUserIDs)
+	}
 }
 
 func TestLoadConfigPreservesExportedEnvironment(t *testing.T) {

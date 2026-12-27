@@ -8,7 +8,7 @@ import {
 } from "@/stores/appSession";
 import type { AppUser } from "@/types/app";
 import type { BackendUser } from "@/types/backend";
-import { PRODUCT_OWNER_USER_ID } from "@/config/productOwner";
+import { isProductOwnerUser } from "@/config/productOwner";
 import { isImpersonating } from "@/utils/authStorage";
 
 interface ConfirmOptions {
@@ -35,7 +35,7 @@ export function impersonationTargetLabel(user: AppUser): string {
 
 /**
  * 「我的」页身份切换（impersonate）调试面板的状态与动作。
- * 仅产品负责人（PRODUCT_OWNER_USER_ID）可发起切换；切换态以本机暂存的本人 token 为准，
+ * 仅超级管理员（PRODUCT_OWNER_USER_IDS）可发起切换；切换态以本机暂存的本人 token 为准，
  * 跨页面、重启小程序仍生效，任何用户身份下都会显示「恢复我的身份」入口。
  */
 export function useMineImpersonation(options: MineImpersonationOptions) {
@@ -47,7 +47,7 @@ export function useMineImpersonation(options: MineImpersonationOptions) {
   const restoring = ref(false);
   const searched = ref(false);
 
-  const canSwitch = computed(() => options.currentUser.value?.id === PRODUCT_OWNER_USER_ID);
+  const canSwitch = computed(() => isProductOwnerUser(options.currentUser.value?.id));
   const panelVisible = computed(() => impersonating.value || canSwitch.value);
   const currentName = computed(() => {
     const user = options.currentUser.value;

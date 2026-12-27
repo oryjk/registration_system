@@ -5,7 +5,7 @@ import { updateMyProfile } from "@/api/user";
 import { useTeamContext } from "@/stores/teamContext";
 import { useMiniReviewStatus } from "@/stores/miniReview";
 import { MINI_PROGRAM_VERSION } from "@/config/generatedMiniProgramVersion";
-import { PRODUCT_OWNER_USER_ID } from "@/config/productOwner";
+import { isProductOwnerUser } from "@/config/productOwner";
 import { loadMiniAppRuntimeConfig } from "@/config/runtimeConfig";
 import type { BackendMiniReviewStatus } from "@/types/backend";
 
@@ -35,7 +35,7 @@ export function useSettingsPage() {
     handleConfirmLink,
   } = useConfirmDialog();
 
-  const isOwner = computed(() => currentUser.value?.id === PRODUCT_OWNER_USER_ID);
+  const isOwner = computed(() => isProductOwnerUser(currentUser.value?.id));
 
   async function loadPageData() {
     isLoading.value = true;

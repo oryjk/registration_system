@@ -17,7 +17,7 @@ import { useTeamContext } from "@/stores/teamContext";
 import { useMiniReviewStatus } from "@/stores/miniReview";
 import { clearSession, resetLocalSession } from "@/stores/appSession";
 import { useConfirmDialog } from "@/components/ui/useConfirmDialog";
-import { PRODUCT_OWNER_USER_ID } from "@/config/productOwner";
+import { isProductOwnerUser } from "@/config/productOwner";
 import { hasManualLogout } from "@/utils/authStorage";
 import { getCustomNavMetrics } from "@/utils/customNav";
 import { getCurrentYearDateRange } from "@/utils/dateRange";
@@ -89,8 +89,8 @@ export function useMinePage() {
   let attendanceLoadVersion = 0;
 
   const displayName = computed(() => resolveUserDisplayName(currentUser.value));
-  // 「设置」入口只对产品负责人账号显示，页内为运营/验证工具集合。
-  const settingsEntryVisible = computed(() => currentUser.value?.id === PRODUCT_OWNER_USER_ID);
+  // 「设置」入口只对超级管理员账号显示，页内为运营/验证工具集合。
+  const settingsEntryVisible = computed(() => isProductOwnerUser(currentUser.value?.id));
   const showInitialLoadingState = computed(() => isLoading.value && !hasLoadedOnce.value);
   const visibleErrorMessage = computed(() => currentUser.value ? errorMessage.value : "");
   const contentStyle = computed(() => ({

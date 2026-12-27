@@ -50,7 +50,7 @@ type Config struct {
 	//（env MINI_REVIEW_CONTROL_USER_IDS，逗号分隔）；为空时切换接口对所有人关闭。
 	MiniReviewControlUserIDs map[int64]struct{}
 	// ImpersonationAllowedUserIDs 允许在小程序端切换身份（impersonate）的用户白名单
-	//（env IMPERSONATION_ALLOWED_USER_IDS，逗号分隔，默认 "4" 产品负责人）；为空时接口对所有人关闭。
+	//（env IMPERSONATION_ALLOWED_USER_IDS，逗号分隔，默认 "4,117" 超级管理员）；为空时接口对所有人关闭。
 	ImpersonationAllowedUserIDs map[int64]struct{}
 	// AppleWeatherKit* 用于服务端代理 Apple WeatherKit REST API；未配置时天气接口降级返回 available=false。
 	AppleWeatherKitTeamID         string
@@ -107,7 +107,7 @@ func LoadConfig() (Config, error) {
 		UploadMinioPublicURLPrefix:    os.Getenv("UPLOAD_MINIO_PUBLIC_URL_PREFIX"),
 		MiniReviewAPIKey:              strings.TrimSpace(os.Getenv("MINI_REVIEW_API_KEY")),
 		MiniReviewControlUserIDs:      parseUserIDListEnv(os.Getenv("MINI_REVIEW_CONTROL_USER_IDS")),
-		ImpersonationAllowedUserIDs:   parseUserIDListEnv(envOrDefault("IMPERSONATION_ALLOWED_USER_IDS", "4")),
+		ImpersonationAllowedUserIDs:   parseUserIDListEnv(envOrDefault("IMPERSONATION_ALLOWED_USER_IDS", "4,117")),
 		AppleWeatherKitTeamID:         strings.TrimSpace(os.Getenv("APPLE_WEATHERKIT_TEAM_ID")),
 		AppleWeatherKitServiceID:      strings.TrimSpace(os.Getenv("APPLE_WEATHERKIT_SERVICE_ID")),
 		AppleWeatherKitKeyID:          strings.TrimSpace(os.Getenv("APPLE_WEATHERKIT_KEY_ID")),
