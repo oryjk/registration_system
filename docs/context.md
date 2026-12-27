@@ -30,12 +30,12 @@
 - **微信小程序（`registration_system_mini`）**：
   - **2026-12 绿茵体系**：鲜活草坪绿（`#16b954`）主色、3 槽位弧形底部导航、首页焦点 Hero、**4 格柔彩 3D 金刚区**（约球大厅 / 散人组局 / 球场地图 / 球队中心，上沿微探头 3D 图标，独立轻量「龙泉在线」横条；审核态下隐藏散人组局与龙泉在线并切 3 列）、比赛详情 4-Tab（报名 / 阵型 / 说明 / 管理）+ 暗夜战报 Hero + 12 套商业/经典海报与微信分享模板。
   - **散人约球 / 场馆组局创建页（微信端扁平流）**：通栏暗夜绿茵头图 + 实时自动生成标题 + 场馆发起引导文案 + 零嵌套纯白扁平流（球场选择与常用胶囊、6 格天气日期、时长快选、人制与替补位联动、**双色球服选择抽屉与预览色卡**、详情页联动展示双色球服）；纯逻辑与统一校验收拢在 `pages/challenges/create-individual/pickupCreateState.ts`（散人局显式提交 `host_capacity_limit`，场馆局不回填/不提交全场上限且固定线下结算，预览与发布共用校验）。
-  - **超级管理员白名单与审核豁免**：`src/config/productOwner.ts`（`PRODUCT_OWNER_USER_IDS = [4, 117]`，即 Carl Wang 与 ChengDu028）与后端 `MINI_REVIEW_CONTROL_USER_IDS` / `IMPERSONATION_ALLOWED_USER_IDS` 保持一致；超管在审核状态下豁免功能隐藏，并可使用「我的 → 设置」（切换审核状态）与「切换身份」调试工具（代用普通用户时按普通用户审核态生效）。
+  - **超级管理员白名单与审核豁免**：`src/config/productOwner.ts`（`PRODUCT_OWNER_USER_IDS = [4, 82, 117]`）与后端 `MINI_REVIEW_CONTROL_USER_IDS` / `IMPERSONATION_ALLOWED_USER_IDS` 保持一致；超管在审核状态下豁免功能隐藏，并可使用「我的 → 设置」（切换审核状态）与「切换身份」调试工具（代用普通用户时按普通用户审核态生效）。
 
 ### 当前各端运行与发布状态（2026-12-27）
 | 端 / 环境 | 当前版本 / 镜像 | 状态 |
 | --- | --- | --- |
-| 生产 Go 后端（`peiqian`） | `registration-system-backend-go-v3:20261218-181424-21b1cc9ac216`（`backend.env` 管理员白名单已更新为 `4,117` 并重建生效） | 运行中，`/health` 正常 |
+| 生产 Go 后端（`peiqian`） | `registration-system-backend-go-v3:20261218-181424-21b1cc9ac216`（`backend.env` 管理员白名单已更新为 `4,82,117` 并重建生效） | 运行中，`/health` 正常 |
 | 微信小程序（`mp-weixin`） | `v1.1.8`（`versionCode=10108`，基线 `9be98db`），已通过 **`robot=2` 体验版**上传 | `mini-review` 库中 `1.1.8` 为 `is_reviewing: true`；`1.1.7` 及更早版本已过审 |
 | Web 管理端 / H5（`jd`） | 沿用线上既有构建（近期需求集中于微信小程序端） | 正常服务 |
 
@@ -73,6 +73,6 @@
 
 ## 4. 近期活跃待办
 
-- [ ] **真机验收 `v1.1.8`（`robot=2` 体验版）**：确认首页 4 格 3D 金刚区、新版散人约球创建页（含双色球服与预览色卡、8 人制 20 人上限提交、场馆组局编辑保存、固定人均校验）及超管 `4` / `117` 审核态豁免在真机表现无误后提交微信审核。
-- [ ] **Go 后端镜像按需同步**：`registration_system_go/internal/bootstrap/config.go` 默认白名单 `"4,117"` 改动已合入 `main`（线上 `backend.env` 已显式配置并生效，下次有后端功能发布时一并重编部署即可）。
+- [ ] **真机验收 `v1.1.8`（`robot=2` 体验版）**：确认首页 4 格 3D 金刚区、新版散人约球创建页（含双色球服与预览色卡、8 人制 20 人上限提交、场馆组局编辑保存、固定人均校验）及超管 `4` / `82` / `117` 审核态豁免在真机表现无误后提交微信审核。
+- [ ] **Go 后端镜像按需同步**：`registration_system_go/internal/bootstrap/config.go` 默认白名单 `"4,82,117"` 改动已合入 `main`（线上 `backend.env` 已显式配置并生效，下次有后端功能发布时一并重编部署即可）。
 - [ ] **创建 `registration_system_h5/`**：后续若有新增 H5-only / web-view 嵌页需求时独立建项，接入一次性 `webview_code` 登录协议并部署至 `match.oryjk.cn`。
