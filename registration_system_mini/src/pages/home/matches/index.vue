@@ -4,7 +4,7 @@ import { useAccentTheme } from "@/stores/theme";
 import { computed, ref } from "vue";
 import { onLoad, onReachBottom, onShow } from "@dcloudio/uni-app";
 import AppTabHeader from "@/components/AppTabHeader.vue";
-import { listMyMatches } from "@/api/match";
+import { listMatches, listMyMatches } from "@/api/match";
 import type { AppMatchUiPhase } from "@/types/match";
 import type { HomeMatchCardViewModel } from "@/types/viewModels";
 import { getCustomNavMetrics } from "@/utils/customNav";
@@ -94,7 +94,19 @@ async function loadVisiblePhaseBatch() {
       paginationState.value,
       phase.value,
       phaseClock.value,
-      (page, pageSize) => listMyMatches({ page, pageSize }),
+      (page, pageSize) => {
+        // #ifdef MP-WEIXIN
+        if (phase.value === "ongoing") {
+          return listMatches({
+            scope: "all",
+            endsAfter: phaseClock.value,
+            page,
+            pageSize,
+          });
+        }
+        // #endif
+        return listMyMatches({ page, pageSize });
+      },
     );
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : `${pageMeta.value.title}加载失败`;

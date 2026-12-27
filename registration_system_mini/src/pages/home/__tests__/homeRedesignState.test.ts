@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { AppMatchDetailResponse, AppMatchSummary } from "@/types/match";
-import { toHomeMatchCard } from "../homeMatchState";
+import { resolveMatchPhase, toHomeMatchCard } from "../homeMatchState";
 import {
   HOME_REDESIGN_ASSETS,
   buildHomeDateRail,
@@ -8,6 +8,7 @@ import {
   fromHomeCardToRedesignItem,
   fromPublicMatchToRedesignItem,
   indexHomeDailyWeather,
+  mergeOngoingFeedItems,
   mergeUpcomingFeedItems,
   pickHomeRedesignCover,
   resolveHomeWeatherCoordinates,
@@ -305,5 +306,81 @@ describe("homeRedesignState", () => {
     });
 
     expect(resolveHomeWeatherCoordinates({ upcomingMatches: [noCoordCard], publicMatches: [] })).toEqual(null);
+  });
+
+  test("mergeOngoingFeedItems merges public ongoing matches with personal ongoing matches without duplicates", () => {
+    const now = new Date("2026-12-27T12:13:00Z"); // 北京 20:13
+    const publicOngoingA: AppMatchSummary = {
+      id: "m-pub-ongoing-1",
+      name: "世贸广场友谊赛",
+      status: "registering",
+      publication_mode: "online_pickup",
+      opponent_state: "recruiting",
+      host_team_id: null,
+      host_team_name: "",
+      away_team_id: null,
+      away_team_name: null,
+      opponent_name: null,
+      players_per_team: 8,
+      start_time: "2026-12-27T11:20:00Z", // 北京 19:20
+      end_time: "2026-12-27T13:20:00Z", // 北京 21:20
+      registration_start_at: null,
+      registration_end_at: null,
+      location: "成都世茂广场足球场",
+      location_latitude: null,
+      location_longitude: null,
+      description: null,
+      fee_type: "offline_aa",
+      registration_groups: [
+        {
+          kind: "individual_opponent",
+          team_id: null,
+          min_players: 16,
+          max_players: 20,
+          attending_count: 10,
+        },
+      ],
+      created_at: "2026-12-27T08:00:00Z",
+      updated_at: "2026-12-27T08:00:00Z",
+    };
+    const publicOngoingB: AppMatchSummary = {
+      ...publicOngoingA,
+      id: "m-pub-ongoing-2",
+      name: "周日晚八点散兵局",
+      start_time: "2026-12-27T12:00:00Z", // 北京 20:00
+      end_time: "2026-12-27T14:00:00Z", // 北京 22:00
+      host_score: 2,
+      away_score: 1,
+    };
+
+    expect(resolveMatchPhase(publicOngoingA, now)).toEqual("ongoing");
+    expect(resolveMatchPhase(publicOngoingB, now)).toEqual("ongoing");
+
+    const myOngoingCard = toHomeMatchCard(
+      {
+        ...baseActionSource,
+        id: "m-pub-ongoing-1",
+        name: "世贸广场友谊赛（我方）",
+        start_time: publicOngoingA.start_time,
+        end_time: publicOngoingA.end_time,
+      },
+      "ongoing",
+    );
+
+    const publicItems = [publicOngoingA, publicOngoingB].map((summary) =>
+      fromPublicMatchToRedesignItem(summary, toHomeMatchCard(summary, "ongoing"), "ongoing"),
+    );
+    expect(publicItems[0].phase).toEqual("ongoing");
+    expect(publicItems[0].progressText).toEqual("已报 10/20人 · 进行中");
+    expect(publicItems[0].ctaLabel).toEqual("看详情");
+    expect(publicItems[1].scoreLabel).toEqual("2 : 1");
+
+    const merged = mergeOngoingFeedItems({
+      myOngoing: [fromHomeCardToRedesignItem(myOngoingCard)],
+      publicOngoing: publicItems,
+    });
+    // 按开赛时间倒序，且同 ID 以 myOngoing 优先不重复
+    expect(merged.map((m) => m.id)).toEqual(["m-pub-ongoing-2", "m-pub-ongoing-1"]);
+    expect(merged[1].title).toEqual("世贸广场友谊赛（我方）");
   });
 });

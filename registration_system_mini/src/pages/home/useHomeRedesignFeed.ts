@@ -4,13 +4,14 @@ import type { AppDailyWeatherItem } from "@/api/weather";
 import { fetchCachedDailyWeather, weatherGridCacheKey } from "@/utils/weatherDisplay";
 import type { AppMatchPublicationMode, AppMatchSummary } from "@/types/match";
 import type { HomeMatchCardViewModel } from "@/types/viewModels";
-import { toHomeMatchCard } from "./homeMatchState";
+import { resolveMatchPhase, toHomeMatchCard } from "./homeMatchState";
 import {
   buildHomeDateRail,
   buildHomeRedesignHero,
   fromHomeCardToRedesignItem,
   fromPublicMatchToRedesignItem,
   indexHomeDailyWeather,
+  mergeOngoingFeedItems,
   mergeUpcomingFeedItems,
   resolveHomeWeatherCoordinates,
   type HomeRedesignMatchItem,
@@ -91,13 +92,13 @@ export function useHomeRedesignFeed(options: UseHomeRedesignFeedOptions) {
   async function loadPublicFeed() {
     const version = ++publicLoadVersion;
     try {
+      // 拉取所有未结束的公开约球（含正在进行中与待开赛），前端按时间阶段分别归入「热门约球」与「进行中」。
       const response = await listMatches({
         scope: "all",
-        status: "registering",
-        startsAfter: new Date(),
+        endsAfter: new Date(),
         publicationModes: [...PUBLIC_FEED_MODES],
         page: 1,
-        pageSize: 20,
+        pageSize: 30,
       });
       if (version !== publicLoadVersion) return;
       publicMatches.value = response.items ?? [];
@@ -122,11 +123,19 @@ export function useHomeRedesignFeed(options: UseHomeRedesignFeedOptions) {
     );
   });
 
-  const publicUpcomingItems = computed<HomeRedesignMatchItem[]>(() =>
-    publicMatches.value.map((summary) =>
-      fromPublicMatchToRedesignItem(summary, toHomeMatchCard(summary, "upcoming")),
-    ),
-  );
+  const publicUpcomingItems = computed<HomeRedesignMatchItem[]>(() => {
+    const nowDate = new Date(options.now.value);
+    return publicMatches.value
+      .filter((summary) => resolveMatchPhase(summary, nowDate) === "upcoming")
+      .map((summary) => fromPublicMatchToRedesignItem(summary, toHomeMatchCard(summary, "upcoming"), "upcoming"));
+  });
+
+  const publicOngoingItems = computed<HomeRedesignMatchItem[]>(() => {
+    const nowDate = new Date(options.now.value);
+    return publicMatches.value
+      .filter((summary) => resolveMatchPhase(summary, nowDate) === "ongoing")
+      .map((summary) => fromPublicMatchToRedesignItem(summary, toHomeMatchCard(summary, "ongoing"), "ongoing"));
+  });
 
   const allUpcomingFeedItems = computed<HomeRedesignMatchItem[]>(() =>
     mergeUpcomingFeedItems({
@@ -153,9 +162,11 @@ export function useHomeRedesignFeed(options: UseHomeRedesignFeedOptions) {
 
   const ongoingItems = computed<HomeRedesignMatchItem[]>(() => {
     const heroIds = new Set(options.upcomingMatches.value.map((m) => m.id));
-    return options.ongoingMatches.value
-      .filter((match) => !heroIds.has(match.id))
-      .map((card) => fromHomeCardToRedesignItem(card));
+    return mergeOngoingFeedItems({
+      myOngoing: options.ongoingMatches.value.map((card) => fromHomeCardToRedesignItem(card)),
+      publicOngoing: publicOngoingItems.value,
+      excludeIds: heroIds,
+    });
   });
 
   const endedItems = computed<HomeRedesignMatchItem[]>(() =>

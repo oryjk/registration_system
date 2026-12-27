@@ -463,8 +463,12 @@ export function fromHomeCardToRedesignItem(
   };
 }
 
-/** 将约队大厅列表项（AppMatchSummary）转为新版首页「热门约球」列表项。 */
-export function fromPublicMatchToRedesignItem(summary: AppMatchSummary, fallbackCard: HomeMatchCardViewModel): HomeRedesignMatchItem {
+/** 将约队大厅列表项（AppMatchSummary）转为新版首页列表项（热门约球 / 进行中）。 */
+export function fromPublicMatchToRedesignItem(
+  summary: AppMatchSummary,
+  fallbackCard: HomeMatchCardViewModel,
+  phase: "upcoming" | "ongoing" = "upcoming",
+): HomeRedesignMatchItem {
   const validStart = isValidIso(summary.start_time);
   const dateKey = validStart ? beijingDateKey(summary.start_time) : "";
   const monthDay = validStart ? formatMonthDayDash(summary.start_time) : fallbackCard.dateBlock.monthDay.replace("/", "-");
@@ -481,7 +485,9 @@ export function fromPublicMatchToRedesignItem(summary: AppMatchSummary, fallback
     : groups.reduce((sum, g) => sum + g.attending_count, 0);
   const required = primaryGroup?.min_players ?? (summary.players_per_team || 0);
   const max = primaryGroup?.max_players ?? null;
-  const { progressText, progressPct, isReady } = buildProgressSummary(joined, required, max, "upcoming");
+  const { progressText, progressPct, isReady } = buildProgressSummary(joined, required, max, phase);
+  const hasScore = Number.isFinite(summary.host_score) && Number.isFinite(summary.away_score);
+  const scoreLabel = hasScore ? `${summary.host_score} : ${summary.away_score}` : null;
 
   const rawParticipants = primaryGroup?.participants ?? [];
   const avatars: HomeRedesignAvatarItem[] = rawParticipants.slice(0, 4).map((p) => ({
@@ -496,7 +502,7 @@ export function fromPublicMatchToRedesignItem(summary: AppMatchSummary, fallback
     id: summary.id,
     detailUrl: `/pages/matches/detail?id=${summary.id}`,
     canOpenDetail: true,
-    phase: "upcoming",
+    phase,
     dateKey,
     monthDay,
     timeLabel,
@@ -506,7 +512,7 @@ export function fromPublicMatchToRedesignItem(summary: AppMatchSummary, fallback
     kindTone: resolveKindTone(summary.publication_mode),
     formatLabel: summary.players_per_team > 0 ? `${summary.players_per_team}人制` : "人数待定",
     feeLabel: formatBriefFeeLabel(summary),
-    scoreLabel: null,
+    scoreLabel,
     coverUrl: summary.cover_image_url?.trim() || "",
     fallbackCoverUrl: pickHomeRedesignCover(summary.id),
     avatars,
@@ -517,11 +523,29 @@ export function fromPublicMatchToRedesignItem(summary: AppMatchSummary, fallback
     isReady,
     showProgressBar: required > 0 || (max !== null && max > 0) || joined > 0,
     progressText,
-    ctaLabel: "去报名",
-    ctaVariant: "primary",
+    ctaLabel: phase === "ongoing" ? "看详情" : "去报名",
+    ctaVariant: phase === "ongoing" ? "muted" : "primary",
     startMs,
     sourceCard: fallbackCard,
   };
+}
+
+/** 合并本队/我报名的进行中比赛与公开大厅进行中比赛，按比赛 ID 去重并按开赛时间倒序。 */
+export function mergeOngoingFeedItems(options: {
+  myOngoing: HomeRedesignMatchItem[];
+  publicOngoing: HomeRedesignMatchItem[];
+  excludeIds?: ReadonlySet<string>;
+}): HomeRedesignMatchItem[] {
+  const byId = new Map<string, HomeRedesignMatchItem>();
+  for (const item of options.myOngoing) {
+    if (options.excludeIds?.has(item.id)) continue;
+    byId.set(item.id, item);
+  }
+  for (const item of options.publicOngoing) {
+    if (options.excludeIds?.has(item.id)) continue;
+    if (!byId.has(item.id)) byId.set(item.id, item);
+  }
+  return [...byId.values()].sort((a, b) => b.startMs - a.startMs || a.id.localeCompare(b.id));
 }
 
 /** 合并本队待处理比赛（去除顶部当前 Hero 主卡）与公共热门约球，按比赛 ID 去重并按开赛时间升序。 */
