@@ -32,6 +32,7 @@ export const HOME_REDESIGN_ASSETS = {
   quickBgBlue: HOME_REDESIGN_VISUAL_ASSETS.quickBgBlue,
   quickBgGreen: HOME_REDESIGN_VISUAL_ASSETS.quickBgGreen,
   findGame: HOME_REDESIGN_VISUAL_ASSETS.findGame,
+  pickupGather: HOME_REDESIGN_VISUAL_ASSETS.pickupGather,
   venueMap: HOME_REDESIGN_VISUAL_ASSETS.venueMap,
   createTeam: HOME_REDESIGN_VISUAL_ASSETS.createTeam,
   tabWave: HOME_REDESIGN_VISUAL_ASSETS.tabWave,

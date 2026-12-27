@@ -285,6 +285,19 @@
       "object_key": "static/home/visuals/v3/469f3c3bdbdb45ddae322f65.jpg",
       "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/469f3c3bdbdb45ddae322f65.jpg",
       "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/469f3c3bdbdb45ddae322f65.jpg"
+    },
+    {
+      "file": "pickup-gather.png",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 51994,
+      "sha256": "ed5486baabed26575b806042042ef5b933c67cf91b490f8a341cd127cef80f63",
+      "mode": "RGBA",
+      "object_key": "static/home/visuals/v3/ed5486baabed26575b806042.png",
+      "url": "https://oryjk.cn:82/registration/static/home/visuals/v3/ed5486baabed26575b806042.png",
+      "mp_url": "https://oryjk.cn:18443/registration/static/home/visuals/v3/ed5486baabed26575b806042.png"
     }
   ]
 }

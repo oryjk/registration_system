@@ -648,12 +648,14 @@ onShareTimeline(() => {
             :creation-allowed="!shouldHideCreationEntrances"
             :busy="guidanceNavigation.busy.value"
             @browse="openBrowseMatches"
+            @create-pickup="openCreatePickup"
             @venue-map="openVenueMap"
             @team-center="openTeamCenter"
           />
 
           <view v-if="!shouldHideCreationEntrances" class="game-entry" hover-class="game-entry--pressed" @tap="openLongquanGame">
-            <text>龙泉在线</text>
+            <view class="game-entry__icon" aria-hidden="true" />
+            <text class="game-entry__name">龙泉在线</text>
             <text class="game-entry__hint">横屏联机</text>
             <text class="game-entry__action">开始游戏 ›</text>
           </view>
@@ -939,24 +941,46 @@ onShareTimeline(() => {
 .game-entry {
   display: flex;
   align-items: center;
-  gap: var(--ui-space-4);
-  margin-top: var(--ui-space-5);
-  padding: var(--ui-space-5) var(--ui-card-padding);
-  border-radius: var(--ui-card-radius);
-  background: var(--ui-card-bg);
-  box-shadow: var(--ui-card-shadow);
-  font-size: var(--ui-text-subtitle);
-  font-weight: var(--ui-font-weight-heading);
-  color: var(--ui-color-text);
+  gap: 14rpx;
+  margin-top: 18rpx;
+  padding: 16rpx 26rpx;
+  border-radius: 26rpx;
+  border: 2rpx solid rgba(15, 23, 42, 0.04);
+  background: rgba(255, 255, 255, 0.90);
+  box-shadow: 0 4rpx 16rpx rgba(24, 55, 100, 0.038);
+  transition: opacity 100ms ease, background-color 120ms ease;
+}
+.game-entry__icon {
+  width: 42rpx;
+  height: 42rpx;
+  border-radius: 14rpx;
+  flex-shrink: 0;
+  background-color: #eef2ff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%234f46e5%22 stroke-width=%222.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%222.5%22 y=%226.5%22 width=%2219%22 height=%2211%22 rx=%225.5%22/%3E%3Cpath d=%22M7.5 10v4M5.5 12h4%22/%3E%3Ccircle cx=%2215.5%22 cy=%2211%22 r=%221.2%22 fill=%22%234f46e5%22 stroke=%22none%22/%3E%3Ccircle cx=%2217.8%22 cy=%2213%22 r=%221.2%22 fill=%22%234f46e5%22 stroke=%22none%22/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 26rpx 26rpx;
+}
+.game-entry__name {
+  color: #1e293b;
+  font-size: 25rpx;
+  font-weight: 700;
+  line-height: 1.2;
 }
 .game-entry__hint {
   flex: 1;
-  color: var(--ui-color-text-secondary);
-  font-size: var(--ui-text-sm);
-  font-weight: var(--ui-font-weight-body);
+  color: #64748b;
+  font-size: 22rpx;
+  font-weight: 400;
 }
-.game-entry__action { color: var(--ui-color-accent-deep); font-size: var(--ui-text-label); }
-.game-entry--pressed { background: var(--ui-color-accent-soft); }
+.game-entry__action {
+  color: #137a3a;
+  font-size: 23rpx;
+  font-weight: 600;
+}
+.game-entry--pressed {
+  background: var(--ui-color-accent-soft);
+}
 
 .home-content { padding-right: var(--ui-home-inset); padding-left: var(--ui-home-inset); }
 .home-empty { border: var(--ui-panel-border); border-radius: var(--ui-card-radius); background: var(--ui-card-bg); box-shadow: var(--ui-card-shadow); }

@@ -21,6 +21,7 @@ export const HOME_REDESIGN_VISUAL_ASSETS = {
   quickBgBlue: `${publicAssetOrigin}/registration/static/home/visuals/v3/c28cd81a2b31b2daed26f77a.png`,
   quickBgGreen: `${publicAssetOrigin}/registration/static/home/visuals/v3/c9302fabb985e91c477045d3.png`,
   findGame: `${publicAssetOrigin}/registration/static/home/visuals/v3/df0d8f016255d9fa5d98f15e.png`,
+  pickupGather: `${publicAssetOrigin}/registration/static/home/visuals/v3/ed5486baabed26575b806042.png`,
   venueMap: `${publicAssetOrigin}/registration/static/home/visuals/v3/0767d36bd3c90b2a647f4d54.png`,
   createTeam: `${publicAssetOrigin}/registration/static/home/visuals/v3/eaef089a821f1343107f8267.png`,
   tabWave: `${publicAssetOrigin}/registration/static/home/visuals/v3/994f8608cb957cf6e698c542.png`,
