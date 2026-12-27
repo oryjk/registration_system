@@ -34,12 +34,22 @@ import {
   PICKUP_FORMAT_PRESETS,
   buildAutoPickupTitle,
   buildPickupDateCells,
+  buildPreviewKitItems,
+  computeMaxPlayersAfterFormatChange,
   formatDualKitLabel,
   formatDurationBadge,
+  resolvePickupMaxPlayers,
   shiftScheduleDate,
   shortenVenueName,
 } from "./pickupCreateState";
 // #endif
+import {
+  buildPickupSubmitPayload,
+  extractPickupEditForm,
+  resolvePickupDefaultMaxPlayers,
+  resolvePickupMinPlayers,
+  validatePickupForm,
+} from "./pickupCreateState";
 // #ifndef MP-WEIXIN
 import MatchScheduleFields from "@/components/MatchScheduleFields.vue";
 import AppButton from "@/components/ui/AppButton.vue";
@@ -97,24 +107,9 @@ const matchEndTime = ref(defaultTodayAt(22));
 async function loadEditForm() {
   if (!editId.value || editReady.value) return;
   const detail = await getMatchDetail(editId.value);
-  const match = detail.match;
-  if (match.publication_mode !== (isVenueMode.value ? "venue_hosted" : "online_pickup")) throw new Error("比赛类型不匹配");
-  Object.assign(form, {
-    title: match.name,
-    location: match.location,
-    locationLatitude: match.location_latitude ?? null,
-    locationLongitude: match.location_longitude ?? null,
-    playersPerTeam: String(match.players_per_team),
-    maxPlayers: String(detail.groups.find((g) => g.kind === "individual_opponent")?.max_players ?? ""),
-    feeType: match.fee_type || ((match.fee_per_person_cents ?? 0) > 0 ? "fixed_amount" : match.is_free ? "free" : "offline_aa"),
-    paymentMode: match.payment_mode || "postpaid",
-    feePerPerson: (match.fee_per_person_cents ?? 0) > 0 ? String((match.fee_per_person_cents ?? 0) / 100) : "",
-    hostColor: match.host_color || "",
-    awayColor: match.away_color || "",
-    note: match.description || "",
-  });
-  holdingDate.value = parseDateValue(match.start_time).getTime();
-  matchEndTime.value = parseDateValue(match.end_time).getTime();
+  Object.assign(form, extractPickupEditForm(detail, isVenueMode.value));
+  holdingDate.value = parseDateValue(detail.match.start_time).getTime();
+  matchEndTime.value = parseDateValue(detail.match.end_time).getTime();
   editReady.value = true;
 }
 
@@ -208,11 +203,9 @@ const isCustomFormat = computed(
   () => !PICKUP_FORMAT_PRESETS.includes(playersPerTeamNum.value as (typeof PICKUP_FORMAT_PRESETS)[number]),
 );
 
-const resolvedMaxPlayers = computed(() => {
-  const parsed = Number(form.maxPlayers);
-  if (Number.isInteger(parsed) && parsed >= defaultMinPlayers.value) return parsed;
-  return defaultMaxPlayers.value;
-});
+const resolvedMaxPlayers = computed(() =>
+  resolvePickupMaxPlayers(playersPerTeamNum.value, form.maxPlayers),
+);
 
 const extraSubstituteCount = computed(() => Math.max(0, resolvedMaxPlayers.value - defaultMinPlayers.value));
 const canDecreaseMax = computed(() => resolvedMaxPlayers.value > defaultMinPlayers.value);
@@ -231,7 +224,7 @@ const mpFeeOptions = [
 
 const previewRows = computed<PickupPreviewRow[]>(() => {
   const feeText = form.feeType === "fixed_amount"
-    ? `¥${form.feePerPerson || "0"} / 人 · ${form.paymentMode === "prepaid" ? "赛前支付" : "赛后支付"}`
+    ? `¥${form.feePerPerson.trim()} / 人 · ${isVenueMode.value ? "线下结算" : form.paymentMode === "prepaid" ? "赛前支付" : "赛后支付"}`
     : form.feeType === "free"
       ? "免费"
       : "线下 AA";
@@ -248,8 +241,9 @@ const previewRows = computed<PickupPreviewRow[]>(() => {
     },
   ];
   const kitLabel = formatDualKitLabel(normalizedHostColor.value, normalizedAwayColor.value);
-  if (kitLabel) {
-    rows.push({ label: "球服", value: kitLabel });
+  const kitItems = buildPreviewKitItems(normalizedHostColor.value, normalizedAwayColor.value);
+  if (kitLabel && kitItems.length) {
+    rows.push({ label: "球服", value: kitLabel, kits: kitItems });
   }
   rows.push({ label: "费用", value: feeText });
   if (form.note.trim()) {
@@ -290,10 +284,10 @@ function handleSaveTimeDialog(payload: { startClock: string; endClock: string })
 
 function handleSelectFormatPreset(count: number) {
   if (isVenueMode.value && editId.value) return;
-  const previousExtra = extraSubstituteCount.value;
+  const nextMax = computeMaxPlayersAfterFormatChange(playersPerTeamNum.value, form.maxPlayers, count);
   form.playersPerTeam = String(count);
   if (!isVenueMode.value) {
-    form.maxPlayers = String(count * 2 + previousExtra);
+    form.maxPlayers = String(nextMax);
   }
 }
 
@@ -327,6 +321,11 @@ function handleOpenPreview() {
   if (!form.location.trim()) {
     handleOpenVenuePicker();
     uni.showToast({ title: "请先选择球场地点", icon: "none" });
+    return;
+  }
+  const message = validateForm();
+  if (message) {
+    uni.showToast({ title: message, icon: "none" });
     return;
   }
   activeDialog.value = "preview";
@@ -364,25 +363,20 @@ const pageTitle = computed(() => {
   return editId.value ? `修改${name}` : name;
 });
 
-const defaultMinPlayers = computed(() => Number(form.playersPerTeam || 0) * 2);
-const defaultMaxPlayers = computed(() => Number(form.playersPerTeam || 0) * 2 + 4);
+const defaultMinPlayers = computed(() => resolvePickupMinPlayers(Number(form.playersPerTeam || 0)));
+const defaultMaxPlayers = computed(() => resolvePickupDefaultMaxPlayers(Number(form.playersPerTeam || 0)));
 
 function selectFeeType(value: typeof form.feeType) {
   form.feeType = value;
-  if (value !== "fixed_amount") form.paymentMode = "postpaid";
+  if (isVenueMode.value || value !== "fixed_amount") form.paymentMode = "postpaid";
 }
 
 function defaultTodayAt(hour: number) {
   return beijingTodayAt(hour);
 }
 
-// Go 后端 time.Time 只接受带时区的 RFC3339（如 ...T18:00:00.000Z），不能发本地无时区格式。
-function toBackendDateTime(timestamp: number) {
-  return new Date(timestamp).toISOString();
-}
-
 function handlePaymentModeChange(value: string) {
-  form.paymentMode = value === "prepaid" ? "prepaid" : "postpaid";
+  form.paymentMode = isVenueMode.value ? "postpaid" : value === "prepaid" ? "prepaid" : "postpaid";
 }
 
 function handleLocationInput() {
@@ -412,24 +406,17 @@ function resolveSubmitTitle() {
 }
 
 function validateForm() {
-  if (!resolveSubmitTitle()) return "请填写约球标题";
-  if (!form.location.trim()) return "请填写球场或在地图选点";
-
-  const playersPerTeam = Number(form.playersPerTeam || 0);
-  if (!Number.isInteger(playersPerTeam) || playersPerTeam <= 0) return "比赛人制请输入正整数";
-
-  const maxPlayers = form.maxPlayers ? Number(form.maxPlayers) : null;
-  if (maxPlayers !== null && (!Number.isInteger(maxPlayers) || maxPlayers <= 0)) return "最大人数请输入正整数";
-  if (maxPlayers !== null && maxPlayers < defaultMinPlayers.value) return `最大人数不能少于成行的 ${defaultMinPlayers.value} 人`;
-
-  if (form.feeType === "fixed_amount") {
-    const value = Number(form.feePerPerson);
-    if (!/^\d+(\.\d{1,2})?$/.test(form.feePerPerson) || !Number.isFinite(value) || value <= 0) return "请填写人均金额，至少 0.01 元，最多两位小数";
-  }
-
-  if (matchEndTime.value <= holdingDate.value) return "结束时间必须晚于开始时间";
-
-  return "";
+  return validatePickupForm({
+    resolvedTitle: resolveSubmitTitle(),
+    location: form.location,
+    playersPerTeam: form.playersPerTeam,
+    maxPlayers: form.maxPlayers,
+    feeType: form.feeType,
+    feePerPerson: form.feePerPerson,
+    holdingDate: holdingDate.value,
+    matchEndTime: matchEndTime.value,
+    isVenueMode: isVenueMode.value,
+  });
 }
 
 async function handleSubmit() {
@@ -446,33 +433,36 @@ async function handleSubmit() {
     return;
   }
 
-  const feePerPerson = form.feeType === "fixed_amount" ? Number(form.feePerPerson) : null;
-  const feePerPersonCents = feePerPerson !== null ? Math.round(feePerPerson * 100) : 0;
-  const hostColor = form.hostColor.trim();
-  const awayColor = form.awayColor.trim();
   submitting.value = true;
   try {
-    const payload = {
-      name: resolveSubmitTitle(),
-      publication_mode: isVenueMode.value ? "venue_hosted" as const : "online_pickup" as const,
-      players_per_team: Number(form.playersPerTeam),
-      host_capacity_limit: !isVenueMode.value && form.maxPlayers ? Number(form.maxPlayers) : undefined,
-      start_time: toBackendDateTime(holdingDate.value),
-      end_time: toBackendDateTime(matchEndTime.value),
-      location: form.location.trim(),
+    const { createPayload, updatePayload } = buildPickupSubmitPayload({
+      form: {
+        ...form,
+        paymentMode: isVenueMode.value ? "postpaid" : form.paymentMode,
+      },
+      resolvedTitle: resolveSubmitTitle(),
+      holdingDate: holdingDate.value,
+      matchEndTime: matchEndTime.value,
+      isVenueMode: isVenueMode.value,
+      isEdit: Boolean(editId.value),
+    });
+    const basePayload = {
+      ...createPayload,
       location_latitude: form.locationLatitude ?? undefined,
       location_longitude: form.locationLongitude ?? undefined,
-      description: form.note.trim(),
-      is_free: form.feeType === "free",
-      fee_type: form.feeType,
       payment_mode: form.paymentMode,
-      fee_per_person_cents: feePerPersonCents,
-      host_color: editId.value ? hostColor : hostColor || undefined,
-      away_color: editId.value ? awayColor : awayColor || undefined,
     };
     const detail = editId.value
-      ? await updateMyMatch(editId.value, isVenueMode.value ? payload : { ...payload, max_players: Number(form.maxPlayers || defaultMaxPlayers.value) })
-      : await createMatch(payload);
+      ? await updateMyMatch(editId.value, {
+          ...updatePayload,
+          location_latitude: form.locationLatitude ?? undefined,
+          location_longitude: form.locationLongitude ?? undefined,
+          payment_mode: isVenueMode.value ? "postpaid" : form.paymentMode,
+        })
+      : await createMatch({
+          ...basePayload,
+          payment_mode: isVenueMode.value ? "postpaid" : form.paymentMode,
+        });
     uni.$emit("home:data-may-changed");
 
     rememberVenue(currentUser.value?.id ?? null, {

@@ -104,11 +104,13 @@ describe("activities page sections", () => {
   test("registers individual challenge creation page", async () => {
     const pages = await Bun.file(sourcePath("pages.json")).text();
     const source = await Bun.file(sourcePath("pages/challenges/create-individual/index.vue")).text();
+    const stateSource = await Bun.file(sourcePath("pages/challenges/create-individual/pickupCreateState.ts")).text();
 
     expect(registeredPages(JSON.parse(pages)).some((page) => page.path === "pages/challenges/create-individual/index")).toEqual(true);
     // 散人约球对接 Go 后端：POST /matches，publication_mode=online_pickup（无球队概念）；支持编辑已发布的散人局。
     expect(source.includes('import { createMatch, getMatchDetail, updateMyMatch } from "@/api/match";')).toEqual(true);
-    expect(source.includes('"online_pickup" as const')).toEqual(true);
+    expect(source.includes("buildPickupSubmitPayload")).toEqual(true);
+    expect(stateSource.includes('"online_pickup"')).toEqual(true);
     expect(source.includes("createChallenge")).toEqual(false);
     expect(source.includes("challengeKind")).toEqual(false);
     expect(source.includes("now.setDate(now.getDate() + 1)")).toEqual(false);

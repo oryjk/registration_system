@@ -5,13 +5,16 @@ import {
   PICKUP_DURATION_PRESETS,
   PICKUP_NOTE_TAGS,
   formatMinutesToClock,
+  type PickupPreviewKitItem,
 } from "./pickupCreateState";
+import PickupJerseyIcon from "./PickupJerseyIcon.vue";
 
 export type PickupDialogKind = "title" | "time" | "format" | "limit" | "note" | "preview" | null;
 
 export interface PickupPreviewRow {
   label: string;
   value: string;
+  kits?: PickupPreviewKitItem[];
 }
 
 const props = defineProps<{
@@ -278,7 +281,21 @@ function handleSave() {
           <text class="preview-title">{{ previewTitle }}</text>
           <view v-for="row in previewRows" :key="row.label" class="preview-row">
             <text class="preview-row__label">{{ row.label }}</text>
-            <text class="preview-row__val">{{ row.value }}</text>
+            <view v-if="row.kits?.length" class="preview-kits">
+              <template v-for="(kit, idx) in row.kits" :key="`${kit.label}-${idx}`">
+                <text v-if="idx > 0" class="preview-kits__sep">/</text>
+                <view class="preview-kit-card">
+                  <PickupJerseyIcon :color="kit.color" size="sm" />
+                  <view
+                    class="preview-kit-swatch"
+                    :style="{ backgroundColor: kit.color || '#eef2f6' }"
+                    aria-hidden="true"
+                  />
+                  <text class="preview-kit-card__text">{{ kit.label }}</text>
+                </view>
+              </template>
+            </view>
+            <text v-else class="preview-row__val">{{ row.value }}</text>
           </view>
         </view>
 
@@ -493,6 +510,46 @@ function handleSave() {
   font-weight: 600;
   text-align: right;
   overflow-wrap: anywhere;
+}
+
+.preview-kits {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.preview-kits__sep {
+  color: #9ba9b9;
+  font-size: 22rpx;
+}
+
+.preview-kit-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 6rpx 14rpx 6rpx 10rpx;
+  border-radius: 14rpx;
+  background: #f5f7fa;
+  border: 1rpx solid #e6ebf1;
+}
+
+.preview-kit-swatch {
+  width: 22rpx;
+  height: 22rpx;
+  border-radius: 6rpx;
+  border: 1rpx solid rgba(15, 23, 42, 0.2);
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.preview-kit-card__text {
+  color: #142035;
+  font-size: 25rpx;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .sheet-error {
