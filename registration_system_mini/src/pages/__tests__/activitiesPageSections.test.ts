@@ -139,9 +139,9 @@ describe("activities page sections", () => {
 
     expect(venuePicker.includes("uni.chooseLocation")).toEqual(true);
     expect(source.includes("function handleLocationInput")).toEqual(true);
-    // 微信端复用创建比赛的场地选择弹层；H5 保留原字段。
-    expect(source.includes("<VenueEntryField")).toEqual(true);
+    // 微信端复用 VenuePickerSheet 弹层；H5 保留原字段。
     expect(source.includes("<VenuePickerSheet")).toEqual(true);
+    expect(source.includes("<PickupKitColorSheet")).toEqual(true);
     expect(source.includes("<IndividualVenueField")).toEqual(true);
     expect(source.includes('@manual-input="handleLocationInput"')).toEqual(true);
     expect(source.includes('@choose-location="venuePicker.chooseLocation"')).toEqual(true);

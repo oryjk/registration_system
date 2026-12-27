@@ -62,6 +62,9 @@ const awayKitColors = computed(() => ({
 
 const homeKit = computed(() => buildHeroKitDisplay(homeKitColors.value));
 const awayKit = computed(() => buildHeroKitDisplay(awayKitColors.value));
+const hasPickupKitColors = computed(
+  () => props.isPickupMatch && Boolean(homeKit.value.dots.length || awayKit.value.dots.length),
+);
 
 const descriptionLines = computed(() => splitMatchDescription(props.match.description));
 </script>
@@ -132,6 +135,17 @@ const descriptionLines = computed(() => splitMatchDescription(props.match.descri
           </view>
         </view>
       </template>
+
+      <view v-else-if="hasPickupKitColors" class="info-kv">
+        <text class="info-kv__label">球服颜色</text>
+        <view class="info-kit">
+          <KitPieceIcons v-if="homeKitColors.shirt" :shirt-color="homeKitColors.shirt" size="sm" />
+          <text class="info-kv__val">{{ homeKitColors.shirt ? homeKit.summary : "待定" }}</text>
+          <text class="info-kit__sep">/</text>
+          <KitPieceIcons v-if="awayKitColors.shirt" :shirt-color="awayKitColors.shirt" size="sm" />
+          <text class="info-kv__val">{{ awayKitColors.shirt ? awayKit.summary : "待定" }}</text>
+        </view>
+      </view>
     </view>
 
     <view class="info-card">
@@ -226,7 +240,14 @@ const descriptionLines = computed(() => splitMatchDescription(props.match.descri
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 12rpx;
+  gap: 10rpx;
+  flex-wrap: wrap;
+}
+
+.info-kit__sep {
+  color: #94a3b8;
+  font-size: 24rpx;
+  font-weight: 500;
 }
 
 .desc-list {

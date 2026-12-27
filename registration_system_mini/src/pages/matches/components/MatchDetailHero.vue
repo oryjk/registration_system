@@ -143,6 +143,7 @@ const rightSubText = computed(() => {
 
 const showLeftKitIcons = computed(() => !props.isVenueMatch && homeKit.value.dots.length > 0);
 const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.value !== "empty" && awayKit.value.dots.length > 0);
+const showPickupKitBadges = computed(() => Boolean(props.isPickupMatch && (homeKitColors.value.shirt || awayKitColors.value.shirt)));
 </script>
 
 <template>
@@ -215,6 +216,18 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
           @tap="emit('openRoster')"
         >
           <text class="hero-meta-line__text">{{ metaLineText }}</text>
+        </view>
+
+        <view v-if="showPickupKitBadges" class="hero-pickup-kits">
+          <view class="hero-pickup-kit">
+            <KitPieceIcons v-if="homeKitColors.shirt" :shirt-color="homeKitColors.shirt" size="sm" on-dark />
+            <text class="hero-pickup-kit__text">{{ homeKitColors.shirt ? homeKit.summary : "待定" }}</text>
+          </view>
+          <text class="hero-pickup-kits__sep">/</text>
+          <view class="hero-pickup-kit">
+            <KitPieceIcons v-if="awayKitColors.shirt" :shirt-color="awayKitColors.shirt" size="sm" on-dark />
+            <text class="hero-pickup-kit__text">{{ awayKitColors.shirt ? awayKit.summary : "待定" }}</text>
+          </view>
         </view>
 
         <view
@@ -562,6 +575,35 @@ const showRightKitIcons = computed(() => !props.isVenueMatch && awayCrestMode.va
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.hero-pickup-kits {
+  margin-top: 2rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hero-pickup-kit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.hero-pickup-kit__text {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 22rpx;
+  font-weight: 500;
+  line-height: 28rpx;
+}
+
+.hero-pickup-kits__sep {
+  color: rgba(226, 232, 240, 0.56);
+  font-size: 20rpx;
 }
 
 .hero-poster-btn {
