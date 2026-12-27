@@ -120,7 +120,7 @@ func (f *fakeAppSelfCommands) SearchTeams(_ context.Context, keyword string) ([]
 	if f.err != nil {
 		return nil, f.err
 	}
-	return []ports.AppTeamSummary{{Team: domain.Team{ID: 9, Name: "东安联队", Status: domain.TeamActive}, MemberCount: 12}}, nil
+	return []ports.AppTeamSummary{{Team: domain.Team{ID: 9, Name: "东安联队", Status: domain.TeamActive}, MemberCount: 12, OrganizedMatchCount: 15}}, nil
 }
 
 func (f *fakeAppSelfCommands) SearchTeamsPage(ctx context.Context, keyword string, offset int32) ([]ports.AppTeamSummary, error) {
@@ -133,7 +133,7 @@ func (f *fakeAppSelfCommands) SearchTeamsPage(ctx context.Context, keyword strin
 	if offset >= 100 {
 		return []ports.AppTeamSummary{}, nil
 	}
-	return []ports.AppTeamSummary{{Team: domain.Team{ID: 9, Name: "东安联队", Status: domain.TeamActive}, MemberCount: 12}}, nil
+	return []ports.AppTeamSummary{{Team: domain.Team{ID: 9, Name: "东安联队", Status: domain.TeamActive}, MemberCount: 12, OrganizedMatchCount: 15}}, nil
 }
 
 func TestAppSelfSearchOptionalOffset(t *testing.T) {
@@ -173,6 +173,9 @@ func TestAppSelfSearchOptionalOffset(t *testing.T) {
 				}
 				if err := json.Unmarshal(response.Body.Bytes(), &body); err != nil || body.Code != 0 || body.Data == nil || len(body.Data) != tc.wantItems {
 					t.Fatalf("expected unchanged array response, body=%s err=%v", response.Body.String(), err)
+				}
+				if tc.wantItems > 0 && body.Data[0].OrganizedMatchCount != 15 {
+					t.Fatalf("expected organized_match_count=15, got %+v", body.Data[0])
 				}
 			}
 		})

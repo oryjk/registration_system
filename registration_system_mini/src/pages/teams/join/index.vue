@@ -156,8 +156,11 @@ onShow(() => { if (joinedTeam.value) void refreshIllustrations(); });
 
 /* #ifdef MP-WEIXIN */
 .team-join-page {
-  background: #f4f6fb;
-  padding: 0 28rpx calc(180rpx + env(safe-area-inset-bottom, 0px));
+  background: #ffffff;
+  padding: 0 0 calc(240rpx + env(safe-area-inset-bottom, 0px));
+}
+.team-join-content {
+  max-width: none;
 }
 .team-page-note {
   margin: var(--ui-space-1) var(--ui-space-1) var(--ui-space-5);

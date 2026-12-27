@@ -585,7 +585,7 @@ func (r *Repository) SearchByKeyword(ctx context.Context, keyword string) ([]por
 	return r.SearchByKeywordPage(ctx, keyword, 0)
 }
 
-// SearchByKeywordPage 按名称、ID 稳定排序，返回指定偏移量起的最多 50 支 active 球队。
+// SearchByKeywordPage 按活跃度（组织比赛场次、成员数降序）稳定排序，返回指定偏移量起的最多 50 支 active 球队。
 func (r *Repository) SearchByKeywordPage(ctx context.Context, keyword string, offset int32) ([]ports.AppTeamSummary, error) {
 	rows, err := r.queries.SearchActiveTeamsByKeyword(ctx, teamsqlc.SearchActiveTeamsByKeywordParams{
 		Keyword: keyword, ResultOffset: offset,
@@ -596,10 +596,11 @@ func (r *Repository) SearchByKeywordPage(ctx context.Context, keyword string, of
 	items := make([]ports.AppTeamSummary, 0, len(rows))
 	for _, row := range rows {
 		summary := ports.AppTeamSummary{
-			Team:        teamFields(row.ID, row.Name, row.Description, row.LogoUrl, row.CaptainID, row.Status, row.CreatedAt, row.UpdatedAt),
-			MemberCount: row.MemberCount,
-			CreditScore: int(row.CreditScore),
-			VipCredits:  int(row.VipCredits),
+			Team:                teamFields(row.ID, row.Name, row.Description, row.LogoUrl, row.CaptainID, row.Status, row.CreatedAt, row.UpdatedAt),
+			MemberCount:         row.MemberCount,
+			OrganizedMatchCount: row.OrganizedMatchCount,
+			CreditScore:         int(row.CreditScore),
+			VipCredits:          int(row.VipCredits),
 		}
 		if row.VipUntil.Valid {
 			vipUntil := row.VipUntil.Time

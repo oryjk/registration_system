@@ -77,8 +77,13 @@ onShareTimeline(() => ({
             </view>
             <view class="hero-copy">
               <text class="hero-title">{{ team.name }}</text>
+              <!-- #ifdef MP-WEIXIN -->
+              <text class="hero-meta">{{ roleLabel }}<text v-if="createdLabel"> · 创建于 {{ createdLabel }}</text></text>
+              <!-- #endif -->
+              <!-- #ifndef MP-WEIXIN -->
               <text class="hero-meta">{{ roleLabel }} · 信用分 {{ team.credit_score }}</text>
               <text v-if="createdLabel" class="hero-meta">创建于 {{ createdLabel }}</text>
+              <!-- #endif -->
             </view>
             <AppTag :tone="team.is_vip ? 'lime' : 'amber'" size="lg">{{ membershipLabel }}</AppTag>
           </view>

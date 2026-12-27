@@ -1448,11 +1448,12 @@ SELECT t.id,
        t.vip_credits,
        t.created_at,
        t.updated_at,
-       (SELECT count(*) FROM team_members tm WHERE tm.team_id = t.id AND tm.status = 'active')::bigint AS member_count
+       (SELECT count(*) FROM team_members tm WHERE tm.team_id = t.id AND tm.status = 'active')::bigint AS member_count,
+       (SELECT count(*) FROM matches m WHERE m.host_team_id = t.id AND m.status <> 'cancelled')::bigint AS organized_match_count
 FROM teams t
 WHERE t.status = 'active'
   AND ($1::text = '' OR replace(t.name, '悅', '悦') ILIKE '%' || replace($1::text, '悅', '悦') || '%')
-ORDER BY t.name, t.id
+ORDER BY organized_match_count DESC, member_count DESC, t.name, t.id
 LIMIT 50 OFFSET $2::int
 `
 
@@ -1462,21 +1463,22 @@ type SearchActiveTeamsByKeywordParams struct {
 }
 
 type SearchActiveTeamsByKeywordRow struct {
-	ID          int64              `json:"id"`
-	Name        string             `json:"name"`
-	Description *string            `json:"description"`
-	LogoUrl     *string            `json:"logo_url"`
-	CaptainID   *int64             `json:"captain_id"`
-	Status      string             `json:"status"`
-	CreditScore int32              `json:"credit_score"`
-	VipUntil    pgtype.Timestamptz `json:"vip_until"`
-	VipCredits  int32              `json:"vip_credits"`
-	CreatedAt   pgtype.Timestamp   `json:"created_at"`
-	UpdatedAt   pgtype.Timestamp   `json:"updated_at"`
-	MemberCount int64              `json:"member_count"`
+	ID                  int64              `json:"id"`
+	Name                string             `json:"name"`
+	Description         *string            `json:"description"`
+	LogoUrl             *string            `json:"logo_url"`
+	CaptainID           *int64             `json:"captain_id"`
+	Status              string             `json:"status"`
+	CreditScore         int32              `json:"credit_score"`
+	VipUntil            pgtype.Timestamptz `json:"vip_until"`
+	VipCredits          int32              `json:"vip_credits"`
+	CreatedAt           pgtype.Timestamp   `json:"created_at"`
+	UpdatedAt           pgtype.Timestamp   `json:"updated_at"`
+	MemberCount         int64              `json:"member_count"`
+	OrganizedMatchCount int64              `json:"organized_match_count"`
 }
 
-// 用户侧加入球队：仅搜索 active 球队，附成员数与信用分供小程序列表展示。
+// 用户侧加入球队：仅搜索 active 球队，按活跃度（组织比赛数、成员数）降序返回。
 func (q *Queries) SearchActiveTeamsByKeyword(ctx context.Context, arg SearchActiveTeamsByKeywordParams) ([]SearchActiveTeamsByKeywordRow, error) {
 	rows, err := q.db.Query(ctx, searchActiveTeamsByKeyword, arg.Keyword, arg.ResultOffset)
 	if err != nil {
@@ -1499,6 +1501,7 @@ func (q *Queries) SearchActiveTeamsByKeyword(ctx context.Context, arg SearchActi
 			&i.CreatedAt,
 			&i.UpdatedAt,
 			&i.MemberCount,
+			&i.OrganizedMatchCount,
 		); err != nil {
 			return nil, err
 		}

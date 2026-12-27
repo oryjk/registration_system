@@ -241,6 +241,8 @@ export interface BackendTeam {
 
 export interface BackendTeamSummary extends BackendTeam {
   member_count: number;
+  organized_match_count?: number;
+  created_at?: string;
 }
 
 export interface BackendTeamPasswordInfo {

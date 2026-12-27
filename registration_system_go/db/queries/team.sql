@@ -22,7 +22,7 @@ FROM teams
 WHERE name = $1
   AND status = 'active';
 
--- 用户侧加入球队：仅搜索 active 球队，附成员数与信用分供小程序列表展示。
+-- 用户侧加入球队：仅搜索 active 球队，按活跃度（组织比赛数、成员数）降序返回。
 -- name: SearchActiveTeamsByKeyword :many
 SELECT t.id,
        t.name,
@@ -32,13 +32,15 @@ SELECT t.id,
        t.status,
        t.credit_score,
        t.vip_until,
+       t.vip_credits,
        t.created_at,
        t.updated_at,
-       (SELECT count(*) FROM team_members tm WHERE tm.team_id = t.id AND tm.status = 'active')::bigint AS member_count
+       (SELECT count(*) FROM team_members tm WHERE tm.team_id = t.id AND tm.status = 'active')::bigint AS member_count,
+       (SELECT count(*) FROM matches m WHERE m.host_team_id = t.id AND m.status <> 'cancelled')::bigint AS organized_match_count
 FROM teams t
 WHERE t.status = 'active'
   AND (sqlc.arg('keyword')::text = '' OR replace(t.name, '悅', '悦') ILIKE '%' || replace(sqlc.arg('keyword')::text, '悅', '悦') || '%')
-ORDER BY t.name, t.id
+ORDER BY organized_match_count DESC, member_count DESC, t.name, t.id
 LIMIT 50 OFFSET sqlc.arg('result_offset')::int;
 
 -- name: GetTeamJoinPasswordHash :one

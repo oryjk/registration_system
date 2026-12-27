@@ -111,13 +111,14 @@ func (h *AppSelfHandler) SearchTeams(c *gin.Context) {
 	now := time.Now()
 	for _, item := range items {
 		response = append(response, AppTeamSummaryResponse{
-			TeamResponse: mapTeam(item.Team),
-			MemberCount:  item.MemberCount,
-			CreditScore:  item.CreditScore,
-			VipUntil:     item.VipUntil,
-			IsVip:        domain.IsVipActive(item.VipUntil, now),
-			VipCredits:   item.VipCredits,
-			TrustLabel:   domain.TrustLabel(item.CreditScore, domain.IsVipActive(item.VipUntil, now)),
+			TeamResponse:        mapTeam(item.Team),
+			MemberCount:         item.MemberCount,
+			OrganizedMatchCount: item.OrganizedMatchCount,
+			CreditScore:         item.CreditScore,
+			VipUntil:            item.VipUntil,
+			IsVip:               domain.IsVipActive(item.VipUntil, now),
+			VipCredits:          item.VipCredits,
+			TrustLabel:          domain.TrustLabel(item.CreditScore, domain.IsVipActive(item.VipUntil, now)),
 		})
 	}
 	sharedhttpapi.WriteSuccess(c, response)
@@ -155,12 +156,13 @@ func (h *AppSelfHandler) LeaveTeam(c *gin.Context) {
 
 type AppTeamSummaryResponse struct {
 	TeamResponse
-	MemberCount int64      `json:"member_count"`
-	CreditScore int        `json:"credit_score"`
-	VipUntil    *time.Time `json:"vip_until"`
-	IsVip       bool       `json:"is_vip"`
-	VipCredits  int        `json:"vip_credits"`
-	TrustLabel  string     `json:"trust_label"`
+	MemberCount         int64      `json:"member_count"`
+	OrganizedMatchCount int64      `json:"organized_match_count"`
+	CreditScore         int        `json:"credit_score"`
+	VipUntil            *time.Time `json:"vip_until"`
+	IsVip               bool       `json:"is_vip"`
+	VipCredits          int        `json:"vip_credits"`
+	TrustLabel          string     `json:"trust_label"`
 }
 
 type AppTeamPasswordInfoResponse struct {

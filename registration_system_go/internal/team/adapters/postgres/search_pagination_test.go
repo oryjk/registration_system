@@ -71,14 +71,32 @@ func TestTeamSearchPaginationMatchesYueVariantsAndSummary(t *testing.T) {
 	if _, err := pool.Exec(ctx, `INSERT INTO team_members (team_id,user_id,role,status) SELECT $1,id,'member',CASE WHEN openid = 'active-search-member' THEN 'active' ELSE 'left' END FROM users`, summaryTeamID); err != nil {
 		t.Fatal(err)
 	}
+	// 插入 2 场未取消比赛 + 1 场已取消比赛，验证组织比赛场次只统计未取消场次，且活跃球队排在最前。
+	var creatorID int64
+	if err := pool.QueryRow(ctx, `SELECT id FROM users WHERE openid = 'active-search-member'`).Scan(&creatorID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `
+		INSERT INTO matches (id, name, publication_mode, opponent_state, opponent_name, status, host_team_id, players_per_team, start_time, end_time, location, created_by_user_id)
+		VALUES
+			('11111111-1111-1111-1111-111111111111', '测试赛1', 'offline_confirmed', 'no_recruitment', '对手队', 'registering', $1, 8, NOW() + INTERVAL '1 day', NOW() + INTERVAL '1 day 2 hours', '测试球场', $2),
+			('22222222-2222-2222-2222-222222222222', '测试赛2', 'online_team', 'recruiting', NULL, 'ended', $1, 8, NOW() - INTERVAL '2 days', NOW() - INTERVAL '1 day 22 hours', '测试球场', $2),
+			('33333333-3333-3333-3333-333333333333', '已取消赛', 'online_team', 'recruiting', NULL, 'cancelled', $1, 8, NOW() + INTERVAL '2 days', NOW() + INTERVAL '2 days 2 hours', '测试球场', $2)
+	`, summaryTeamID, creatorID); err != nil {
+		t.Fatal(err)
+	}
 	for _, keyword := range []string{"洺悦", "洺悅"} {
-		items, err := repository.SearchByKeywordPage(ctx, keyword, 50)
-		if err != nil || len(items) != 1 {
-			t.Fatalf("keyword=%s count=%d err=%v", keyword, len(items), err)
+		firstPage, err := repository.SearchByKeywordPage(ctx, keyword, 0)
+		if err != nil || len(firstPage) != 50 {
+			t.Fatalf("keyword=%s firstPage count=%d err=%v", keyword, len(firstPage), err)
 		}
-		item := items[0]
-		if item.Team.ID != summaryTeamID || item.MemberCount != 1 || item.CreditScore != 88 || item.VipUntil == nil || !item.VipUntil.Equal(time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC)) {
-			t.Fatalf("summary mapping changed: %+v", item)
+		item := firstPage[0]
+		if item.Team.ID != summaryTeamID || item.MemberCount != 1 || item.OrganizedMatchCount != 2 || item.CreditScore != 88 || item.VipUntil == nil || !item.VipUntil.Equal(time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC)) {
+			t.Fatalf("summary mapping or activity ordering changed: %+v", item)
+		}
+		secondPage, err := repository.SearchByKeywordPage(ctx, keyword, 50)
+		if err != nil || len(secondPage) != 1 {
+			t.Fatalf("keyword=%s secondPage count=%d err=%v", keyword, len(secondPage), err)
 		}
 	}
 }
