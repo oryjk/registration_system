@@ -1,6 +1,6 @@
 # 项目上下文总览（`registration_system`）
 
-> 最后更新：2026-12-12（基线提交 `ed304ba`）。本文件为新会话快速接手的单一上下文入口；具体编码约束与目录细节仍以根目录及各子目录 `AGENTS.md`、`docs/deployment-jd.md`、`registration_system_mini/docs/mini-design-system.md` 为准。
+> 最后更新：2026-12-27（基线提交 `9be98db`）。本文件为新会话快速接手的单一上下文快照；具体编码约束与目录细节仍以根目录及各子目录 `AGENTS.md`、`docs/deployment-jd.md`、`registration_system_mini/docs/mini-design-system.md` 为准。
 
 ---
 
@@ -23,23 +23,21 @@
 
 ---
 
-## 2. 已完成核心模块与当前上线状态
+## 2. 核心模块与当前上线状态
 
 ### 核心能力概览
-- **后端（`registration_system_go`）**：微信登录与一次性 `webview_code` 桥接、用户/球队/角色管理（含球队 Logo 自动抠白底转透明 PNG）、比赛聚合根与多种报名模式（线下已约 / 在线约队 / 散人约球 / 场馆组局）、阵型与真实比赛小程序码（`GET /api/v1/app/matches/:id/mini-code`，32 位十六进制 UUID `scene`）、微信支付 V2 钱包与队费结算、站内通知、小程序审核版本登记（`/mini-review/*`）、**队长/领队及比赛管理员代改本队队员报名状态**（`PATCH /api/v1/app/matches/:id/groups/:group_id/registrations/:user_id`）。
+- **后端（`registration_system_go`）**：微信登录与一次性 `webview_code` 桥接、用户/球队/角色管理（含球队 Logo 自动抠白底转透明 PNG）、比赛聚合根与多种报名模式（线下已约 / 在线约队 / 散人约球 / 场馆组局，原生支持双色球服 `host_color` / `away_color`）、阵型与真实比赛小程序码（`GET /api/v1/app/matches/:id/mini-code`，32 位十六进制 UUID `scene`）、微信支付 V2 钱包与队费结算、站内通知、小程序审核版本登记（`/mini-review/*`）、队长/领队及比赛管理员代改本队队员报名状态。
 - **微信小程序（`registration_system_mini`）**：
-  - 2026-12 绿茵体系改版：鲜活草坪绿（`#16b954`）主色、3 槽位弧形底部导航、首页焦点 Hero 与快捷入口、比赛详情 4-Tab（报名 / 阵型 / 说明 / 管理）+ 紧凑暗夜战报 Hero（高度对齐懂球帝比例，中央双胶囊「一键生成海报」+「球场导航」）。
-  - **比赛海报与微信分享统一 12 套可选模板**：2 套商业精修预热版式（「对阵预热」蓝天球场 +「巅峰对决」夜场金青聚光灯，共用配置驱动 `matchPosterWarmupLayout.ts`，白卡内以矢量球衣/球裤/球袜图标展示球服）+ 10 套经典暗/亮主题；点击详情页左下角「分享」或 Hero「一键生成海报」均可左右滑动任选 12 套风格，并一键转发同款 5:4 微信小程序卡片（含镜像边缘延展防裁剪）、发海报原图或保存相册。
-  - **详情「管理」Tab 队员报名管理**：`MatchManageRosterCard.vue` 支持按「全部 / 已报名 / 请假 / 未报名」筛选，即时点击切换队员「参加 / 请假 / 未报」状态并自动同步刷新全页数据。
-  - **球队视觉数据**：`teams.id = 10`（东安洺悅联队）Logo 已转为 `512×512` 透明底 PNG 并更新至 `jd` MinIO 与生产库。
+  - **2026-12 绿茵体系**：鲜活草坪绿（`#16b954`）主色、3 槽位弧形底部导航、首页焦点 Hero、**4 格柔彩 3D 金刚区**（约球大厅 / 散人组局 / 球场地图 / 球队中心，上沿微探头 3D 图标，独立轻量「龙泉在线」横条；审核态下隐藏散人组局与龙泉在线并切 3 列）、比赛详情 4-Tab（报名 / 阵型 / 说明 / 管理）+ 暗夜战报 Hero + 12 套商业/经典海报与微信分享模板。
+  - **散人约球 / 场馆组局创建页（微信端扁平流）**：通栏暗夜绿茵头图 + 实时自动生成标题 + 场馆发起引导文案 + 零嵌套纯白扁平流（球场选择与常用胶囊、6 格天气日期、时长快选、人制与替补位联动、**双色球服选择抽屉与预览色卡**、详情页联动展示双色球服）；纯逻辑与统一校验收拢在 `pages/challenges/create-individual/pickupCreateState.ts`（散人局显式提交 `host_capacity_limit`，场馆局不回填/不提交全场上限且固定线下结算，预览与发布共用校验）。
+  - **超级管理员白名单与审核豁免**：`src/config/productOwner.ts`（`PRODUCT_OWNER_USER_IDS = [4, 117]`，即 Carl Wang 与 ChengDu028）与后端 `MINI_REVIEW_CONTROL_USER_IDS` / `IMPERSONATION_ALLOWED_USER_IDS` 保持一致；超管在审核状态下豁免功能隐藏，并可使用「我的 → 设置」（切换审核状态）与「切换身份」调试工具（代用普通用户时按普通用户审核态生效）。
 
-### 当前各端运行与发布状态（2026-12-12）
+### 当前各端运行与发布状态（2026-12-27）
 | 端 / 环境 | 当前版本 / 镜像 | 状态 |
 | --- | --- | --- |
-| 生产 Go 后端（`peiqian`） | `registration-system-backend-go-v3:20261212-105511-ed304ba7e9f6` | 已上线，`https://oryjk.cn:82/regist-v3/health` 健康 |
-| 本机开发 Go 后端（`cd233-dev`） | `registration-system-go.service`（`:18081`，含 `ed304ba` 最新代码与 `jd` MinIO 配置） | 运行中 |
-| 微信小程序（`mp-weixin`） | `v1.1.6`（`versionCode=10106`），已通过 **`robot=1` 开发版**（全功能开放）上传 | `mini-review` 库中 `1.1.6` 为 `is_reviewing: true`；`1.1.5` 为已过审 |
-| Web 管理端 / H5（`jd`） | 沿用线上既有构建（近期改动均集中于 Go 与微信小程序端） | 正常服务 |
+| 生产 Go 后端（`peiqian`） | `registration-system-backend-go-v3:20261218-181424-21b1cc9ac216`（`backend.env` 管理员白名单已更新为 `4,117` 并重建生效） | 运行中，`/health` 正常 |
+| 微信小程序（`mp-weixin`） | `v1.1.8`（`versionCode=10108`，基线 `9be98db`），已通过 **`robot=2` 体验版**上传 | `mini-review` 库中 `1.1.8` 为 `is_reviewing: true`；`1.1.7` 及更早版本已过审 |
+| Web 管理端 / H5（`jd`） | 沿用线上既有构建（近期需求集中于微信小程序端） | 正常服务 |
 
 ---
 
@@ -48,7 +46,7 @@
 ### 常用开发、验证与发布命令
 - **Go 后端（`registration_system_go/`）**：
   - 质量检查：`gofmt -w . && go test -race ./<涉及包> && go vet ./... && go build -o /tmp/registration-system-go-api ./cmd/api`
-  - 重启本机开发服务（**凡改动 Go 服务端代码后必须执行**）：`systemctl --user restart registration-system-go.service`
+  - 重启本机开发服务（凡改动 Go 代码后）：`systemctl --user restart registration-system-go.service`
   - 线上部署（先预检，仅部署 Go 加 `--skip-h5 --skip-admin`，涉及 schema 变更才加 `--migrate`）：
     ```bash
     ./deploy_jd_go_h5.sh --check
@@ -56,30 +54,25 @@
     ```
 - **微信小程序（`registration_system_mini/`）**：
   - 逻辑/组件改动验证：`bun run type-check` + 定点 `bun test <测试文件>`（纯样式/静态资源微调可直接走发布构建校验）
-  - **开发阶段上传（`robot=1`，全功能开放）**：先 commit + push 到 `origin/main` 保持工作区干净，再执行：
+  - **体验版 / 提审上传（默认 `robot=2`，受服务端审核开关控制；`--desc` 涉及审核或显隐一律写 `修复bug`）**：先 commit + push 到 `origin/main` 保持工作区干净，再执行：
     ```bash
-    CHOKIDAR_USEPOLLING=1 bun run mp:release:dev
+    CHOKIDAR_USEPOLLING=1 bun run mp:release -- --robot 2 --desc "修复bug"
     ```
-  - **体验版 / 提审上传（`robot=2`，受服务端审核开关控制）**：
-    ```bash
-    CHOKIDAR_USEPOLLING=1 bun run mp:release -- --robot 2
-    ```
-- **Web 管理端（`registration_system_backend_fe_go/`）**：`bun run dev` / `bun run type-check` / `bun run lint` / `bun run build`
-- **移动管理 App（`registration_system_admin_app/`）**：`dart format lib test` / `flutter analyze` / `flutter test` / `flutter build apk --debug`
+  - **日常开发版上传（`robot=1`，编译注入 `VITE_MINI_REVIEW_BYPASS=true`）**：`CHOKIDAR_USEPOLLING=1 bun run mp:release:dev`
+- **本地静态高保真原型预览**：放至 `/home/betalpha/.local/share/betalpha-admin-downloads/registration/preview/`，经 `http://172.16.60.233/registration/preview/<file>` 访问（本机 `chrome-headless-shell` 截图须用 `http://127.0.0.1/...`）。
 
 ### 关键踩坑点（必读）
-1. **宿主机 `inotify` 上限导致 `uni build` / `mp:release` 崩溃**：本机 `fs.inotify.max_user_instances=128` 易饱和，导致 `chokidar` 报错死循环；**所有小程序构建与上传命令务必前缀 `CHOKIDAR_USEPOLLING=1`**。无头渲染截图请用 `chrome-headless-shell` 而非完整 Chrome。
-2. **本机 Go 服务 `.env` 必须配置 `UPLOAD_STORAGE_BACKEND=minio`**：小程序码等资源严格走 MinIO（不做本地兜底），本机经 WireGuard 直连 `http://10.8.10.1:19000`（与 `peiqian:/data/registration-go-v3/backend.env` 保持一致）。
-3. **版本登记门禁**：`mp:release` 会调后端 `/mini-review/allocate`；若最新记录已过审（`is_reviewing=false`），会自动 `+0.0.1` 修改 `manifest.json` 和 `generatedMiniProgramVersion.ts` 并中止上传，需提交并推送这两个版本文件后再执行一次上传。
-4. **兼容性硬红线**：Go 后端不删改既有路由/字段，数据库迁移坚持「加法迁移先行、新镜像后到」；小程序大图/海报底图严禁进 `src/static/` 或分包，必须内容哈希上传 `jd` MinIO 并登记到 `homeVisualAssets.ts`。
-5. **已知无关单测基线**：`registration_system_mini/src/pages/__tests__/matchDetailRegistrationDesign.test.ts:307` 存在既有断言失败（`share.ts` 使用了 `publicAssetOrigin` 模板字符串），改动比赛详情时优先跑相关定点测试，勿误判为回归。
+1. **宿主机 `inotify` 上限导致 `uni build` / `mp:release` 崩溃**：所有小程序构建与上传命令**务必前缀 `CHOKIDAR_USEPOLLING=1`**。
+2. **微信真机 `<image>` 与 CSS 禁用 SVG data-uri / 本地 `.webp`**：固定图标使用 PNG（`AppIcon` `/static/app-icons/*.png`、天气 `/static/weather-icons/*.png`），动态配色球衣使用纯 CSS `<view>`（如 `KitPieceIcons.vue`、`PickupJerseyIcon.vue`）；大图/3D 入口图/背景图一律内容哈希上传 `jd` MinIO v3 并登记在 `homeVisualAssets.ts`，严禁进包。
+3. **分包静态依赖门禁**：21 个普通分包之间严禁跨分包同步引用组件（`mp:release` 内 `verify-mp-subpackages.mjs` 会硬拦截）。
+4. **版本登记门禁与 `vue-tsc` 增量缓存**：`mp:release` 调 `/mini-review/allocate` 若触发 `+0.0.1` 改动 `manifest.json` / `generatedMiniProgramVersion.ts`，需先提交推送再重跑；若 `vue-tsc` 报过期幽灵错，删除 `node_modules/.vue-tsc.tsbuildinfo` 重跑。
+5. **`bun test` 全局 `mock.module` 污染**：同一条命令混跑 mock 了 `@/stores/miniReview` 的单测（如 `useHallPage.test.ts`）与测真实 store 的单测（如 `useSettingsPage.test.ts`）会互相污染，需分开单条运行。
+6. **兼容性硬红线**：Go 后端不删改既有路由/字段，数据库迁移坚持「加法迁移先行、新镜像后到」；本机 Go `.env` 须保持 `UPLOAD_STORAGE_BACKEND=minio`。
 
 ---
 
-## 4. 尚未完成的待办与下一步计划
+## 4. 近期活跃待办
 
-- [ ] **真机验收 `v1.1.6`（`robot=1` 开发版）**：在真机确认「管理 Tab 修改队员报名状态」「微信分享 12 套样式选择」「东安洺悦联队透明 PNG 队徽」与「紧凑对阵 Hero」体验无误。
-- [ ] **准备提审 / 更新体验版**：功能验收稳定后，使用 `CHOKIDAR_USEPOLLING=1 bun run mp:release -- --robot 2` 同步至体验版/提审线并提交微信审核。
-- [ ] **文档口径微调（待确认）**：是否将根目录 `AGENTS.md` 与 `registration_system_mini/AGENTS.md` 中“默认 `robot=2` 上传”更新为“开发阶段默认 `robot=1`、提审/体验版用 `robot=2`”，并补记“改 Go 后端后默认重启本机 `registration-system-go.service`”。
+- [ ] **真机验收 `v1.1.8`（`robot=2` 体验版）**：确认首页 4 格 3D 金刚区、新版散人约球创建页（含双色球服与预览色卡、8 人制 20 人上限提交、场馆组局编辑保存、固定人均校验）及超管 `4` / `117` 审核态豁免在真机表现无误后提交微信审核。
+- [ ] **Go 后端镜像按需同步**：`registration_system_go/internal/bootstrap/config.go` 默认白名单 `"4,117"` 改动已合入 `main`（线上 `backend.env` 已显式配置并生效，下次有后端功能发布时一并重编部署即可）。
 - [ ] **创建 `registration_system_h5/`**：后续若有新增 H5-only / web-view 嵌页需求时独立建项，接入一次性 `webview_code` 登录协议并部署至 `match.oryjk.cn`。
-- [ ] **清理或跟进外部 `../media` 仓库**：如有需要将公众号文章与视觉工具链改动单独提交推送（独立于本仓库）。
